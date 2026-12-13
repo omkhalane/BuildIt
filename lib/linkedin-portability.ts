@@ -27,7 +27,7 @@ async function readDomain(token:string,domain:CareerDomain,signal:AbortSignal):P
   rows.push(...item.snapshotData);if(rows.length>1000)throw new LinkedInPortabilityError("failed");
   const next=data.paging?.links?.find(x=>x.rel==="next");
   if(next){const u=new URL(next.href,endpoint);const n=u.searchParams.get("start");if(u.origin!=="https://api.linkedin.com"||u.pathname!=="/rest/memberSnapshotData"||u.username||u.password||u.hash||u.searchParams.get("domain")!==domain||u.searchParams.get("q")!=="criteria"||!n||!/^\d{1,5}$/.test(n)||Number(n)<=start)throw new LinkedInPortabilityError("failed");start=Number(n)}
-  else start++;
+  else return {rows,unavailable:rows.length===0};
  }
  throw new LinkedInPortabilityError("failed");
 }
@@ -40,7 +40,7 @@ function entry(r:Row,kind:"positions"|"education"|"certifications"){
  return {title:cut(title),organization:cut(organization),period:period(r),description:cut(field(r,"description","notes"),2000)};
 }
 export function mapCareerSnapshot(domains:Rows):LinkedInSnapshot{
- const p=domains.PROFILE[0];if(!p)throw new LinkedInPortabilityError("pending");
+ const p=domains.PROFILE[0];if(!p||![field(p,"first name"),field(p,"last name"),field(p,"headline"),field(p,"summary")].some(Boolean))throw new LinkedInPortabilityError("pending");
  const list=(rows:Row[],kind:Parameters<typeof entry>[1])=>rows.map(r=>entry(r,kind)).filter(x=>x.title).slice(0,30);
  return linkedinSnapshot.parse({...emptyLinkedIn(),headline:cut(field(p,"headline")),summary:cut(field(p,"summary"),3000),location:cut(field(p,"geo location","location")),experience:list(domains.POSITIONS,"positions"),education:list(domains.EDUCATION,"education"),skills:[...new Set(domains.SKILLS.map(r=>cut(field(r,"name","skill name"),60)).filter(Boolean))].slice(0,30),certifications:list(domains.CERTIFICATIONS,"certifications"),portability:{name:cut([field(p,"first name"),field(p,"last name")].filter(Boolean).join(" "))},visible:false});
 }
