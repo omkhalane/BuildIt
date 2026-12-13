@@ -140,3 +140,6 @@ The automatic URL router also supports pub.dev and NuGet packages. Dart metadata
 
 ### LinkedIn career OAuth export
 An approved LinkedIn Member Data Portability (3rd Party) application enables career export in Dashboard → Sources. Configure LINKEDIN_PORTABILITY_CLIENT_ID and LINKEDIN_PORTABILITY_CLIENT_SECRET, and register APP_URL/api/linkedin/callback. This is distinct from basic OpenID Connect. It imports five career domains, privately, with explicit publication. LinkedIn restricts portability to eligible European and Swiss accounts; official CSV export remains available worldwide. Apply migration 035 and follow docs/DEPLOYMENT.md. No scraping or retained access tokens.
+
+## Public demo portfolio
+The normal app exposes a read-only, fictional portfolio at /showcase/demo, linked from the landing and sign-in pages. Visitors can switch among all five templates without login, OAuth or a seeded database. No real account is created, and publishing, contact and recommendation actions are disabled. The editable local demo remains available via ./run.sh --demo and /omkhalane. The public sample is not an actual resume or verified profile.
