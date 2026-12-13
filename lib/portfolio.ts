@@ -7,7 +7,9 @@ const short=z.string().trim().max(160);
 export const screenshotSchema=z.string().max(120000).regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/);
 export const showcaseSchema=z.object({role:short.default(""),problem:z.string().max(1000).default(""),solution:z.string().max(1500).default(""),outcome:z.string().max(1000).default(""),demo:z.union([z.literal(""),httpUrl]).default(""),screenshots:z.array(screenshotSchema).max(3).default([]),screenshotAlt:z.array(z.string().trim().max(240)).max(3).optional()}).refine(s=>(s.screenshotAlt?.length??0)<=s.screenshots.length,{message:"Screenshot descriptions must match images"}).prefault({});
 const sourceProjectFields=z.object({name:z.string().trim().min(1).max(150),description:z.string().max(2000),url:httpUrl,language:z.string().max(100)});
-export const projectSchema=z.object({id:z.string().max(100),name:z.string().trim().min(1).max(150),description:z.string().max(2000),url:httpUrl,language:z.string().max(100),stars:z.number().int().nonnegative(),visible:z.boolean().default(true),source:z.enum(["github","manual"]).default("github"),custom:z.boolean().default(false),sourceFields:sourceProjectFields.optional(),showcase:showcaseSchema});
+const sourceReviewEntry=z.object({source:z.string().max(2048),draft:z.string().max(2048)});
+const sourceReviewSchema=z.object({name:sourceReviewEntry.optional(),description:sourceReviewEntry.optional(),language:sourceReviewEntry.optional(),url:sourceReviewEntry.optional()});
+export const projectSchema=z.object({id:z.string().max(100),name:z.string().trim().min(1).max(150),description:z.string().max(2000),url:httpUrl,language:z.string().max(100),stars:z.number().int().nonnegative(),visible:z.boolean().default(true),source:z.enum(["github","manual"]).default("github"),custom:z.boolean().default(false),sourceFields:sourceProjectFields.optional(),sourceReview:sourceReviewSchema.optional(),showcase:showcaseSchema});
 export const careerSchema=z.object({title:short.min(1),organization:short,period:short,description:z.string().max(2000)});
 export const linkSchema=z.object({label:short.min(1),url:httpUrl});
 export const contributionSchema=z.object({days:z.array(z.object({date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),count:z.number().int().min(0).max(100000)})).max(371),total:z.number().int().nonnegative(),syncedAt:z.string()});
@@ -28,7 +30,12 @@ export function initialPortfolio(name:string,githubLogin:string):Portfolio{retur
 export const projectSourceKeys=["name","description","language","url"] as const;
 export type ProjectSourceKey=typeof projectSourceKeys[number];
 export function projectOverrides(p:Project){return p.source==="github"&&p.sourceFields?projectSourceKeys.filter(k=>p[k]!==p.sourceFields![k]):[]}
-export function restoreProjectSource(p:Project,key:ProjectSourceKey,expectedSource:string,expectedDraft:string):Project|null{if(p.source!=="github"||!p.sourceFields||p.sourceFields[key]!==expectedSource||p[key]!==expectedDraft)return null;return {...p,[key]:p.sourceFields[key]}}
+export function pendingProjectOverrides(p:Project){return projectOverrides(p).filter(key=>p.sourceReview?.[key]?.source!==p.sourceFields![key]||p.sourceReview?.[key]?.draft!==p[key])}
+export function acknowledgeProjectSource(p:Project,key:ProjectSourceKey,expectedSource:string,expectedDraft:string):Project|null{
+ if(!projectOverrides(p).includes(key)||p.sourceFields![key]!==expectedSource||p[key]!==expectedDraft)return null;
+ return {...p,sourceReview:{...p.sourceReview,[key]:{source:expectedSource,draft:expectedDraft}}};
+}
+export function restoreProjectSource(p:Project,key:ProjectSourceKey,expectedSource:string,expectedDraft:string):Project|null{if(p.source!=="github"||!p.sourceFields||p.sourceFields[key]!==expectedSource||p[key]!==expectedDraft)return null;const sourceReview={...p.sourceReview};delete sourceReview[key];return {...p,[key]:p.sourceFields[key],sourceReview}}
 export function mergeProjects(old:Project[],incoming:Project[]):Project[]{
  const previous=new Map(old.filter(p=>p.source==="github").map(p=>[p.id,p]));
  const updated=incoming.map(p=>{
@@ -37,8 +44,9 @@ export function mergeProjects(old:Project[],incoming:Project[]):Project[]{
   if(!before)return {...p,sourceFields,visible:false};
   const baseline=before.sourceFields;
   const choose=(key:keyof typeof sourceFields)=>before.custom&&(!baseline||before[key]!==baseline[key])?before[key]:p[key];
-  return {...p,name:choose("name"),description:choose("description"),language:choose("language"),url:choose("url"),custom:before.custom,showcase:before.showcase,sourceFields,visible:before.visible};
+  const sourceReview=Object.fromEntries(projectSourceKeys.flatMap(key=>{const entry=before.sourceReview?.[key];return entry&&entry.source===sourceFields[key]&&entry.draft===choose(key)?[[key,entry]]:[]}));
+  return {...p,sourceReview,name:choose("name"),description:choose("description"),language:choose("language"),url:choose("url"),custom:before.custom,showcase:before.showcase,sourceFields,visible:before.visible};
  });
  return [...old.filter(p=>p.source==="manual"),...updated].slice(0,500);
 }
-export function publicSnapshot(p:Portfolio):Portfolio{const hidden=new Set(p.appearance.hidden);return {...p,techSources:hidden.has("developer")?[]:p.techSources.filter(x=>x.visible),linkedin:hidden.has("linkedin")||!p.linkedin?.visible?null:p.linkedin,leetcode:hidden.has('coding')?null:p.leetcode,manualCoding:hidden.has('coding')?[]:p.manualCoding,githubActivity:hidden.has('activity')?null:p.githubActivity,githubCalendar:hidden.has('activity')?null:p.githubCalendar,waka:hidden.has('activity')?null:p.waka,wakaStats:hidden.has('activity')?null:p.wakaStats,skills:hidden.has('skills')?[]:p.skills,projects:hidden.has('projects')?[]:p.projects.filter(x=>x.visible).map(({sourceFields,...project})=>project),experience:hidden.has('experience')?[]:p.experience,education:hidden.has('education')?[]:p.education,certifications:hidden.has('credentials')?[]:p.certifications,external:{...p.external,codeforces:hidden.has('coding')?null:p.external.codeforces,codewars:hidden.has('coding')?null:p.external.codewars,gitlab:hidden.has('projects')?null:p.external.gitlab,dev:hidden.has('articles')?null:p.external.dev}}}
+export function publicSnapshot(p:Portfolio):Portfolio{const hidden=new Set(p.appearance.hidden);return {...p,techSources:hidden.has("developer")?[]:p.techSources.filter(x=>x.visible),linkedin:hidden.has("linkedin")||!p.linkedin?.visible?null:p.linkedin,leetcode:hidden.has('coding')?null:p.leetcode,manualCoding:hidden.has('coding')?[]:p.manualCoding,githubActivity:hidden.has('activity')?null:p.githubActivity,githubCalendar:hidden.has('activity')?null:p.githubCalendar,waka:hidden.has('activity')?null:p.waka,wakaStats:hidden.has('activity')?null:p.wakaStats,skills:hidden.has('skills')?[]:p.skills,projects:hidden.has('projects')?[]:p.projects.filter(x=>x.visible).map(({sourceFields,sourceReview,...project})=>project),experience:hidden.has('experience')?[]:p.experience,education:hidden.has('education')?[]:p.education,certifications:hidden.has('credentials')?[]:p.certifications,external:{...p.external,codeforces:hidden.has('coding')?null:p.external.codeforces,codewars:hidden.has('coding')?null:p.external.codewars,gitlab:hidden.has('projects')?null:p.external.gitlab,dev:hidden.has('articles')?null:p.external.dev}}}
