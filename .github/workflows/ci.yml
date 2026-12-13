@@ -68,7 +68,10 @@ jobs:
           node scripts/demo-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
+        # Screenshot export is diagnostic; storage quota must not invalidate verified tests.
+        continue-on-error: true
         with:
           name: demo-browser-screenshots
           path: demo-browser-artifacts/
           if-no-files-found: ignore
+          retention-days: 7

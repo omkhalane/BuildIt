@@ -6,7 +6,7 @@ import type {Portfolio} from "../lib/portfolio";
 import type {Provider} from "../lib/integrations";
 import {providers,providerLabels} from "../lib/integrations";
 import {Avatar} from "./avatar";
-import {Icon} from "./icon";
+import {Icon,type IconName} from "./icon";
 import {ProviderLogo} from "./provider-logo";
 import {ContributionCalendar} from "./contribution-calendar";
 import {ActivityHeatmap} from "./activity-heatmap";
@@ -15,7 +15,7 @@ import {achievements} from "../lib/achievements";
 import {codingLabels,codingProfileUrl,codingSourceLabel} from "../lib/manual-coding";
 import {WakaStats} from "./waka-stats";
 
-function Metric({label,value,hint}:{label:string;value:number|string|undefined;hint:string}){return <article className="insight-metric"><span>{label}</span><strong>{value===undefined?"—":typeof value==="number"?value.toLocaleString("en-US"):value}</strong><small>{hint}</small></article>}
+function Metric({label,value,hint,icon="chart"}:{label:string;value:number|string|undefined;hint:string;icon?:IconName}){return <article className="insight-metric"><span className="metric-header">{label}<Icon name={icon} width="18"/></span><strong>{value===undefined?"—":typeof value==="number"?value.toLocaleString("en-US"):value}</strong><small>{hint}</small></article>}
 export function CodingOverview({p,username,published,verified}:{p:Portfolio;username:string;published:boolean;verified:Provider[]}){
  const cf=p.external.codeforces,stats=cf?.stats,cw=p.external.codewars;
  const difficulty=stats?.difficulty??[],rated=difficulty.reduce((s,x)=>s+x.count,0);
@@ -24,7 +24,7 @@ export function CodingOverview({p,username,published,verified}:{p:Portfolio;user
  const badges=achievements(p,verified);
  return <div className="insight-layout">
  
- <div className="insight-main"><div className="insight-metrics"><Metric label="Accepted problems" value={stats?.accepted} hint="Codeforces · recent sample"/><Metric label="Active days" value={stats?.activeDays} hint="Codeforces · sampled UTC days"/><Metric label="Rated contests" value={stats?.contests} hint="Codeforces · fetched history"/><Metric label="Longest streak" value={stats?.longestStreak} hint="Days · submission sample"/></div>
+ <div className="insight-main"><div className="insight-metrics"><Metric label="Accepted problems" value={stats?.accepted} hint="Codeforces · recent sample" icon="code"/><Metric label="Active days" value={stats?.activeDays} hint="Codeforces · sampled UTC days" icon="clock"/><Metric label="Rated contests" value={stats?.contests} hint="Codeforces · fetched history" icon="chart"/><Metric label="Longest streak" value={stats?.longestStreak} hint="Days · submission sample" icon="spark"/></div>
  <section className="panel insight-calendar"><div className="panel-heading"><div><h2>Development activity</h2><p>GitHub contributions and public activity</p></div><Icon name="chart"/></div>{p.githubCalendar?<ContributionCalendar calendar={p.githubCalendar}/>:p.githubActivity?<ActivityHeatmap activity={p.githubActivity}/>:<div className="insight-empty"><Icon name="grid"/><p>No activity imported yet.</p><a href="#activity-settings">Fetch GitHub activity</a></div>}</section>
  {p.leetcode&&<section className="panel"><LeetcodeCard data={p.leetcode}/></section>}<CrossPlatformActivity p={p}/>{stats&&<SubmissionInsights stats={stats}/>}<div className="insight-charts"><section className="panel insight-rating"><div className="panel-heading"><div><h2>Rating performance</h2><p>Codeforces contest history</p></div><ProviderLogo provider="codeforces"/></div>{stats?<CodingChart stats={stats}/>:<div className="insight-empty"><Icon name="chart"/><p>Connect Codeforces and fetch contest history.</p><Link href="/dashboard?view=integrations">Connect or refresh</Link></div>}</section>
  <section className="panel"><div className="panel-heading"><div><h2>Problem distribution</h2><p>Rated accepted problems in sample</p></div></div>{rated>0?<><div className="insight-donut" role="img" aria-label={bands.map(b=>b.label+": "+b.count).join(", ")} style={{background:"conic-gradient("+gradient+")"}}><div><strong>{rated}</strong><small>rated problems</small></div></div><div className="insight-legend">{bands.map(b=><div key={b.label}><i style={{background:b.color}}/><span>{b.label}</span><b>{b.count}</b></div>)}</div></>:<div className="insight-empty"><Icon name="chart"/><p>No rated problem breakdown yet.</p></div>}<small className="small-muted">Rating bands, not LeetCode difficulty categories.</small></section>

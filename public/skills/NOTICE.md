@@ -1,0 +1,1 @@
+Brand SVGs from https://github.com/simple-icons/simple-icons. See LICENSE.md and the upstream icon-specific licensing and brand guidelines at https://simpleicons.org/. Brand names and marks belong to their respective owners; no affiliation or endorsement is implied. Used to identify user-declared technologies.
