@@ -46,8 +46,12 @@ No milestone complete until verified. No private data automatically published. P
 
 - Original illustrative project-cover motifs for interface, terminal, data and network projects replace the repetitive placeholder lines; real uploaded screenshots remain preferred. Browser scenarios exercise keep/import decisions and Rust registry URL imports in the isolated demo.
 
+- LinkedIn OAuth career portability: distinct third-party scope and configuration, bounded member snapshots for five career categories, private review, account-scoped state and deletion. Live approved credentials and regional eligibility testing remain external release gates.
+
 ## UX hardening
 - Onboarding no longer offers a bypass around unsaved project selections; return-to-setup action remains available when navigating through the workspace.
 - Draft preview has a proper page heading, publication action and the same filtered content as public snapshots. Project, profile and career saves provide contextual feedback; manual project deletion requires confirmation.
 - Public portfolio section navigation supports browser history, control associations, consistent list layouts and no duplicate contribution calendar. Workspace navigation adds direct preview access and restores focus on mobile Escape.
 - Added browser checks for setup, preview, keyboard and history navigation. Manual visual inspection and full accessibility conformance remain release gates.
+
+- Public read-only demo route linked from normal application, with five templates, fictional-data labeling and no production authentication changes. Browser audit includes mobile and desktop demo routes.
