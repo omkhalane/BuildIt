@@ -43,3 +43,5 @@ No milestone complete until verified. No private data automatically published. P
 - Central private GitHub field-review queue: acknowledge curated values or accept current upstream values with stale-edit checks; new upstream differences reopen review. Published snapshots omit review metadata.
 - crates.io package metadata import, URL detection, visibility controls and scheduled refresh using the existing registry workflow; migration 034 and provider request admission added. Live provider access must still be verified.
 - Deployment guide now targets omkhalane/BuildIt. Manual accessibility review, live provider permissions and production migration remain release gates.
+
+- Original illustrative project-cover motifs for interface, terminal, data and network projects replace the repetitive placeholder lines; real uploaded screenshots remain preferred. Browser scenarios exercise keep/import decisions and Rust registry URL imports in the isolated demo.

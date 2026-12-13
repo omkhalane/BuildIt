@@ -97,3 +97,5 @@ button,.button,.cta,.icon-button,.workspace-nav a,.pf-project,.explore-card{tran
 @media(max-width:640px){.lc-demo-stage{grid-template-columns:1fr;padding:8px}.lc-demo-controls{flex-direction:row;flex-wrap:wrap}.lc-demo-controls button{flex:1 1 90px;padding:8px;gap:5px;font-size:12px}.lc-demo-controls button>svg:last-child{display:none}.lc-demo-scene{min-height:285px;padding:12px}.lc-demo-copy{grid-column:1}.lc-connect-preview>div{flex-wrap:wrap}.lc-connect-preview small{margin-inline-start:auto}.lc-section-intro h2{font-size:30px}}
 
 .media-alt{display:grid;gap:5px;margin:8px 0;color:var(--text);font-size:12px}.media-alt input{min-width:0;width:100%;font-size:13px}.project-gallery>div{min-width:0}.lc-demo-controls button:focus-visible,.lc-demo-colors button:focus-visible{outline-offset:3px}
+
+.project-art-motif{margin-top:4px;min-width:0;max-width:100%;overflow:hidden;line-height:0}.project-art-motif svg{display:block;width:100%;height:clamp(24px,6cqw,44px)}.project-art-terminal .project-art-window{border-radius:5px}.project-art-data .project-art-grid{background-size:20px 16px}.project-art-network .project-art-window{border-radius:16px}
