@@ -25,6 +25,10 @@ export const portfolioSchema=z.object({name:z.string().trim().min(1).max(100),he
 export type Portfolio=z.infer<typeof portfolioSchema>;
 export type Project=z.infer<typeof projectSchema>;
 export function initialPortfolio(name:string,githubLogin:string):Portfolio{return portfolioSchema.parse({name:(name||githubLogin).slice(0,100),githubLogin,headline:"Software developer",bio:"",skills:[],theme:"minimal",projects:[],searchIndexEnabled:false})}
+export const projectSourceKeys=["name","description","language","url"] as const;
+export type ProjectSourceKey=typeof projectSourceKeys[number];
+export function projectOverrides(p:Project){return p.source==="github"&&p.sourceFields?projectSourceKeys.filter(k=>p[k]!==p.sourceFields![k]):[]}
+export function restoreProjectSource(p:Project,key:ProjectSourceKey,expectedSource:string,expectedDraft:string):Project|null{if(p.source!=="github"||!p.sourceFields||p.sourceFields[key]!==expectedSource||p[key]!==expectedDraft)return null;return {...p,[key]:p.sourceFields[key]}}
 export function mergeProjects(old:Project[],incoming:Project[]):Project[]{
  const previous=new Map(old.filter(p=>p.source==="github").map(p=>[p.id,p]));
  const updated=incoming.map(p=>{
