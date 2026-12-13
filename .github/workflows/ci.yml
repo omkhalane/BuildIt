@@ -19,7 +19,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd 'pg_isready -U buildit' --health-interval 10s --health-timeout 5s --health-retries 5
+          --health-cmd "pg_isready -U buildit" --health-interval 10s --health-timeout 5s --health-retries 5
       demo-postgres:
         image: postgres:16
         env:
@@ -29,7 +29,7 @@ jobs:
         ports:
           - 5433:5432
         options: >-
-          --health-cmd 'pg_isready -U buildit' --health-interval 10s --health-timeout 5s --health-retries 5
+          --health-cmd "pg_isready -U buildit" --health-interval 10s --health-timeout 5s --health-retries 5
     env:
       DATABASE_URL: postgres://buildit:buildit_test@localhost:5432/buildit_test
       TEST_DATABASE: '1'
