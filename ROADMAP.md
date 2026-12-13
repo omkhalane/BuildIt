@@ -45,3 +45,9 @@ No milestone complete until verified. No private data automatically published. P
 - Deployment guide now targets omkhalane/BuildIt. Manual accessibility review, live provider permissions and production migration remain release gates.
 
 - Original illustrative project-cover motifs for interface, terminal, data and network projects replace the repetitive placeholder lines; real uploaded screenshots remain preferred. Browser scenarios exercise keep/import decisions and Rust registry URL imports in the isolated demo.
+
+## UX hardening
+- Onboarding no longer offers a bypass around unsaved project selections; return-to-setup action remains available when navigating through the workspace.
+- Draft preview has a proper page heading, publication action and the same filtered content as public snapshots. Project, profile and career saves provide contextual feedback; manual project deletion requires confirmation.
+- Public portfolio section navigation supports browser history, control associations, consistent list layouts and no duplicate contribution calendar. Workspace navigation adds direct preview access and restores focus on mobile Escape.
+- Added browser checks for setup, preview, keyboard and history navigation. Manual visual inspection and full accessibility conformance remain release gates.
