@@ -86,3 +86,5 @@ button,.button,.cta,.icon-button,.workspace-nav a,.pf-project,.explore-card{tran
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.pf-project:hover .project-art-window{transform:translateY(-3px) scale(1.025)}.template-tile:hover,.source-option:hover{border-color:var(--accent)}}
 @media(max-width:540px){.source-comparison{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.project-art-window{transition:none}}
+
+.skill-pill,.skill-tag{display:inline-flex;align-items:center;gap:7px}.skill-mark{display:inline-grid;place-items:center;width:24px;height:24px;flex:0 0 24px;background:#f7f7fa;border-radius:5px}.skill-mark img{display:block;width:17px;height:17px;object-fit:contain}
