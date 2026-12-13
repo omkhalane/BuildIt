@@ -110,3 +110,5 @@ button,.button,.cta,.icon-button,.workspace-nav a,.pf-project,.explore-card{tran
 .app-content .stepper>li{flex-direction:row;align-items:center}.stepper>li.done{border-color:var(--accent);color:var(--text)}.stepper>li.active{font-weight:650}@media(max-width:480px){.app-content .stepper>li{flex-direction:column;align-items:center;gap:5px}}
 
 .service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.service-grid>.panel{margin:0;min-width:0;overflow-wrap:anywhere}.service-danger{margin-top:12px}.service-danger>summary{cursor:pointer;color:var(--muted);padding:8px 0}.service-danger form{margin-block:8px}.project-gallery img{max-width:100%;height:auto;object-fit:contain}@media(max-width:850px){.service-grid{grid-template-columns:1fr}}
+
+.resume-project-options{max-height:20rem;overflow:auto;padding:4px 8px;border:1px solid var(--line);border-radius:8px}.resume-project-options:focus-within{border-color:var(--accent)}
