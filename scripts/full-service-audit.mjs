@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import {writeFile} from "node:fs/promises";
+import {createRequire} from "node:module";
+import postgres from "postgres";
+import {demoDb,demoId} from "./demo-fixture.mjs";
+import {workspaceRoutes,verifyRouteInventory} from "./route-matrix.mjs";
+const require=createRequire(import.meta.url);
+export async function inspectAllServices(page,go){
+ if(process.env.DATABASE_URL!==demoDb||process.env.BUILDIT_DEMO_MODE!=="1")throw Error("Isolated demo only");
+ const sql=postgres(demoDb,{max:1}),results=[],failures=[];const count=await verifyRouteInventory();
+ const [variant]=await sql`SELECT id FROM resume_variants WHERE github_id=${demoId} LIMIT 1`;
+ const paths=[...workspaceRoutes.map(p=>p.replace("[id]",variant.id)),...["profile","projects","integrations","settings","onboarding&step=2","onboarding&step=3","onboarding&step=4"].map(v=>"/dashboard?view="+v),"/","/login","/explore","/showcase/demo","/omkhalane","/omkhalane/resume","/omkhalane/report"];
+ try{
+  for(const width of [390,1440]){await page.setViewportSize({width,height:900});for(const path of paths){
+   try{await go(path);assert.equal(new URL(page.url()).pathname,new URL(path,"http://localhost:3000").pathname,"Unexpected redirect");
+    await page.addScriptTag({path:require.resolve("axe-core/axe.min.js")});const data=await page.evaluate(async()=>{const result=await window.axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}});return {overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,main:document.querySelectorAll("main").length,h1:document.querySelectorAll("h1").length,violations:result.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)})),images:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute("src")?.startsWith("data:")?"embedded image":i.getAttribute("src"))}});
+    results.push({path,width,...data});await page.screenshot({path:"demo-browser-artifacts/full-"+width+"-"+path.replace(/[^a-zA-Z0-9-]+/g,"-")+".png",fullPage:false});
+    if(data.overflow>4||data.main!==1||data.h1!==1||data.violations.some(v=>v.impact==="critical"||["label","button-name","link-name"].includes(v.id)))failures.push({path,width,...data});
+   }catch(e){failures.push({path,width,error:String(e)})}
+  }}
+  // Authenticated positive and negative endpoint cases.
+  const request=page.request;
+  for(const [path,expected] of [["/api/username?name=omkhalane",200],["/api/username?name=admin",400],["/api/username?name=buildit-audit-available",200],["/api/contests/calendar",200],["/api/contests/calendar?id=invalid",400],["/api/contests/calendar?id=9999999999",404],["/dashboard/export",200],["/api/linkedin/callback",503],["/api/wakatime/callback",503]]){
+   const response=await request.get(path);assert.equal(response.status(),expected,path);if(path.includes("name=omkhalane"))assert.equal((await response.json()).available,false);if(path.includes("audit-available"))assert.equal((await response.json()).available,true);if(path==="/dashboard/export"){const body=await response.json();assert.equal(body.profile.username,"omkhalane");assert.ok(!JSON.stringify(body).includes("encrypted_tokens"))}}
+  const badResume=await request.get("/dashboard/resumes/not-a-uuid");assert.equal(badResume.status(),404);
+  const peer=await sql`SELECT github_id,username,suspended_at FROM portfolios WHERE username='demo-builder-02'`;assert.equal(peer.length,1);
+  try{await sql`UPDATE portfolios SET suspended_at=now() WHERE github_id=${peer[0].github_id}`;await go("/dashboard/talent");assert.equal(await page.locator("main").getByRole("link",{name:"Demo Builder 02",exact:true}).count(),0);const exp=await (await request.get("/dashboard/export")).json();assert.ok(!exp.shortlists.some(x=>x.username===peer[0].username))}finally{await sql`UPDATE portfolios SET suspended_at=${peer[0].suspended_at} WHERE github_id=${peer[0].github_id}`}
+  await go("/dashboard/jobs");await page.getByText("Add an opportunity",{exact:true}).click();let form=page.locator("details.panel form").first();await form.getByLabel("Company",{exact:true}).fill("QA example company");await form.getByLabel("Role",{exact:true}).fill("QA example role");await form.getByRole("button",{name:"Add application"}).click();await page.getByText("Application saved.",{exact:true}).waitFor();let card=page.locator(".service-grid article").filter({has:page.getByRole("heading",{name:"QA example role · QA example company"})});await card.getByText("Edit",{exact:true}).click();await card.getByLabel("Status",{exact:true}).selectOption("interview");await card.getByRole("button",{name:"Save changes"}).click();await page.getByText("Application saved.",{exact:true}).waitFor();const [job]=await sql`SELECT status FROM applications WHERE github_id=${demoId} AND company='QA example company'`;assert.equal(job.status,"interview");await card.getByText("Remove application",{exact:true}).click();await card.getByLabel("Confirm deletion").check();await card.getByRole("button",{name:"Delete application"}).click();await page.getByText("Application deleted.",{exact:true}).waitFor();
+  await go("/dashboard/goals");await page.getByLabel("Goal",{exact:true}).fill("QA example goal");await page.getByLabel("Target count").fill("10");await page.getByRole("button",{name:"Create goal"}).click();const goal=page.locator(".goal-grid section").filter({has:page.getByRole("heading",{name:"QA example goal",exact:true})});await goal.getByLabel("Current progress").fill("4");await goal.getByRole("button",{name:"Update progress"}).click();await page.getByText("Goal changes saved.",{exact:true}).waitFor();const [stored]=await sql`SELECT progress FROM coding_goals WHERE github_id=${demoId} AND label='QA example goal'`;assert.equal(stored.progress,4);await goal.getByText("Remove goal",{exact:true}).click();await goal.getByLabel("Confirm goal removal").check();await goal.getByRole("button",{name:"Delete goal"}).click();await page.getByText("Goal changes saved.",{exact:true}).waitFor();
+ }finally{await sql`DELETE FROM applications WHERE github_id=${demoId} AND company='QA example company'`;await sql`DELETE FROM coding_goals WHERE github_id=${demoId} AND label='QA example goal'`;await sql.end();await writeFile("demo-browser-artifacts/full-service-audit.json",JSON.stringify({routeCount:count,results,failures},null,2))}
+ assert.deepEqual(failures,[],"Full service audit found page/geometry/accessibility defects");
+}
