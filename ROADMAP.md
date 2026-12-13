@@ -1,0 +1,40 @@
+# Buildit development roadmap
+
+Status reflects committed source, not verified runtime.
+- [ ] Foundation: scaffold, SQL migrations and unit tests implemented; install, typecheck, database migration, unit/integration and production build checks passed on earlier commits; latest CI remains required.
+- [ ] Identity: GitHub OAuth and atomic username claim implemented; live OAuth verification pending.
+- [ ] GitHub: manual paginated public import, cooldown, project visibility and override preservation implemented; optional authenticated scheduled draft refresh endpoint implemented; stable GitHub identity validation and conservative public-source removal on refresh implemented; scheduler configuration and rate-limit scaling pending.
+- [ ] Portfolio: snapshot publishing, unpublishing, preview, public metadata and printable resume implemented; E2E verification pending.
+- [ ] Workspace: profile, project CRUD, career sections, links, three themes, inbox, data export/deletion implemented; live appearance editor and 20-version history implemented; advanced blocks and visual polish pending.
+- [ ] Additional API integrations: Codeforces, DEV, GitLab and Codewars public imports implemented; ownership verification, provider expansion and scheduled sync pending.
+- [ ] Career tools: private application tracker implemented; opt-in AI biography suggestions implemented behind test pass; AI case-study and role-specific summary suggestions and private ATS-oriented resume variants implemented; provider/runtime testing pending.
+- [ ] Monetization: test-only Stripe checkout, webhook idempotency and 90-day entitlement implemented; live billing and refunds/disputes pending; custom-domain requests and DNS verification implemented, optional host-isolated root routing implemented; actual hosting attachment/TLS and staging verification pending; opt-in daily aggregate analytics implemented.
+- [ ] Campus pilot provisioning, invitations and consenting student directory implemented; opt-in public discovery implemented; operator-approved recruiter pilot search and shortlists implemented; recruiter billing, institutional billing, SSO and placement workflows pending.
+- [ ] Release: dependency lock committed; security audit, full OAuth/browser E2E tests; CI and compiled-server HTTP smoke tests configured; moderation hardening, production infrastructure and deployment.
+
+No milestone complete until verified. No private data automatically published. Preserve manual overrides, use supported APIs, enforce tenant ownership, prevent abuse, and validate demand before recruiter marketplace.
+
+- [ ] Ownership verification: GitHub OAuth plus four provider public-field challenges, expiring badges, provider identity binding and revocation implemented; live provider tests and expansion pending.
+- [ ] Competitive profiles: Codeforces contest/rating history, recent submission sample, Codewars stats, profile avatars, share card and workspace themes implemented; authorized additional providers and advanced historical analytics pending.
+
+- [ ] Competitive expansion: public GitHub activity, Codeforces sampled difficulty/streaks and calendar, WakaTime public chart, project gallery and case studies, campus opt-in leaderboard, staff membership attestations and authenticated testimonials implemented; CI/live verification pending. Full contribution calendar, OAuth WakaTime and independently verified education/employment pending.
+
+- [ ] Annual GitHub contribution calendar (public-only token and user consent), derived achievements, social proof tests implemented; verify CI and real provider calls. No undocumented LeetCode/CodeChef/AtCoder scraper or independent employment/degree verification shipped.
+
+- [ ] WakaTime one-time OAuth and manual competitive provider cards implemented; live app credentials and external provider verification pending. Employer/degree verification remains partner-dependent.
+
+## Remaining product batch
+- Implemented: five appearance presets, drag reordering and undo, device preview, coding goals, live action notifications, developer comparison, vector milestone badges, identity-bound scheduled summary refresh, Codewars sampled completion history and aligned Codeforces/Codewars activity, additional manual profiles, private credential evidence review.
+- Release gates: verify latest CI/browser results; conduct live OAuth and integration tests; configure real scheduler, production infrastructure and security review; negotiate authorized data access for LeetCode, CodeChef, HackerRank, GeeksforGeeks, Code360 and AtCoder; integrate credible employment/education verification issuer. Manual claims and reviewed evidence are not verified qualifications.
+
+- Release hardening: bounded request bodies, suspension-aware public access, security headers, migration readiness endpoint and regression checks added.
+
+- Deployment preparation: production preflight, Dockerfile, Vercel daily cron and operator runbook added. Actual production deployment requires the target credentials and release approval.
+
+- Campus placement pilot and mobile analytics refinement implemented; institutional billing and enterprise SSO remain separate. Dependency upgrade branch passed audit/build/browser tests; combined release requires final CI.
+
+- Additional competitive platform automation: six configurable adapters, handle-bound preferences, fetch-now, source labels, daily cron and local scheduler implemented. AtCoder Problems uses documented opt-in community API; other services require authorized normalized API endpoints. Full live provider access and ownership proof expansion remain external gates.
+
+- Optional recurring WakaTime OAuth: owner-bound encrypted credentials, explicit consent, daily refresh and revocation implemented. Integration failure notifications and isolated persistence tests added. Real credentials and staging verification remain gates.
+
+- Sandbox refund/dispute review holds, idempotent intent grants and operator resolution added. Live billing, legacy reconciliation, tax/accounting, partial refund allocation and institutional subscription contracts remain production gates.

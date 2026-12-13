@@ -1,0 +1,2 @@
+"use client";import {useActionState} from "react";import {reportProfile} from "./actions";
+export function ReportForm({username}:{username:string}){const [state,action,pending]=useActionState(reportProfile.bind(null,username),"");return <form action={action}><label>Reason<textarea name="reason" required minLength={10} maxLength={1000}/></label><button disabled={pending}>Submit report</button><p role="status">{state}</p></form>}

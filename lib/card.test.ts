@@ -1,0 +1,2 @@
+import {describe,it,expect} from "vitest";import {developerCard,escapeXml} from "./card";import {initialPortfolio} from "./portfolio";
+describe("share card",()=>{it("escapes XML and does not embed user-controlled markup",()=>{expect(escapeXml("<script>&\"")).toBe("&lt;script&gt;&amp;&quot;");const p=initialPortfolio("<script>alert(1)","dev");expect(developerCard(p,"dev",0)).not.toContain("<script>")})});

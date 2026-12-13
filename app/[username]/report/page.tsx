@@ -1,0 +1,3 @@
+import {loadPublic} from "../../../lib/public-profile";import {auth} from "../../../auth";import {ReportForm} from "./form";
+export const dynamic="force-dynamic";export const metadata={robots:{index:false,follow:false}};
+export default async function Report({params}:{params:Promise<{username:string}>}){const {username}=await params;await loadPublic(username);const s=await auth();return <main><a href={"/"+username}>← Profile</a><h1>Report /{username}</h1><p>Report impersonation, spam or inappropriate content. Reports are reviewed by an operator.</p>{s?<ReportForm username={username}/>:<a href="/login">Sign in to submit a report</a>}</main>}

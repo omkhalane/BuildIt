@@ -1,0 +1,1 @@
+ALTER TABLE portfolios ADD COLUMN IF NOT EXISTS calendar_attempt_at timestamptz;

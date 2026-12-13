@@ -1,0 +1,3 @@
+import {NextRequest,NextResponse} from "next/server";import {appHosts,hostName} from "./lib/host-routing";
+export function proxy(req:NextRequest){if(process.env.CUSTOM_DOMAINS_ENABLED!=="true")return NextResponse.next();const host=hostName(req.headers.get("host")??"");const canonical=appHosts(process.env);if(canonical.has(host))return NextResponse.next();if(!host||!process.env.APP_URL||req.nextUrl.pathname!=="/"||req.method!=="GET")return new NextResponse("Not found",{status:404});const url=req.nextUrl.clone();url.pathname="/domain-view";url.search="";return NextResponse.rewrite(url)}
+export const config={matcher:["/((?!_next/static|_next/image|favicon.ico).*)"]};

@@ -1,0 +1,2 @@
+export function appHosts(env:Record<string,string|undefined>){const hosts=new Set<string>(["localhost","127.0.0.1","[::1]"]);for(const value of [env.APP_URL,env.VERCEL_URL,env.VERCEL_BRANCH_URL,env.VERCEL_PROJECT_PRODUCTION_URL]){if(!value)continue;try{hosts.add(new URL(value.includes("://")?value:"https://"+value).hostname.toLowerCase())}catch{}}return hosts}
+export function hostName(raw:string){try{if(!raw||/[\s/@?#\\]/.test(raw))return "";return new URL("https://"+raw).hostname.toLowerCase()}catch{return ""}}

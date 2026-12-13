@@ -1,0 +1,2 @@
+"use client";import {useFormStatus} from "react-dom";import {Icon,type IconName} from "./icon";
+export function SubmitButton({children,icon,className="",pendingText="Saving…",disabled=false}:{children:React.ReactNode;icon?:IconName;className?:string;pendingText?:string;disabled?:boolean}){const {pending}=useFormStatus();return <button type="submit" className={className} disabled={pending||disabled} aria-busy={pending}>{pending?<span className="spinner"/>:icon&&<Icon name={icon} width="17" height="17"/>}{pending?pendingText:children}</button>}

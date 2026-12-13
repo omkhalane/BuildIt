@@ -1,0 +1,33 @@
+{
+  "framework": "nextjs",
+  "crons": [
+    {
+      "path": "/api/cron/github",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/providers",
+      "schedule": "15 3 * * *"
+    },
+    {
+      "path": "/api/cron/coding",
+      "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/activity",
+      "schedule": "45 3 * * *"
+    },
+    {
+      "path": "/api/cron/waka",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/leetcode",
+      "schedule": "15 4 * * *"
+    },
+    {
+      "path": "/api/cron/tech",
+      "schedule": "30 4 * * *"
+    }
+  ]
+}

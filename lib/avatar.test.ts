@@ -1,0 +1,3 @@
+import {describe,it,expect} from "vitest";import {validAvatarJpeg} from "./avatar";
+const sample=(w:number,h:number)=>"data:image/jpeg;base64,"+Buffer.from([255,216,255,192,0,8,8,h>>8,h&255,w>>8,w&255,3,255,217]).toString("base64");
+describe("avatar bounds",()=>{it("accepts the expected JPEG frame dimensions",()=>expect(validAvatarJpeg(sample(256,256))).toBe(true));it("rejects oversized dimensions and non-JPEG inputs",()=>{expect(validAvatarJpeg(sample(32768,32768))).toBe(false);expect(validAvatarJpeg("data:image/svg+xml;base64,PHN2Zz4=")).toBe(false);expect(validAvatarJpeg("https://example.com/image.jpg")).toBe(false)})});

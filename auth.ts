@@ -1,0 +1,7 @@
+import NextAuth from "next-auth";
+import GitHub from "next-auth/providers/github";
+import Credentials from "next-auth/providers/credentials";
+import {demoEnabled,DEMO_ID} from "./lib/demo-mode";
+import {timingSafeEqual} from "node:crypto";
+export const {handlers,auth,signIn,signOut}=NextAuth({providers:demoEnabled()?[Credentials({id:"local-demo",name:"Local demo",credentials:{key:{}},authorize(credentials){if(!demoEnabled()||typeof credentials.key!=="string")return null;const a=Buffer.from(credentials.key),b=Buffer.from(process.env.BUILDIT_DEMO_KEY??"");if(a.length!==b.length||!timingSafeEqual(a,b))return null;return {id:DEMO_ID,name:"Om Khalane · Demo"}}})]:[GitHub],callbacks:{jwt({token,account,profile,user}){if(account?.provider==="github"&&profile){token.githubId=account.providerAccountId;token.githubLogin=String(profile.login??"")}else if(account?.provider==="local-demo"&&demoEnabled()&&user.id===DEMO_ID){token.githubId=DEMO_ID;token.githubLogin="buildit-demo-om"}if(String(token.githubId??"").startsWith("buildit-demo-")&&!demoEnabled()){delete token.githubId;delete token.githubLogin}return token},session({session,token}){session.user.githubId=String(token.githubId??"");session.user.githubLogin=String(token.githubLogin??"");return session}}});
+declare module "next-auth" {interface Session {user: import("next-auth").DefaultSession["user"] & {githubId:string;githubLogin:string}}}

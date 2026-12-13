@@ -1,0 +1,16 @@
+{
+  "username": "[data-buildit-fixture=username]",
+  "bio": "[data-buildit-fixture=bio]",
+  "solved": "[data-buildit-fixture=solved]",
+  "easy": "[data-buildit-fixture=easy]",
+  "medium": "[data-buildit-fixture=medium]",
+  "hard": "[data-buildit-fixture=hard]",
+  "rating": "[data-buildit-fixture=rating]",
+  "badgesReady": "[data-buildit-fixture=badges]",
+  "badges": "[data-buildit-fixture=badges] img",
+  "badgeNameAttribute": "alt",
+  "calendarReady": "[data-buildit-fixture=calendar]",
+  "days": "[data-buildit-fixture=calendar] [data-date]",
+  "dateAttribute": "data-date",
+  "countAttribute": "data-count"
+}

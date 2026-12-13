@@ -1,0 +1,2 @@
+const reserved = new Set(["admin","api","dashboard","login","signup","settings","explore","pricing","support","features","integrations","templates","showcase","about","blog","docs","changelog","help","status","privacy","terms","onboarding","claim","www","robots","sitemap","favicon","domain-view"]);
+export function normalizeUsername(value:string):string|null{const name=value.trim().toLowerCase();return /^[a-z0-9][a-z0-9_-]{2,29}$/.test(name)&&!reserved.has(name)?name:null}

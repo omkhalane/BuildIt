@@ -1,0 +1,5 @@
+import {ViewCounter} from "../../components/view-counter";
+import {loadPublic} from "../../lib/public-profile";import {PortfolioView} from "../../components/portfolio-view";import type {Metadata} from "next";import {ContactForm} from "./contact";
+export const dynamic="force-dynamic";
+export async function generateMetadata({params}:{params:Promise<{username:string}>}):Promise<Metadata>{const p=await loadPublic((await params).username);return {title:p.name,description:p.headline,openGraph:{title:p.name,description:p.headline}};}
+export default async function PublicProfile({params}:{params:Promise<{username:string}>}){const {username}=await params;const p=await loadPublic(username);return <>{p.analyticsEnabled&&<ViewCounter username={username} kind="profile_view"/>}<PortfolioView p={p} username={username} contact={p.contactEnabled?<ContactForm username={username}/>:undefined} report/></>}

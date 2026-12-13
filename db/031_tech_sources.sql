@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS tech_refresh(github_id text NOT NULL REFERENCES portfolios(github_id) ON DELETE CASCADE,provider text NOT NULL CHECK(provider IN ('stackoverflow','npm','pypi','rubygems','packagist','huggingface')),handle text NOT NULL CHECK(length(handle) BETWEEN 1 AND 140),enabled boolean NOT NULL DEFAULT false,attempted_at timestamptz,completed_at timestamptz,status text NOT NULL DEFAULT 'fetching' CHECK(status IN ('fetching','success','failed')),PRIMARY KEY(github_id,provider,handle));
+CREATE INDEX IF NOT EXISTS tech_refresh_due ON tech_refresh(attempted_at) WHERE enabled;
+CREATE TABLE IF NOT EXISTS tech_fetch_budget(provider text NOT NULL,bucket timestamptz NOT NULL,count int NOT NULL CHECK(count BETWEEN 1 AND 40),PRIMARY KEY(provider,bucket));

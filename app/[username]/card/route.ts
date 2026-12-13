@@ -1,0 +1,3 @@
+import {loadPublic} from "../../../lib/public-profile";import {developerCard} from "../../../lib/card";
+export const dynamic="force-dynamic";
+export async function GET(_request:Request,{params}:{params:Promise<{username:string}>}){const {username}=await params;const p=await loadPublic(username);return new Response(developerCard(p,username.toLowerCase(),p.verifiedProviders.length),{headers:{"Content-Type":"image/svg+xml; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'none'; sandbox","X-Content-Type-Options":"nosniff","Cache-Control":"no-store","Content-Disposition":"inline; filename=buildit-card.svg"}})}

@@ -1,0 +1,1 @@
+ALTER TABLE portfolios ADD COLUMN IF NOT EXISTS global_rankings_opt_in boolean NOT NULL DEFAULT false;

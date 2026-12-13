@@ -1,0 +1,2 @@
+"use server";import {auth} from "../../../auth";import {db} from "../../../lib/db";import {redirect} from "next/navigation";import {revalidatePath} from "next/cache";
+export async function saveGithubRefresh(f:FormData){const s=await auth();if(!s?.user.githubId)redirect("/login");const owner=s.user.githubId;await db()`UPDATE portfolios SET activity_auto_sync=${f.get("activity")==="yes"},calendar_auto_sync=${f.get("calendar")==="yes"&&Boolean(process.env.GITHUB_PUBLIC_API_TOKEN)} WHERE github_id=${owner} AND suspended_at IS NULL`;revalidatePath("/dashboard/sync")}

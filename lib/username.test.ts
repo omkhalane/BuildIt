@@ -1,0 +1,2 @@
+import {describe,it,expect} from "vitest";import {normalizeUsername} from "./username";
+describe("username",()=>{it("normalizes case",()=>expect(normalizeUsername(" OmDev ")).toBe("omdev"));it("blocks reserved routes",()=>expect(normalizeUsername("ADMIN")).toBeNull());it("rejects traversal",()=>expect(normalizeUsername("../abc")).toBeNull());it("rejects short names",()=>expect(normalizeUsername("ab")).toBeNull())});

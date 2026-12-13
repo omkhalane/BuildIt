@@ -1,0 +1,4 @@
+import {publicProof} from "./social-proof";
+import {verifiedProviders} from "./verification";
+import {db} from "./db";import {notFound} from "next/navigation";import {portfolioSchema,publicSnapshot} from "./portfolio";
+export async function loadPublic(username:string){const [row]=await db()`SELECT github_id,published FROM portfolios WHERE username=${username.toLowerCase()} AND published IS NOT NULL AND suspended_at IS NULL`;const p=portfolioSchema.safeParse(row?.published);if(!p.success)notFound();const snapshot=publicSnapshot(p.data);if(snapshot.leetcode){const [proof]=await db()`SELECT handle FROM leetcode_connections WHERE github_id=${row.github_id} AND handle=${snapshot.leetcode.metrics.handle} AND verified_at=${snapshot.leetcode.verifiedAt}::timestamptz AND expires_at>now()`;if(!proof)snapshot.leetcode=null;}return {...snapshot,verifiedProviders:await verifiedProviders(row.github_id,snapshot),socialProof:await publicProof(row.github_id)}}

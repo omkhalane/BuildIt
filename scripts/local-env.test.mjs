@@ -1,0 +1,14 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {mkdtempSync,writeFileSync,readFileSync,rmSync,statSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+import {spawnSync} from "node:child_process";
+import {parseEnv} from "node:util";
+const helper=fileURLToPath(new URL("./local-env.mjs",import.meta.url));
+function fixture(fn){const cwd=mkdtempSync(join(tmpdir(),"buildit-env-"));try{fn(cwd,(...args)=>spawnSync(process.execPath,[helper,...args],{cwd,encoding:"utf8"}))}finally{rmSync(cwd,{recursive:true,force:true})}}
+test("first run creates all defaults and preserves generated secrets on rerun",()=>fixture((cwd,run)=>{assert.equal(run("init").status,0);const file=join(cwd,".env.local");const before=readFileSync(file,"utf8");const env=parseEnv(before);assert.equal(Object.keys(env).length,40);assert.equal(parseEnv(readFileSync(join(cwd,".env"),"utf8")).AUTH_SECRET,"");assert.equal(env.STACKEXCHANGE_API_KEY,"");assert.equal(env.LINKEDIN_CLIENT_ID,"");assert.equal(env.LINKEDIN_CLIENT_SECRET,"");assert.match(env.LEETCODE_PROFILE_TOKEN,/^[a-f0-9]{64}$/);assert.equal(env.LEETCODE_SELECTOR_PERMISSION,"false");assert.equal(env.LOCAL_AUTO_REFRESH,"true");assert.equal(env.ATCODER_PROBLEMS_ENABLED,"false");for(const p of ["LEETCODE","CODECHEF","ATCODER","HACKERRANK","GFG","CODE360"]){assert.equal(env["CODING_"+p+"_API_URL"],"");assert.equal(env["CODING_"+p+"_API_TOKEN"],"")}assert.match(env.WAKATIME_TOKEN_KEY,/^[a-f0-9]{64}$/);assert.equal(env.AUTH_SECRET.length,44);assert.equal(env.CRON_SECRET.length,64);assert.equal(statSync(file).mode&0o777,0o600);assert.equal(run("init").status,0);assert.equal(readFileSync(file,"utf8"),before)}));
+test("preserves OAuth credentials from .env",()=>fixture((cwd,run)=>{writeFileSync(join(cwd,".env"),"AUTH_GITHUB_ID=sample-id\nAUTH_GITHUB_SECRET=sample-secret\n");assert.equal(run("init").status,0);const env=parseEnv(readFileSync(join(cwd,".env.local"),"utf8"));assert.equal(env.AUTH_GITHUB_ID,"sample-id");assert.equal(env.AUTH_GITHUB_SECRET,"sample-secret")}));
+test("refuses non-local database without overwriting environment",()=>fixture((cwd,run)=>{const file=join(cwd,".env.local");const initial="DATABASE_URL=postgresql://remote.example/db\n";writeFileSync(file,initial);assert.notEqual(run("init").status,0);assert.equal(readFileSync(file,"utf8"),initial)}));
+test("fills empty OAuth credentials without duplication",()=>fixture((cwd,run)=>{assert.equal(run("init").status,0);const result=spawnSync(process.execPath,[helper,"oauth"],{cwd,env:{...process.env,BUILDIT_INPUT_ID:"fake-id",BUILDIT_INPUT_SECRET:"fake-secret"}});assert.equal(result.status,0);const text=readFileSync(join(cwd,".env.local"),"utf8");assert.equal(parseEnv(text).AUTH_GITHUB_SECRET,"fake-secret");assert.equal(text.match(/^AUTH_GITHUB_SECRET=/gm).length,1);assert.equal(run("needs","AUTH_GITHUB_SECRET").status,1)}));
