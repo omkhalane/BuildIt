@@ -13,7 +13,7 @@ export async function guestMatrix(origin){await auditAssets();const count=await 
   for(const path of ["/","/login","/explore","/showcase/demo","/buildit-smoke-user","/buildit-smoke-user/resume","/buildit-smoke-user/report","/buildit-smoke-user/card","/api/health"])await check(path,200);
   for(const path of ["/domain-view","/buildit-smoke-private","/buildit-smoke-private/resume","/buildit-smoke-private/report","/buildit-smoke-private/card"])await check(path,404);
   for(const path of [...cronRoutes,"/api/contests/calendar","/api/username?name=smoke","/dashboard/export"])await check(path,401);
-  for(const path of cronRoutes)await check(path,401,{headers:{Authorization:"Bearer invalid"}});
+  for(const path of cronRoutes)await check(path,401,{headers:{Authorization:"Bearer invalid"}});for(const path of cronRoutes){const r=await check(path,200,{headers:{Authorization:"Bearer ci-only-scheduler-test-secret-1234567890"}});const data=await r.json();assert.equal(data.attempted,0,path+" unexpectedly attempted external refresh");assert.equal(data.completed,0,path+" unexpected completion")}
   for(const path of ["/api/linkedin/callback","/api/wakatime/callback"])await check(path,503);
   await check("/api/stripe/webhook",503,{method:"POST",body:"{}"});
   const providers=await (await check("/api/auth/providers",200)).json();assert.ok(!("local-demo" in providers),"Demo authentication exposed by production build");
