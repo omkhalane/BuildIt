@@ -3,7 +3,7 @@ import {validAvatarJpeg} from "../../lib/avatar";
 import {auth,signOut} from "../../auth";
 import {db} from "../../lib/db";
 import {normalizeUsername} from "../../lib/username";
-import {initialPortfolio,portfolioSchema,projectSchema,avatarSchema,mergeProjects,publicSnapshot,projectSourceKeys,restoreProjectSource,type ProjectSourceKey,type Portfolio} from "../../lib/portfolio";
+import {initialPortfolio,portfolioSchema,projectSchema,avatarSchema,mergeProjects,publicSnapshot,projectSourceKeys,restoreProjectSource,acknowledgeProjectSource,type ProjectSourceKey,type Portfolio} from "../../lib/portfolio";
 import {publicRepositories} from "../../lib/github";
 import {applyGithubSync} from "../../lib/sync";
 import {redirect} from "next/navigation";
@@ -40,3 +40,22 @@ export async function importExternalState(_previous:{ok:boolean;message:string},
 export async function syncGithubState(_prev:{ok:boolean;message:string},_form:FormData):Promise<{ok:boolean;message:string}>{const u=await identity();const [allowed]=await db()`UPDATE portfolios SET last_synced_at=now() WHERE github_id=${u.githubId} AND (last_synced_at IS NULL OR last_synced_at<now()-interval '2 minutes') RETURNING github_id`;if(!allowed)return {ok:false,message:"Wait two minutes between refresh attempts."};try{const result=await publicRepositories(u.githubId);await applyGithubSync(u.githubId,result.login,result.projects,false,_form.get("fillProfile")==="yes"?result.profile:undefined);refresh();return {ok:true,message:result.projects.length+" public repositories fetched. Select the projects you want to publish."}}catch{return {ok:false,message:"GitHub import failed. Check your connection and API rate limits, then try again."}}}
 
 export async function fetchCodingStats(_previous:{ok:boolean;message:string},_form:FormData):Promise<{ok:boolean;message:string}>{const u=await identity();const [row]=await db()`SELECT draft FROM portfolios WHERE github_id=${u.githubId}`;const parsed=portfolioSchema.safeParse(row?.draft);const cf=parsed.success?parsed.data.external.codeforces:null;if(!cf?.accountKey)return {ok:false,message:"Refresh Codeforces first."};const [allowed]=await db()`INSERT INTO integration_throttles(github_id,provider,last_attempt) VALUES(${u.githubId},'codeforces',now()) ON CONFLICT(github_id,provider) DO UPDATE SET last_attempt=now() WHERE integration_throttles.last_attempt<now()-interval '2 minutes' RETURNING provider`;if(!allowed)return {ok:false,message:"Wait two minutes between Codeforces requests."};try{const {codeforcesStats}=await import("../../lib/coding-stats");const stats=await codeforcesStats(cf.handle,cf.accountKey);await edit(p=>{if(p.external.codeforces?.accountKey!==cf.accountKey)return p;return {...p,external:{...p.external,codeforces:{...p.external.codeforces,stats}}}});return {ok:true,message:"Contest history and recent submission statistics fetched. Publish to share."}}catch{return {ok:false,message:"Could not fetch coding history. Try again later."}}}
+
+export async function resolveProjectDifference(f:FormData){
+ const id=str(f,"id"),key=str(f,"field") as ProjectSourceKey,decision=str(f,"decision");
+ if(!projectSourceKeys.includes(key)||!["keep","import"].includes(decision))redirect("/dashboard/sync?review=invalid#project-review");
+ const u=await identity();
+ const result=await db().begin(async tx=>{
+  const [row]=await tx`SELECT draft FROM portfolios WHERE github_id=${u.githubId} AND suspended_at IS NULL FOR UPDATE`;
+  if(!row)return false;
+  const p=portfolioSchema.parse(row.draft),project=p.projects.find(x=>x.id===id);
+  if(!project)return false;
+  const next=(decision==="keep"?acknowledgeProjectSource:restoreProjectSource)(project,key,str(f,"source"),str(f,"draft"));
+  if(!next)return false;
+  const updated=portfolioSchema.parse({...p,projects:p.projects.map(x=>x.id===id?next:x)});
+  await tx`UPDATE portfolios SET draft=${JSON.stringify(updated)}::text::jsonb,updated_at=now() WHERE github_id=${u.githubId}`;
+  return true;
+ });
+ refresh();revalidatePath("/dashboard/sync");
+ redirect("/dashboard/sync?review="+(result?"saved":"stale")+"#project-review");
+}
