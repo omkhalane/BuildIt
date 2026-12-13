@@ -45,3 +45,5 @@ No milestone complete until verified. No private data automatically published. P
 - Deployment guide now targets omkhalane/BuildIt. Manual accessibility review, live provider permissions and production migration remain release gates.
 
 - Original illustrative project-cover motifs for interface, terminal, data and network projects replace the repetitive placeholder lines; real uploaded screenshots remain preferred. Browser scenarios exercise keep/import decisions and Rust registry URL imports in the isolated demo.
+
+- LinkedIn OAuth career portability: distinct third-party scope and configuration, bounded member snapshots for five career categories, private review, account-scoped state and deletion. Live approved credentials and regional eligibility testing remain external release gates.
