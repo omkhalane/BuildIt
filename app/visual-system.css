@@ -114,3 +114,6 @@ button,.button,.cta,.icon-button,.workspace-nav a,.pf-project,.explore-card{tran
 .resume-project-options{max-height:20rem;overflow:auto;padding:4px 8px;border:1px solid var(--line);border-radius:8px}.resume-project-options:focus-within{border-color:var(--accent)}
 
 .service-failure{max-width:680px;margin:0 auto;padding:clamp(20px,5vw,64px);overflow-wrap:anywhere}.service-failure>.panel{margin-top:24px}.service-failure .button-row{flex-wrap:wrap}.service-failure .panel>svg{color:var(--muted)}
+
+/* The workspace avatar inherits the application palette, not the old portfolio accent. */
+.app-content .avatar-editor .profile-avatar{background:var(--surface-raised);color:var(--text);border:1px solid var(--line)}
