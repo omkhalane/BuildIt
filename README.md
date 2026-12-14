@@ -154,3 +154,5 @@ IBM Plex Mono uses the complete official IBM Plex WOFF2 webfont (upstream blob `
 
 ## GetBuildIt Cloudflare deployment
 For the cardless Cloudflare release candidate and one-command local deployment, see [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md). Use the actual omkhalane/BuildIt checkout, not the old ScrapeHQ repository. Never commit populated environment files.
+
+For a read-only check of the published site without accessing credentials, run `bash deploy.sh --doctor` from the BuildIt checkout.

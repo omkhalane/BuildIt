@@ -5,10 +5,12 @@ import {resolve,join} from "node:path";
 import {spawnSync} from "node:child_process";
 import {deploymentConfig} from "../cloudflare/config.mjs";
 import {canonicalOrigin} from "../cloudflare/policy.mjs";
+import {productionChecks} from "./production-smoke.mjs";
 const root=resolve(import.meta.dirname,"..");
 process.chdir(root);
 const mode=process.argv[2]??"--prepare";
-if(!["--prepare","--production"].includes(mode))throw new Error("Use bash deploy.sh --prepare or --production");
+if(mode==="--doctor"){await productionChecks({full:true});process.exit(0)}
+if(!["--prepare","--production"].includes(mode))throw new Error("Use bash deploy.sh --prepare, --production or --doctor");
 if(Number(process.versions.node.split(".")[0])<22)throw new Error("Node 22+ is required");
 const envFile=resolve(process.argv[3]??join(homedir(),".config/getbuildit/production.env"));
 if(!existsSync(envFile))throw new Error("Saved production.env not found");
@@ -38,7 +40,7 @@ console.log("Preflight passed; building",sha.slice(0,10),"for",canonicalOrigin);
 run("npm",["ci","--no-audit","--no-fund"]);
 for(const name of ["open-next.config.ts","wrangler.jsonc","wrangler.scheduler.jsonc"])rmSync(join(root,name),{force:true});rmSync(join(root,".open-next"),{recursive:true,force:true});
 run("npm",["run","typecheck"]);
-run(process.execPath,["--test","cloudflare/policy.test.mjs","cloudflare/config.test.mjs"]);
+run(process.execPath,["--test","cloudflare/policy.test.mjs","cloudflare/config.test.mjs","scripts/production-smoke.test.mjs"]);
 run("npm",["install","--no-save","--package-lock=false","--no-audit","--no-fund","@opennextjs/cloudflare@1.21.0","wrangler@4.173.1"]);
 const installed=JSON.parse(readFileSync(join(root,"node_modules/next/package.json"),"utf8")).version;
 const expected=JSON.parse(readFileSync(join(root,"package.json"),"utf8")).dependencies.next;
@@ -87,6 +89,7 @@ try{
  console.log("Read-only live preview passed; deploying existing Pages production project.");
  run(wrangler,[...pagesArgs,"--branch",productionBranch],{cwd:pagesDir});
  await verify(canonicalOrigin,false);
+ await productionChecks({expectedRelease:sha});
  // Exercise the OAuth initiation without following the external redirect or exposing secrets.
  const authProviders=await fetch(canonicalOrigin+"/api/auth/providers",{redirect:"manual",signal:AbortSignal.timeout(15000)});
  if(!authProviders.ok||(await authProviders.json()).github?.callbackUrl!==canonicalOrigin+"/api/auth/callback/github")throw new Error("GitHub provider or callback configuration is not ready");
