@@ -37,6 +37,8 @@ export function acknowledgeProjectSource(p:Project,key:ProjectSourceKey,expected
  return {...p,sourceReview:{...p.sourceReview,[key]:{source:expectedSource,draft:expectedDraft}}};
 }
 export function restoreProjectSource(p:Project,key:ProjectSourceKey,expectedSource:string,expectedDraft:string):Project|null{if(p.source!=="github"||!p.sourceFields||p.sourceFields[key]!==expectedSource||p[key]!==expectedDraft)return null;const sourceReview={...p.sourceReview};delete sourceReview[key];return {...p,[key]:p.sourceFields[key],sourceReview}}
+export function projectReviewBatch(p:Project){return pendingProjectOverrides(p).map(key=>({key,source:p.sourceFields![key],draft:p[key]}))}
+export function resolveProjectBatch(p:Project,expected:unknown,decision:"keep"|"import"):Project|null{const current=projectReviewBatch(p);if(!current.length||JSON.stringify(current)!==JSON.stringify(expected))return null;let next=p;for(const item of current){const updated=(decision==="keep"?acknowledgeProjectSource:restoreProjectSource)(next,item.key,item.source,item.draft);if(!updated)return null;next=updated}return next}
 export function mergeProjects(old:Project[],incoming:Project[]):Project[]{
  const previous=new Map(old.filter(p=>p.source==="github").map(p=>[p.id,p]));
  const updated=incoming.map(p=>{

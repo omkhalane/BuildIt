@@ -3,7 +3,7 @@ import {validAvatarJpeg} from "../../lib/avatar";
 import {auth,signOut} from "../../auth";
 import {db} from "../../lib/db";
 import {normalizeUsername} from "../../lib/username";
-import {initialPortfolio,portfolioSchema,projectSchema,avatarSchema,mergeProjects,publicSnapshot,projectSourceKeys,restoreProjectSource,acknowledgeProjectSource,restorePublishedVersion,type ProjectSourceKey,type Portfolio} from "../../lib/portfolio";
+import {initialPortfolio,portfolioSchema,projectSchema,avatarSchema,mergeProjects,publicSnapshot,projectSourceKeys,restoreProjectSource,acknowledgeProjectSource,resolveProjectBatch,restorePublishedVersion,type ProjectSourceKey,type Portfolio} from "../../lib/portfolio";
 import {publicRepositories} from "../../lib/github";
 import {applyGithubSync} from "../../lib/sync";
 import {redirect} from "next/navigation";
@@ -58,4 +58,15 @@ export async function resolveProjectDifference(f:FormData){
  });
  refresh();revalidatePath("/dashboard/sync");
  redirect("/dashboard/sync?review="+(result?"saved":"stale")+"#project-review");
+}
+
+export async function resolveProjectDifferences(f:FormData){
+ const id=str(f,"id"),decision=str(f,"decision"),raw=str(f,"expected");if(id.length>100||raw.length>20000||(decision!=="keep"&&decision!=="import"))redirect("/dashboard/sync?review=invalid#project-review");
+ let expected:unknown;try{expected=JSON.parse(raw)}catch{redirect("/dashboard/sync?review=invalid#project-review")}
+ const u=await identity();const result=await db().begin(async tx=>{
+ const [row]=await tx`SELECT draft FROM portfolios WHERE github_id=${u.githubId} AND suspended_at IS NULL FOR UPDATE`;if(!row)return false;
+ const p=portfolioSchema.parse(row.draft),project=p.projects.find(x=>x.id===id);if(!project)return false;
+ const next=resolveProjectBatch(project,expected,decision);if(!next)return false;const updated=portfolioSchema.parse({...p,projects:p.projects.map(x=>x.id===id?next:x)});
+ await tx`UPDATE portfolios SET draft=${JSON.stringify(updated)}::text::jsonb,updated_at=now() WHERE github_id=${u.githubId}`;return true});
+ refresh();revalidatePath("/dashboard/sync");redirect("/dashboard/sync?review="+(result?"saved":"stale")+"#project-review");
 }
