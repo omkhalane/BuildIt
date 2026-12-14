@@ -63,7 +63,7 @@ jobs:
           BUILDIT_DEMO_MODE: '1'
         run: |
           npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.65.2 axe-core@4.10.3
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
           node --test scripts/leetcode-selector.test.mjs
           node scripts/demo-browser.mjs
       - uses: actions/upload-artifact@v4
