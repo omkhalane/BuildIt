@@ -5,8 +5,9 @@ import {safeServiceLog} from "./service-log";
 
 // Delete active user data in one committed transaction. Security moderation
 // holds and audit records intentionally survive to prevent suspension evasion.
-export async function deleteAccountData(owner:string){
+export async function deleteAccountData(owner:string,expectedGeneration?:string){
   const result=await db().begin(async tx=>{
+    if(expectedGeneration!==undefined){const [session]=await tx`SELECT 1 FROM account_sessions WHERE github_id=${owner} AND generation::text=${expectedGeneration} FOR UPDATE`;if(!session)throw new Error("Session no longer current");}
     await tx`DELETE FROM account_sessions WHERE github_id=${owner}`;
     const [account]=await tx`SELECT username FROM portfolios WHERE github_id=${owner} FOR UPDATE`;
     if(!account)return {username:null,encrypted:null};
