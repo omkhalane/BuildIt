@@ -1,0 +1,3 @@
+import {afterEach,describe,it,expect,vi} from "vitest";import {makeDeletionReceipt,readDeletionReceipt} from "./deletion-receipt";
+afterEach(()=>{vi.unstubAllEnvs();vi.useRealTimers()});
+describe("signed deletion receipts",()=>{it("accepts genuine receipts but rejects tampering and expiry",()=>{vi.stubEnv("AUTH_SECRET","ci-receipt-test-secret");vi.useFakeTimers();vi.setSystemTime(new Date("2026-12-14T00:00:00Z"));const receipt=makeDeletionReceipt("yes");expect(readDeletionReceipt(receipt)).toBe("yes");expect(readDeletionReceipt(receipt.replace(/^yes/,"waka"))).toBeNull();expect(readDeletionReceipt("yes")).toBeNull();vi.advanceTimersByTime(120001);expect(readDeletionReceipt(receipt)).toBeNull()})});
