@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS account_sessions (
  github_id text PRIMARY KEY,
  generation uuid NOT NULL
 );
+ALTER TABLE portfolios ADD COLUMN IF NOT EXISTS github_attempt_id uuid;
 ALTER TABLE portfolios ADD COLUMN IF NOT EXISTS github_browse_at timestamptz;
 ALTER TABLE portfolios ADD COLUMN IF NOT EXISTS github_attempted_at timestamptz;
 ALTER TABLE portfolios ADD COLUMN IF NOT EXISTS github_next_retry_at timestamptz;
