@@ -69,3 +69,9 @@ No milestone complete until verified. No private data automatically published. P
 - Three single-column resume print designs with backwards-compatible configuration.
 - Directory skill, location, organization and template filters; bounded pagination and published-only filtering. Hidden skills remain excluded.
 - New unit and browser scenarios require successful CI on the exact final head. Live integrations, full manual accessibility/security audits, infrastructure, additional product features and commercial launch are not completed by this batch.
+
+## Coding intelligence and accessibility batch
+- Calendar-aligned Codeforces, Codewars and LeetCode daily activity with selectable 7/30/60/90-day windows and platform filters; daily tables distinguish missing observations from zero.
+- Separate verified LeetCode solved-problem rankings, restricted to opted-in public snapshots and matching unexpired ownership evidence. Developer comparison also checks current proof.
+- Explicit accessible builder and resume controls and coherent theme transitions. Regression coverage includes verified/expired ranking fixtures, with cleanup in isolated demo database.
+- Latest CI remains the release gate; screenshot uploads are diagnostic and GitHub storage quota is an external constraint.

@@ -144,3 +144,6 @@ button,.button,.cta,.icon-button,.workspace-nav a,.pf-project,.explore-card{tran
 .discovery-advanced{grid-column:1/-1;min-width:0;padding:8px 0}.discovery-advanced summary{cursor:pointer;color:var(--text);font-weight:600;min-height:32px}.discovery-advanced .form-grid{margin-top:12px}.discovery-advanced input,.discovery-advanced select{width:100%;min-width:0}
 
 .activity-window-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}.activity-window-controls label{min-width:0}.activity-window-controls select{width:100%}.cross-platform .cross-row>div:first-child{flex-wrap:wrap}.cross-platform .cross-row details{margin-top:8px}.cross-platform .cross-row>div:first-child small{flex-basis:100%;color:var(--muted)}
+
+/* Keep foreground/background pairs in sync when the application theme changes. */
+.workspace-nav a,.workspace-nav .nav-group-toggle,.command-trigger,.template-tile{transition-property:transform,border-color,box-shadow}.workspace-nav a,.workspace-nav .nav-group-toggle{color:var(--text)}.command-trigger kbd,.template-tile small{color:var(--text)}.workspace-nav .nav-group-toggle{background:var(--surface)}.template-tile.secondary{background:var(--surface);color:var(--text)}
