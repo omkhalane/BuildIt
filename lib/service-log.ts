@@ -1,0 +1,2 @@
+// Report only allowlisted error categories. Never log request data, SQL, tokens or user fields.
+export function safeServiceLog(area:string,error:unknown){let type="Error",code="";if(error&&typeof error==="object"){if("name" in error&&typeof error.name==="string"&&/^[A-Za-z][A-Za-z0-9_]{0,50}$/.test(error.name))type=error.name;if("code" in error&&typeof error.code==="string"&&/^[A-Z0-9_]{1,35}$/.test(error.code))code=error.code}console.error("[buildit-service]",area,type,code)}

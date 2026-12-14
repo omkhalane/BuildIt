@@ -1,2 +1,5 @@
 const reserved = new Set(["admin","api","dashboard","login","signup","settings","explore","pricing","support","features","integrations","templates","showcase","about","blog","docs","changelog","help","status","privacy","terms","onboarding","claim","www","robots","sitemap","favicon","domain-view"]);
-export function normalizeUsername(value:string):string|null{const name=value.trim().toLowerCase();return /^[a-z0-9][a-z0-9_-]{2,29}$/.test(name)&&!reserved.has(name)?name:null}
+export type UsernameIssue="required"|"length"|"format"|"reserved";
+export const usernameMessages:Record<UsernameIssue,string>={required:"Enter a username.",length:"Use 3–30 characters.",format:"Start with a letter or number. Use only letters, numbers, hyphens and underscores.",reserved:"This name is reserved by BuildIt. Choose another."};
+export function validateUsername(value:string):{name:string;issue:UsernameIssue|null}{const name=value.trim().toLowerCase();if(!name)return {name,issue:"required"};if(name.length<3||name.length>30)return {name,issue:"length"};if(!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(name))return {name,issue:"format"};if(reserved.has(name))return {name,issue:"reserved"};return {name,issue:null}}
+export function normalizeUsername(value:string):string|null{const {name,issue}=validateUsername(value);return issue?null:name}
