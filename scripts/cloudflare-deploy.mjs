@@ -10,7 +10,7 @@ const root=resolve(import.meta.dirname,"..");
 process.chdir(root);
 const mode=process.argv[2]??"--prepare";
 if(mode==="--doctor"){await productionChecks({full:true});process.exit(0)}
-if(!["--prepare","--production"].includes(mode))throw new Error("Use bash deploy.sh --prepare, --production or --doctor");
+if(!["--prepare","--production","--resume"].includes(mode))throw new Error("Use bash deploy.sh --prepare, --production, --resume ENV_FILE DEPLOYED_SHA, or --doctor");
 if(Number(process.versions.node.split(".")[0])<22)throw new Error("Node 22+ is required");
 const envFile=resolve(process.argv[3]??join(homedir(),".config/getbuildit/production.env"));
 if(!existsSync(envFile))throw new Error("Saved production.env not found");
@@ -32,6 +32,38 @@ for(const file of readdirSync(root))if((file.startsWith(".env")&&![".env.example
 const sha=capture("git",["rev-parse","HEAD"]).trim();
 const cfg=deploymentConfig(raw,sha);
 const wrangler=join(root,"node_modules/.bin/wrangler"),adapter=join(root,"node_modules/.bin/opennextjs-cloudflare");
+// Resume only the final verification/OAuth/scheduler sequence after Pages promotion.
+if(mode==="--resume"){
+ const deployed=process.argv[4];
+ if(!deployed||!/^[0-9a-f]{40}$/.test(deployed))throw new Error("Supply the full already-deployed commit SHA");
+ run("git",["merge-base","--is-ancestor",deployed,sha]);
+ if(!existsSync(wrangler))throw new Error("Use the existing deployment checkout with Wrangler installed");
+ const version=JSON.parse(readFileSync(join(root,"node_modules/wrangler/package.json"),"utf8")).version;
+ if(version!=="4.173.1")throw new Error("Expected the pinned Wrangler 4.173.1");
+ const deployedConfig=deploymentConfig(raw,deployed);
+ const secretDir=mkdtempSync(join(tmpdir(),"getbuildit-secrets-"));
+ try{await finishProduction(deployed,deployedConfig,secretDir);await productionChecks({expectedRelease:deployed,full:true});}finally{rmSync(secretDir,{recursive:true,force:true})}
+ process.exit(0);
+}
+async function finishProduction(sha,cfg,secretDir){
+ const json=(path,value)=>writeFileSync(path,JSON.stringify(value,null,2)+"\n",{mode:0o600});
+ await productionChecks({expectedRelease:sha});
+ // Exercise the OAuth initiation without following the external redirect or exposing secrets.
+ const authProviders=await fetch(canonicalOrigin+"/api/auth/providers",{redirect:"manual",signal:AbortSignal.timeout(15000)});
+ if(!authProviders.ok||(await authProviders.json()).github?.callbackUrl!==canonicalOrigin+"/api/auth/callback/github")throw new Error("GitHub provider or callback configuration is not ready");
+ const csrfResponse=await fetch(canonicalOrigin+"/api/auth/csrf",{redirect:"manual",signal:AbortSignal.timeout(15000)});
+ if(!csrfResponse.ok)throw new Error("GitHub sign-in CSRF endpoint failed");
+ const {csrfToken}=await csrfResponse.json();const cookies=csrfResponse.headers.getSetCookie().map(x=>x.split(";")[0]).join("; ");
+ if(typeof csrfToken!=="string"||!cookies.includes("csrf-token"))throw new Error("GitHub sign-in CSRF cookie missing");
+ const oauth=await fetch(canonicalOrigin+"/api/auth/signin/github",{method:"POST",redirect:"manual",headers:{"Content-Type":"application/x-www-form-urlencoded",Cookie:cookies,Origin:canonicalOrigin},body:new URLSearchParams({csrfToken,callbackUrl:canonicalOrigin+"/dashboard"}),signal:AbortSignal.timeout(15000)});
+ const redirect=oauth.headers.get("location");if(!redirect)throw new Error("GitHub OAuth redirect missing");
+ const url=new URL(redirect,canonicalOrigin);if(![302,303,307,308].includes(oauth.status)||url.origin!=="https://github.com"||url.pathname!=="/login/oauth/authorize"||url.searchParams.get("redirect_uri")!==canonicalOrigin+"/api/auth/callback/github"||url.searchParams.get("client_id")!==cfg.secrets.AUTH_GITHUB_ID||!url.searchParams.get("state")||url.searchParams.get("code_challenge_method")!=="S256"||!url.searchParams.get("code_challenge")||!oauth.headers.getSetCookie().some(x=>x.includes("state=")))throw new Error("GitHub authorization initiation failed; inspect private Worker logs");
+ console.log("GitHub OAuth initiation and state cookie verified (real consent/callback still requires a user).");
+ const schedulerConfig=join(root,"wrangler.scheduler.jsonc");json(schedulerConfig,cfg.scheduler);
+ const cronSecrets=join(secretDir,"scheduler.json");json(cronSecrets,{CRON_SECRET:cfg.secrets.CRON_SECRET});
+ run(wrangler,["deploy","--config","wrangler.scheduler.jsonc","--secrets-file",cronSecrets,"--no-x-provision"]);
+ console.log("Production health checks passed:",canonicalOrigin,". Test real OAuth and editing with your own account before inviting users.");
+}
 const state=join(root,".cloudflare-local"),pagesDir=join(state,"pages"),dist=join(pagesDir,"dist");
 mkdirSync(state,{recursive:true,mode:0o700});
 rmSync(pagesDir,{recursive:true,force:true});mkdirSync(dist,{recursive:true});
@@ -89,20 +121,5 @@ try{
  console.log("Read-only live preview passed; deploying existing Pages production project.");
  run(wrangler,[...pagesArgs,"--branch",productionBranch],{cwd:pagesDir});
  await verify(canonicalOrigin,false);
- await productionChecks({expectedRelease:sha});
- // Exercise the OAuth initiation without following the external redirect or exposing secrets.
- const authProviders=await fetch(canonicalOrigin+"/api/auth/providers",{redirect:"manual",signal:AbortSignal.timeout(15000)});
- if(!authProviders.ok||(await authProviders.json()).github?.callbackUrl!==canonicalOrigin+"/api/auth/callback/github")throw new Error("GitHub provider or callback configuration is not ready");
- const csrfResponse=await fetch(canonicalOrigin+"/api/auth/csrf",{redirect:"manual",signal:AbortSignal.timeout(15000)});
- if(!csrfResponse.ok)throw new Error("GitHub sign-in CSRF endpoint failed");
- const {csrfToken}=await csrfResponse.json();const cookies=csrfResponse.headers.getSetCookie().map(x=>x.split(";")[0]).join("; ");
- if(typeof csrfToken!=="string"||!cookies.includes("csrf-token"))throw new Error("GitHub sign-in CSRF cookie missing");
- const oauth=await fetch(canonicalOrigin+"/api/auth/signin/github",{method:"POST",redirect:"manual",headers:{"Content-Type":"application/x-www-form-urlencoded",Cookie:cookies,Origin:canonicalOrigin},body:new URLSearchParams({csrfToken,callbackUrl:canonicalOrigin+"/dashboard"}),signal:AbortSignal.timeout(15000)});
- const redirect=oauth.headers.get("location");if(!redirect)throw new Error("GitHub OAuth redirect missing");
- const url=new URL(redirect,canonicalOrigin);if(![302,303,307,308].includes(oauth.status)||url.origin!=="https://github.com"||url.pathname!=="/login/oauth/authorize"||url.searchParams.get("redirect_uri")!==canonicalOrigin+"/api/auth/callback/github"||url.searchParams.get("client_id")!==cfg.secrets.AUTH_GITHUB_ID||!url.searchParams.get("state")||url.searchParams.get("code_challenge_method")!=="S256"||!url.searchParams.get("code_challenge")||!oauth.headers.getSetCookie().some(x=>x.includes("state=")))throw new Error("GitHub authorization initiation failed; inspect private Worker logs");
- console.log("GitHub OAuth initiation and state cookie verified (real consent/callback still requires a user).");
- const schedulerConfig=join(root,"wrangler.scheduler.jsonc");json(schedulerConfig,cfg.scheduler);
- const cronSecrets=join(secretDir,"scheduler.json");json(cronSecrets,{CRON_SECRET:cfg.secrets.CRON_SECRET});
- run(wrangler,["deploy","--config","wrangler.scheduler.jsonc","--secrets-file",cronSecrets,"--no-x-provision"]);
- console.log("Production health checks passed:",canonicalOrigin,". Test real OAuth and editing with your own account before inviting users.");
+ await finishProduction(sha,cfg,secretDir);
 }finally{rmSync(secretDir,{recursive:true,force:true})}
