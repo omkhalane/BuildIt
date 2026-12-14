@@ -10,7 +10,7 @@ import {redirect} from "next/navigation";
 import {db} from "../../lib/db";
 import {portfolioSchema,publicSnapshot,projectOverrides,type Portfolio,type Project} from "../../lib/portfolio";
 import {providers,providerLabels,type Provider} from "../../lib/integrations";
-import {claim,save,sync,publish,unpublish,saveProject,deleteProject,useProjectSource,saveSections,removeAccount,saveAutoSync} from "./actions";
+import {claim,save,sync,visibility,publish,unpublish,saveProject,deleteProject,useProjectSource,saveSections,removeAccount,saveAutoSync} from "./actions";
 import {CareerEditor} from "./sections";
 import {ClaimForm} from "./claim-form";
 import {IntegrationCard} from "./integration-card";
