@@ -30,9 +30,9 @@ export async function inspectAllServices(page,go){
    assert.ok((await dialog.getByRole("link",{name:"Download SVG"}).getAttribute("href")).includes("/card/image?download=1"));
    await page.screenshot({path:"demo-browser-artifacts/card-"+width+".png"});
    await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});
-   assert.ok(await trigger.evaluate(el=>el===document.activeElement));
+   await page.waitForFunction(()=>document.activeElement?.classList.contains("pf-card-trigger"));
    await go("/omkhalane/card");await dialog.waitFor();await dialog.getByRole("button",{name:"Close developer card"}).click();await dialog.waitFor({state:"hidden"});
-   assert.equal(new URL(page.url()).pathname,"/omkhalane");
+   await page.waitForURL("**/omkhalane");
    const missing=await page.goto("/missing-buildit-qa-page/path",{waitUntil:"networkidle"});assert.equal(missing.status(),404);
    await page.getByRole("heading",{name:"Lost in the build?"}).waitFor();
    await page.getByRole("link",{name:"Back to home"}).waitFor();
