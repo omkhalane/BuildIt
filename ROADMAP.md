@@ -62,3 +62,10 @@ No milestone complete until verified. No private data automatically published. P
 - Workspace command palette (Ctrl/Cmd+K), keyboard navigation and private application pipeline view.
 - Owner-scoped connection overview with actual import status, recorded dates and refresh preferences.
 - Automated coverage added; verify this exact revision before merging. External provider permissions, staging configuration, independent security and manual accessibility review remain release gates. Advanced product expansion remains incremental.
+
+## Expanded product completion batch
+- Private 7/30/90-day portfolio and resume analytics reports with zero-filled daily series, accessible table and CSV export; counts remain approximate.
+- Atomic per-project batch GitHub conflict review; stale snapshots reject the entire operation. GitHub REST and contribution GraphQL responses are bounded and fixed-host REST requests are enforced.
+- Three single-column resume print designs with backwards-compatible configuration.
+- Directory skill, location, organization and template filters; bounded pagination and published-only filtering. Hidden skills remain excluded.
+- New unit and browser scenarios require successful CI on the exact final head. Live integrations, full manual accessibility/security audits, infrastructure, additional product features and commercial launch are not completed by this batch.
