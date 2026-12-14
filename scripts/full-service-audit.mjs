@@ -18,6 +18,27 @@ export async function inspectAllServices(page,go){
     if(data.overflow>4||data.main!==1||data.h1!==1||data.violations.length||data.images.length)failures.push({path,width,...data});
    }catch(e){failures.push({path,width,error:String(e)})}
   }}
+  // Native dialog: no navigation, focus restoration, image, share URL, and direct link.
+  for(const width of [390,1440]){
+   await page.setViewportSize({width,height:900});await go("/omkhalane");
+   const trigger=page.getByRole("link",{name:"Developer card",exact:true});await trigger.click();
+   const dialog=page.getByRole("dialog",{name:"Developer card",exact:true});await dialog.waitFor();
+   assert.equal(new URL(page.url()).pathname,"/omkhalane");
+   await dialog.locator("img").evaluate(async image=>{await image.decode()});
+   assert.ok(await dialog.getByRole("button",{name:"Share card"}).isVisible());
+   assert.ok((await dialog.getByLabel("Shareable link").inputValue()).endsWith("/omkhalane/card"));
+   assert.ok((await dialog.getByRole("link",{name:"Download SVG"}).getAttribute("href")).includes("/card/image?download=1"));
+   await page.screenshot({path:"demo-browser-artifacts/card-"+width+".png"});
+   await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});
+   assert.ok(await trigger.evaluate(el=>el===document.activeElement));
+   await go("/omkhalane/card");await dialog.waitFor();await dialog.getByRole("button",{name:"Close developer card"}).click();await dialog.waitFor({state:"hidden"});
+   assert.equal(new URL(page.url()).pathname,"/omkhalane");
+   const missing=await page.goto("/missing-buildit-qa-page/path",{waitUntil:"networkidle"});assert.equal(missing.status(),404);
+   await page.getByRole("heading",{name:"Lost in the build?"}).waitFor();
+   await page.getByRole("link",{name:"Back to home"}).waitFor();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+4));
+   await page.screenshot({path:"demo-browser-artifacts/not-found-"+width+".png"});
+  }
   // Authenticated positive and negative endpoint cases.
   console.log("Full page audit",JSON.stringify({cases:results.length,failures,violations:results.filter(x=>x.violations.length).map(x=>({path:x.path,width:x.width,violations:x.violations})),brokenImages:results.filter(x=>x.images.length).map(x=>({path:x.path,width:x.width,images:x.images}))}));const request=page.request;
   for(const [path,expected] of [["/api/username?name=omkhalane",200],["/api/username?name=admin",400],["/api/username?name=ab",400],["/api/username?name=a%20b",400],["/api/username?name=a&name=b",400],["/api/username?name=buildit-audit-available",200],["/api/contests/calendar",200],["/api/contests/calendar?id=invalid",400],["/api/contests/calendar?id=9999999999",404],["/dashboard/export",200],["/api/linkedin/callback",503],["/api/wakatime/callback",503]]){
