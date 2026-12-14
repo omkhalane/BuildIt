@@ -1,0 +1,2 @@
+import {expect,it} from "vitest";import {discoveryFilters} from "./discovery-filters";
+it("bounds public directory filters and rejects array and wildcard inputs",()=>{expect(discoveryFilters({q:["a","b"],skill:"%Rust_",page:"-1",template:"bad",location:" Pune ",verified:"yes"})).toMatchObject({q:"",skill:"Rust",page:1,template:"",location:"Pune",verified:true});expect(discoveryFilters({page:"2",template:"career",organization:"Example"})).toMatchObject({page:2,template:"career",organization:"Example"});expect(discoveryFilters({page:"100000"}).page).toBe(1)});

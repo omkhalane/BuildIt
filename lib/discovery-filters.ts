@@ -1,0 +1,3 @@
+export const discoveryTemplates=["studio","midnight","terminal","career","maker"] as const;
+export function discoveryText(value:unknown,max=80){return typeof value==="string"?value.trim().slice(0,max).replace(/[%_\\]/g,"").trim():""}
+export function discoveryFilters(query:Record<string,unknown>){const q=discoveryText(query.q),skill=discoveryText(query.skill,60),location=discoveryText(query.location),organization=discoveryText(query.organization),template=discoveryTemplates.find(x=>x===query.template)??"";const page=typeof query.page==="string"&&/^[1-9]\d?$/.test(query.page)?Number(query.page):1;return {q,skill,location,organization,template,page,verified:query.verified==="yes",available:query.available==="yes"}}
