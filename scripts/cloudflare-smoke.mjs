@@ -15,7 +15,7 @@ try{
  const cookies=csrf.headers.getSetCookie().map(x=>x.split(";")[0]).join("; ");assert.ok(cookies.includes("csrf-token"));
  const start=await fetch(base+"/api/auth/signin/github",{method:"POST",redirect:"manual",headers:{"Content-Type":"application/x-www-form-urlencoded",Cookie:cookies,Origin:"https://getbuildit.pages.dev"},body:new URLSearchParams({csrfToken,callbackUrl:"https://getbuildit.pages.dev/dashboard"})});
  const location=start.headers.get("location");assert.ok([302,303,307,308].includes(start.status),"OAuth POST "+start.status);assert.ok(location,"OAuth redirect missing");const destination=new URL(location);assert.equal(destination.origin,"https://github.com");assert.equal(destination.pathname,"/login/oauth/authorize");assert.equal(destination.searchParams.get("client_id"),"fixture");assert.equal(destination.searchParams.get("redirect_uri"),"https://getbuildit.pages.dev/api/auth/callback/github");assert.ok(destination.searchParams.get("state"));assert.equal(destination.searchParams.get("code_challenge_method"),"S256");assert.ok(destination.searchParams.get("code_challenge"));assert.ok(start.headers.getSetCookie().some(x=>x.includes("state=")),"OAuth state cookie not forwarded");
- const salt="__Secure-authjs.session-token";const token=await encode({secret:config.vars.AUTH_SECRET,salt,token:{sub:"cf-fixture-new",githubId:"123456789012345678",githubLogin:"cf-fixture-new",name:"Cloudflare fixture"},maxAge:300});
+ const generation="00000000-0000-4000-8000-000000000101";await sql`INSERT INTO account_sessions(github_id,generation) VALUES('123456789012345678',${generation}), ('123456789012345679',${generation})`;const salt="__Secure-authjs.session-token";const token=await encode({secret:config.vars.AUTH_SECRET,salt,token:{sub:"cf-fixture-new",githubId:"123456789012345678",githubLogin:"cf-fixture-new",sessionGeneration:generation,name:"Cloudflare fixture"},maxAge:300});
  const authenticated=await fetch(base+"/dashboard",{headers:{Cookie:salt+"="+token},redirect:"manual"});assert.equal(authenticated.status,200);assert.ok((await authenticated.text()).includes("Claim your personal URL"),"Authenticated onboarding must render");
  // Existing-account profile, all ordinary workspace routes, publication and SEO (isolated DB only).
  const owner="123456789012345678",username="cf-fixture-new";const fixture=makeDemo().profile;
@@ -24,7 +24,7 @@ try{
  await sql`INSERT INTO portfolio_versions(github_id,snapshot) VALUES(${owner},${JSON.stringify(fixture)}::text::jsonb)`;
  const privateOwner="123456789012345679";await sql`INSERT INTO portfolios(github_id,username,draft) VALUES(${privateOwner},'cf-fixture-private',${JSON.stringify(fixture)}::text::jsonb)`;
  const cookie={Cookie:salt+"="+token};const get=(path,headers={})=>fetch(base+path,{headers,redirect:"manual",signal:AbortSignal.timeout(30000)});
- const setupToken=await encode({secret:config.vars.AUTH_SECRET,salt,token:{sub:"cf-fixture-private",githubId:privateOwner,githubLogin:"cf-fixture-private",name:"Private fixture"},maxAge:300});const setupCookie={Cookie:salt+"="+setupToken};
+ const setupToken=await encode({secret:config.vars.AUTH_SECRET,salt,token:{sub:"cf-fixture-private",githubId:privateOwner,githubLogin:"cf-fixture-private",sessionGeneration:generation,name:"Private fixture"},maxAge:300});const setupCookie={Cookie:salt+"="+setupToken};
  for(const [step,request,expected] of [[2,"&step=4",2],[3,"",3],[4,"",4]]){await sql`UPDATE portfolios SET onboarding_step=${step} WHERE github_id=${privateOwner}`;const setup=await get("/dashboard?view=onboarding"+request,setupCookie);assert.equal(setup.status,200);assert.ok((await setup.text()).includes("Step "+expected+" of 4"),"Onboarding must resume or guard saved step "+expected)}
 
  await verifyRouteInventory();
@@ -42,7 +42,7 @@ try{
   else await r.arrayBuffer();
  }
  await sql`UPDATE portfolios SET published=NULL WHERE github_id=${owner}`;assert.equal((await get("/"+username+"/card")).status,404);assert.equal((await get("/"+username+"/media/avatar")).status,404);assert.ok(!(await (await get("/sitemap.xml")).text()).includes("/"+username));await sql`DELETE FROM portfolios WHERE github_id IN (${owner},${privateOwner})`;
- const dash=await fetch(base+"/dashboard",{redirect:"manual"});assert.ok([302,303,307,308].includes(dash.status));assert.ok(dash.headers.get("location")?.includes("/login"));
+ await sql`DELETE FROM account_sessions WHERE github_id IN (${owner},${privateOwner})`;const revoked=await get("/dashboard",cookie);assert.ok([302,303,307,308].includes(revoked.status));assert.ok(revoked.headers.get("location")?.includes("/login"));const dash=await fetch(base+"/dashboard",{redirect:"manual"});assert.ok([302,303,307,308].includes(dash.status));assert.ok(dash.headers.get("location")?.includes("/login"));
  assert.equal((await fetch(base+"/api/cron/github",{redirect:"manual"})).status,401);
  const health=await Promise.all(Array.from({length:4},()=>fetch(base+"/api/health")));assert.ok(health.every(r=>r.ok),"Concurrent request-scoped database connections");
  console.log("Cloudflare local runtime health, public pages, auth gate, cron authorization and concurrent database checks passed");
