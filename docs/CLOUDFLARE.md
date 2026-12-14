@@ -1,10 +1,10 @@
 # GetBuildIt: cardless Cloudflare deployment
-Canonical public origin: https://getbuildit.pages.dev. Existing resources only; no paid plan, R2, paid model, payment method, or new domain is needed. Stay on Workers Free. The repository has a Node.js path and an experimental OpenNext Workers path. The latter must pass the exact revision's Cloudflare CI before production use. Worker CPU, provider and database quotas are finite.
+Canonical public origin: https://getbuildit.pages.dev. Existing resources only; no paid plan, R2, paid model, payment method, or new domain is needed. Stay on Workers Free. The repository has a Node.js path and an experimental OpenNext Workers path. The latter must pass the exact revision's Cloudflare CI before production use. Deploy from the reviewed, current main branch, not the archived infra/cloudflare branch. Worker CPU, provider and database quotas are finite.
 
 ## First deployment from the correct repository
 Do not reuse a ScrapeHQ/portfolio checkout. Its branches and lockfile differ. Preserve your old directory and saved credentials.
 ```bash
-git clone -b infra/cloudflare git@github.com:omkhalane/BuildIt.git ~/BuildIt
+git clone -b main git@github.com:omkhalane/BuildIt.git ~/BuildIt
 cd ~/BuildIt
 bash deploy.sh --prepare
 # Only after preparation and independent review, and with the intended database backed up:

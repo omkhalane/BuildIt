@@ -22,10 +22,10 @@ export function LandingMotion({children}:{children:ReactNode}){
    if(!(event.target instanceof Element))return;
    const target=event.target;
    const view=target.closest<HTMLElement>("[data-view]");if(view?.dataset.view)selectView(view.dataset.view);
-   const theme=target.closest<HTMLButtonElement>("[data-theme]");
-   if(theme?.dataset.theme&&preview){preview.dataset.style=theme.dataset.theme;host.querySelectorAll("[data-theme]").forEach(b=>b.setAttribute("aria-pressed",String(b===theme)))}
-   const color=target.closest<HTMLButtonElement>("[data-color]");
-   if(color?.dataset.color&&preview){preview.style.setProperty("--live",color.dataset.color);host.querySelectorAll("[data-color]").forEach(b=>b.setAttribute("aria-pressed",String(b===color)))}
+   const theme=target.closest<HTMLButtonElement>("[data-v4-template]");
+   if(theme?.dataset.v4Template&&preview){preview.dataset.v4PreviewTemplate=theme.dataset.v4Template;host.querySelectorAll("[data-v4-template]").forEach(b=>b.setAttribute("aria-pressed",String(b===theme)))}
+   const color=target.closest<HTMLButtonElement>("[data-v4-color]");
+   if(color?.dataset.v4Color&&preview){preview.style.setProperty("--live",color.dataset.v4Color);host.querySelectorAll("[data-v4-color]").forEach(b=>b.setAttribute("aria-pressed",String(b===color)))}
    const link=target.closest<HTMLAnchorElement>("a[href]");
    const href=link?.getAttribute("href");
    if(!event.defaultPrevented&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&link&&!link.target&&href&&localRoutes.has(href)){
