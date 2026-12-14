@@ -1,5 +1,5 @@
 @font-face{font-family:Inter;src:url("/fonts/InterVariable.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
-@font-face{font-family:"IBM Plex Mono";src:url("/fonts/IBMPlexMono-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("/fonts/IBMPlexMono-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
 /* Buildit art direction — shared interactive layer, loaded after legacy styles. */
 :root{--motion-fast:160ms;--motion-normal:280ms;--motion-ease:cubic-bezier(.2,.75,.25,1);--display-font:"Inter",ui-sans-serif,system-ui,sans-serif;--mono-font:"IBM Plex Mono",ui-monospace,monospace;--bg:#101114;--surface:#17191e;--surface-raised:#21242b;--line:#343842;--text:#f4f5f8;--muted:#b3b8c3;--accent:#c0c9ff;--accent-ink:#171b38}
 html[data-theme=light]{--bg:#faf9f7;--surface:#fff;--surface-raised:#f0eef3;--line:#d7d4df;--text:#191a23;--muted:#555966;--accent:#4549a2;--accent-ink:#fff}
@@ -108,3 +108,12 @@ button,.button,.cta,.icon-button,.workspace-nav a,.pf-project,.explore-card{tran
 @media(max-width:480px){.setup-return .button{width:100%}.onboarding-actions .muted-link{padding:8px 0}.stepper>li{flex-direction:column;text-align:center;font-size:11px}.project-row .project-select-label{gap:8px}.draft-preview .page-actions{width:100%;flex-wrap:wrap}.draft-preview .page-actions>form,.draft-preview .page-actions>form>button{width:100%}}
 
 .app-content .stepper>li{flex-direction:row;align-items:center}.stepper>li.done{border-color:var(--accent);color:var(--text)}.stepper>li.active{font-weight:650}@media(max-width:480px){.app-content .stepper>li{flex-direction:column;align-items:center;gap:5px}}
+
+.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.service-grid>.panel{margin:0;min-width:0;overflow-wrap:anywhere}.service-danger{margin-top:12px}.service-danger>summary{cursor:pointer;color:var(--muted);padding:8px 0}.service-danger form{margin-block:8px}.project-gallery img{max-width:100%;height:auto;object-fit:contain}@media(max-width:850px){.service-grid{grid-template-columns:1fr}}
+
+.resume-project-options{max-height:20rem;overflow:auto;padding:4px 8px;border:1px solid var(--line);border-radius:8px}.resume-project-options:focus-within{border-color:var(--accent)}
+
+.service-failure{max-width:680px;margin:0 auto;padding:clamp(20px,5vw,64px);overflow-wrap:anywhere}.service-failure>.panel{margin-top:24px}.service-failure .button-row{flex-wrap:wrap}.service-failure .panel>svg{color:var(--muted)}
+
+/* The workspace avatar inherits the application palette, not the old portfolio accent. */
+.app-content .avatar-editor .profile-avatar{background:var(--surface-raised);color:var(--text);border:1px solid var(--line)}
