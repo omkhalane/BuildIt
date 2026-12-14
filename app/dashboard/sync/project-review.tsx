@@ -1,6 +1,6 @@
 import Link from "next/link";
-import {pendingProjectOverrides,projectOverrides,type Project} from "../../../lib/portfolio";
-import {resolveProjectDifference} from "../actions";
+import {pendingProjectOverrides,projectOverrides,projectReviewBatch,type Project} from "../../../lib/portfolio";
+import {resolveProjectDifference,resolveProjectDifferences} from "../actions";
 const labels={name:"Name",description:"Description",language:"Technology",url:"Repository URL"};
 export function ProjectReview({projects,status}:{projects:Project[];status?:string}){
  const entries=projects.map(project=>({project,keys:pendingProjectOverrides(project)})).filter(x=>x.keys.length);
@@ -13,6 +13,7 @@ export function ProjectReview({projects,status}:{projects:Project[];status?:stri
   <p><strong>{pending}</strong> fields to review across <strong>{entries.length}</strong> projects · {acknowledged} previously acknowledged</p>
   {!pending&&<p>No pending differences. Your curated project details are up to date.</p>}
   {entries.map(({project,keys})=><details className="source-review" key={project.id} open={entries.length===1}><summary>{project.name} · {keys.length} {keys.length===1?"field":"fields"}</summary>
+   {keys.length>1&&<form action={resolveProjectDifferences} className="sync-review-field"><input type="hidden" name="id" value={project.id}/><input type="hidden" name="expected" value={JSON.stringify(projectReviewBatch(project))}/><p>Resolve all {keys.length} listed differences together. If any value changed, nothing is saved.</p><div className="button-row"><button type="submit" name="decision" value="keep" className="secondary compact">Keep all my values</button><button type="submit" name="decision" value="import" className="secondary compact">Use all listed GitHub values</button></div></form>}
    {keys.map(key=><form action={resolveProjectDifference} key={key} className="sync-review-field">
     <input type="hidden" name="id" value={project.id}/><input type="hidden" name="field" value={key}/><input type="hidden" name="source" value={project.sourceFields![key]}/><input type="hidden" name="draft" value={project[key]}/>
     <h3>{labels[key]}</h3><dl className="source-comparison"><div><dt>Your draft</dt><dd>{project[key]||"(empty)"}</dd></div><div><dt>Latest GitHub value</dt><dd>{project.sourceFields![key]||"(empty)"}</dd></div></dl>

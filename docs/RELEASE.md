@@ -4,7 +4,7 @@ Do not release until CI and an independent security review pass. Use a dedicated
 
 1. Configure DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_ID, AUTH_GITHUB_SECRET, APP_URL in Vercel. Register the GitHub callback at APP_URL/api/auth/callback/github.
 2. For a new database run npm run db:migrate. Existing manually migrated databases require operator reconciliation of migration records before using the runner; do not blindly rerun historical migrations. Back up and test recovery first.
-3. Connect ScrapeHQ/portfolio and require passing CI before promoting a production build. Verify GitHub OAuth, owner authorization, publish/unpublish, data export/delete, public routes, and mobile UI in staging.
+3. Connect omkhalane/BuildIt and require passing CI before promoting a production build. Verify GitHub OAuth, owner authorization, publish/unpublish, data export/delete, public routes, and mobile UI in staging.
 4. Set CRON_SECRET only if scheduling GET /api/cron/github; choose a frequency compatible with API quotas and hosting plan. Monitor failures.
 5. Optional billing is test-only. Configure separate Stripe test credentials and price; test signature verification, retries, duplicate delivery, entitlement and failed checkout. Live refunds/disputes, taxes, customer notices and production billing are not enabled.
 6. Optional AI requires OpenAI API key/model and approved test pass. Configure provider budgets.

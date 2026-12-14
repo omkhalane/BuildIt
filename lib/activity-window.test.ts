@@ -1,0 +1,3 @@
+import {it,expect} from "vitest";import {alignedActivity,activitySummary,activityWindow} from "./activity-window";
+it("aligns true calendar days across months and preserves unavailable observations",()=>{const a=alignedActivity([[{date:"2026-02-27",count:3},{date:"2026-03-01",count:0}],[{date:"2026-03-02",count:2}]],7);expect(a.dates).toEqual(["2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02"]);expect(a.rows[0]).toEqual([null,null,null,3,null,0,null]);expect(activitySummary(a.rows[0])).toEqual({total:3,recorded:2,active:1})});
+it("rejects invalid dates and periods",()=>{expect(alignedActivity([[{date:"2026-02-30",count:5}]],30).dates).toEqual([]);expect(activityWindow(365)).toBe(30);expect(activityWindow(7)).toBe(7)});

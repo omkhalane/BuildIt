@@ -55,3 +55,23 @@ No milestone complete until verified. No private data automatically published. P
 - Added browser checks for setup, preview, keyboard and history navigation. Manual visual inspection and full accessibility conformance remain release gates.
 
 - Public read-only demo route linked from normal application, with five templates, fictional-data labeling and no production authentication changes. Browser audit includes mobile and desktop demo routes.
+
+## Product completion batch
+- Independent portfolio typography, spacing, background patterns and hero alignment; tablet preview and redo; stored enum values only, no arbitrary CSS.
+- Featured-project prioritization survives repository refresh and historical restore. Hidden projects never appear in the public gallery.
+- Workspace command palette (Ctrl/Cmd+K), keyboard navigation and private application pipeline view.
+- Owner-scoped connection overview with actual import status, recorded dates and refresh preferences.
+- Automated coverage added; verify this exact revision before merging. External provider permissions, staging configuration, independent security and manual accessibility review remain release gates. Advanced product expansion remains incremental.
+
+## Expanded product completion batch
+- Private 7/30/90-day portfolio and resume analytics reports with zero-filled daily series, accessible table and CSV export; counts remain approximate.
+- Atomic per-project batch GitHub conflict review; stale snapshots reject the entire operation. GitHub REST and contribution GraphQL responses are bounded and fixed-host REST requests are enforced.
+- Three single-column resume print designs with backwards-compatible configuration.
+- Directory skill, location, organization and template filters; bounded pagination and published-only filtering. Hidden skills remain excluded.
+- New unit and browser scenarios require successful CI on the exact final head. Live integrations, full manual accessibility/security audits, infrastructure, additional product features and commercial launch are not completed by this batch.
+
+## Coding intelligence and accessibility batch
+- Calendar-aligned Codeforces, Codewars and LeetCode daily activity with selectable 7/30/60/90-day windows and platform filters; daily tables distinguish missing observations from zero.
+- Separate verified LeetCode solved-problem rankings, restricted to opted-in public snapshots and matching unexpired ownership evidence. Developer comparison also checks current proof.
+- Explicit accessible builder and resume controls and coherent theme transitions. Regression coverage includes verified/expired ranking fixtures, with cleanup in isolated demo database.
+- Latest CI remains the release gate; screenshot uploads are diagnostic and GitHub storage quota is an external constraint.
