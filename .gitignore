@@ -5,3 +5,11 @@ node_modules/
 !.env.local.example
 coverage/
 *.tsbuildinfo
+
+.open-next/
+.wrangler/
+.cloudflare-local/
+.dev.vars*
+/wrangler.jsonc
+/wrangler.scheduler.jsonc
+/open-next.config.ts

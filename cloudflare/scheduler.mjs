@@ -1,0 +1,2 @@
+import {canonicalOrigin,cronPath} from "./policy.mjs";
+export default {async scheduled(event,env){if(!env.BUILDIT_API||typeof env.CRON_SECRET!=="string"||env.CRON_SECRET.length<32)return;const path=cronPath(event.scheduledTime);const response=await env.BUILDIT_API.fetch(new Request(canonicalOrigin+path,{headers:{Authorization:"Bearer "+env.CRON_SECRET}}));await response.arrayBuffer();if(!response.ok)console.error("Scheduled refresh failed",path,response.status)}};
