@@ -82,6 +82,17 @@ try{
  console.log("Read-only live preview passed; deploying existing Pages production project.");
  run(wrangler,[...pagesArgs,"--branch",productionBranch],{cwd:pagesDir});
  await verify(canonicalOrigin,false);
+ // Exercise the OAuth initiation without following the external redirect or exposing secrets.
+ const authProviders=await fetch(canonicalOrigin+"/api/auth/providers",{redirect:"manual",signal:AbortSignal.timeout(15000)});
+ if(!authProviders.ok||(await authProviders.json()).github?.callbackUrl!==canonicalOrigin+"/api/auth/callback/github")throw new Error("GitHub provider or callback configuration is not ready");
+ const csrfResponse=await fetch(canonicalOrigin+"/api/auth/csrf",{redirect:"manual",signal:AbortSignal.timeout(15000)});
+ if(!csrfResponse.ok)throw new Error("GitHub sign-in CSRF endpoint failed");
+ const {csrfToken}=await csrfResponse.json();const cookies=csrfResponse.headers.getSetCookie().map(x=>x.split(";")[0]).join("; ");
+ if(typeof csrfToken!=="string"||!cookies.includes("csrf-token"))throw new Error("GitHub sign-in CSRF cookie missing");
+ const oauth=await fetch(canonicalOrigin+"/api/auth/signin/github",{method:"POST",redirect:"manual",headers:{"Content-Type":"application/x-www-form-urlencoded",Cookie:cookies,Origin:canonicalOrigin},body:new URLSearchParams({csrfToken,callbackUrl:canonicalOrigin+"/dashboard"}),signal:AbortSignal.timeout(15000)});
+ const redirect=oauth.headers.get("location");if(!redirect)throw new Error("GitHub OAuth redirect missing");
+ const url=new URL(redirect,canonicalOrigin);if(![302,303,307,308].includes(oauth.status)||url.origin!=="https://github.com"||url.pathname!=="/login/oauth/authorize"||url.searchParams.get("redirect_uri")!==canonicalOrigin+"/api/auth/callback/github"||url.searchParams.get("client_id")!==cfg.secrets.AUTH_GITHUB_ID||!url.searchParams.get("state")||!oauth.headers.getSetCookie().some(x=>x.includes("state=")))throw new Error("GitHub authorization initiation failed; inspect private Worker logs");
+ console.log("GitHub OAuth initiation and state cookie verified (real consent/callback still requires a user).");
  const schedulerConfig=join(root,"wrangler.scheduler.jsonc");json(schedulerConfig,cfg.scheduler);
  const cronSecrets=join(secretDir,"scheduler.json");json(cronSecrets,{CRON_SECRET:cfg.secrets.CRON_SECRET});
  run(wrangler,["deploy","--config","wrangler.scheduler.jsonc","--secrets-file",cronSecrets,"--no-x-provision"]);
