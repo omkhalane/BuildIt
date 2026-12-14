@@ -117,3 +117,16 @@ button,.button,.cta,.icon-button,.workspace-nav a,.pf-project,.explore-card{tran
 
 /* The workspace avatar inherits the application palette, not the old portfolio accent. */
 .app-content .avatar-editor .profile-avatar{background:var(--surface-raised);color:var(--text);border:1px solid var(--line)}
+
+/* Independent, validated art direction. No arbitrary CSS or remote assets. */
+.appearance-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px 12px}.appearance-options label{min-width:0}.appearance-options select{width:100%}.preview-frame.device-tablet{width:min(100%,768px);margin-inline:auto}
+.editorial-portfolio.compact-profile.pf-type-sans,.editorial-portfolio.compact-profile.pf-type-sans .pf-name{font-family:var(--display-font)}
+.editorial-portfolio.compact-profile.pf-type-editorial .pf-name,.editorial-portfolio.compact-profile.pf-type-editorial h2,.editorial-portfolio.compact-profile.pf-type-editorial h3{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.025em}
+.editorial-portfolio.compact-profile.pf-type-mono,.editorial-portfolio.compact-profile.pf-type-mono .pf-name{font-family:var(--mono-font)}
+.editorial-portfolio.pf-density-compact .profile-hero{padding-block:24px}.editorial-portfolio.pf-density-compact .portfolio-section{padding-block:20px}.editorial-portfolio.pf-density-compact .pf-projects{gap:10px}.editorial-portfolio.pf-density-compact .pf-project-body{padding:14px}
+.editorial-portfolio.pf-density-spacious .profile-hero{padding-block:clamp(42px,7cqw,88px)}.editorial-portfolio.pf-density-spacious .portfolio-section{padding-block:clamp(30px,5cqw,52px)}.editorial-portfolio.pf-density-spacious .pf-project-body{padding:24px}
+.editorial-portfolio.pf-backdrop-glow{background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 48%),var(--bg)}
+.editorial-portfolio.pf-backdrop-grid{background-image:linear-gradient(color-mix(in srgb,var(--line) 26%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 26%,transparent) 1px,transparent 1px);background-size:32px 32px}
+.editorial-portfolio.pf-hero-centered .profile-hero{text-align:center}.editorial-portfolio.pf-hero-centered .portfolio-identity{flex-direction:column;align-items:center;gap:16px}.editorial-portfolio.pf-hero-centered .portfolio-bio{margin-inline:auto}.editorial-portfolio.pf-hero-centered .pf-links,.editorial-portfolio.pf-hero-centered .pf-availability{justify-content:center}
+.editorial-portfolio.pf-hero-left .profile-hero{text-align:left}.editorial-portfolio.pf-hero-left .portfolio-identity{flex-direction:row;justify-content:flex-start;align-items:center}.editorial-portfolio.pf-hero-left .portfolio-bio{margin-inline:0}.editorial-portfolio.pf-hero-left .pf-links,.editorial-portfolio.pf-hero-left .pf-availability{justify-content:flex-start}
+@container(max-width:480px){.editorial-portfolio.pf-hero-left .portfolio-identity{gap:12px}.editorial-portfolio.pf-hero-left .profile-avatar{width:60px;height:60px}.editorial-portfolio.pf-density-spacious .pf-project-body{padding:16px}}
