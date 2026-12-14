@@ -18,7 +18,7 @@ async function serve(request,env,ctx){
    async cancel(reason){try{await reader.cancel(reason)}finally{close()}}
   });
   return new Response(stream,{status:response.status,statusText:response.statusText,headers:response.headers})
- })}catch{close();return unavailable()}
+ })}catch(error){close();const type=error&&typeof error.name==="string"&&/^[A-Za-z][A-Za-z0-9_]{0,50}$/.test(error.name)?error.name:"Error";const code=error&&typeof error.code==="string"&&/^[A-Z0-9_]{1,35}$/.test(error.code)?error.code:"";console.error("[buildit-worker]",type,code);return unavailable()}
 }
 export default {
  fetch:serve,

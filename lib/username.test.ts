@@ -1,3 +1,5 @@
 import {describe,it,expect} from "vitest";import {normalizeUsername} from "./username";
 describe("username",()=>{it("normalizes case",()=>expect(normalizeUsername(" OmDev ")).toBe("omdev"));it("blocks reserved routes",()=>expect(normalizeUsername("ADMIN")).toBeNull());it("rejects traversal",()=>expect(normalizeUsername("../abc")).toBeNull());it("rejects short names",()=>expect(normalizeUsername("ab")).toBeNull())});
 import {validateUsername} from "./username";it("distinguishes required, length, reserved, formatting and canonical case",()=>{for(const [v,issue] of [["","required"],["ab","length"],["a".repeat(31),"length"],["_name","format"],["a b","format"],["a/b","format"],["ＡＢＣ","format"],["dashboard","reserved"],["om_dev-1",null],[" OmDev ",null]] as const)expect(validateUsername(v).issue).toBe(issue);expect(validateUsername(" OmDev ").name).toBe("omdev")});
+
+it("reserves new policy routes and rejects Unicode lookalikes",()=>{expect(normalizeUsername("cookies")).toBeNull();expect(normalizeUsername("Kevin")).toBeNull();expect(normalizeUsername("Kevin")).toBe("kevin")});
