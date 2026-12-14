@@ -26,8 +26,8 @@ run("immediate account deletion",()=>{
   const owner="ci-delete-owner",other="ci-delete-other",p=initialPortfolio("Delete fixture","deletefixture");
   vi.stubEnv("WAKATIME_CLIENT_ID","test");vi.stubEnv("WAKATIME_CLIENT_SECRET","test");vi.stubEnv("WAKATIME_TOKEN_KEY","ab".repeat(32));vi.stubEnv("APP_URL","http://localhost:3000");
   try{
-   await db()`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${owner},${owner},${JSON.stringify(p)}::jsonb,${JSON.stringify(p)}::jsonb),(${other},${other},${JSON.stringify(p)}::jsonb,${JSON.stringify(p)}::jsonb)`;
-   await db()`INSERT INTO portfolio_versions(github_id,snapshot) VALUES(${owner},${JSON.stringify(p)}::jsonb)`;
+   await db()`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${owner},${owner},${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb),(${other},${other},${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb)`;
+   await db()`INSERT INTO portfolio_versions(github_id,snapshot) VALUES(${owner},${JSON.stringify(p)}::text::jsonb)`;
    await db()`INSERT INTO inquiries(github_id,sender_name,sender_email,message) VALUES(${owner},'Fixture','fixture@example.test','Private message')`;
    await db()`INSERT INTO applications(id,github_id,company,role,status) VALUES('00000000-0000-4000-8000-000000000091',${owner},'Fixture','Developer','saved')`;
    await db()`INSERT INTO waka_connections(github_id,encrypted_tokens) VALUES(${owner},${sealTokens(owner,{access:"access",refresh:"refresh"},vaultKey()!)})`;
@@ -43,7 +43,7 @@ run("immediate account deletion",()=>{
    expect(await db()`SELECT github_id FROM portfolios WHERE github_id=${other}`).toHaveLength(1);
    expect(await db()`SELECT github_id FROM publication_suspensions WHERE github_id=${owner}`).toHaveLength(1);
    expect(await deleteAccountData(owner)).toEqual({username:null,wakaRevoked:true});
-   await db()`INSERT INTO portfolios(github_id,username,draft) VALUES(${owner},${owner},${JSON.stringify(p)}::jsonb)`;
+   await db()`INSERT INTO portfolios(github_id,username,draft) VALUES(${owner},${owner},${JSON.stringify(p)}::text::jsonb)`;
   }finally{vi.unstubAllGlobals();vi.unstubAllEnvs();await db()`DELETE FROM portfolios WHERE github_id IN (${owner},${other})`;await db()`DELETE FROM publication_suspensions WHERE github_id=${owner}`}
  });
 });
