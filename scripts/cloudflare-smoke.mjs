@@ -24,6 +24,9 @@ try{
  await sql`INSERT INTO portfolio_versions(github_id,snapshot) VALUES(${owner},${JSON.stringify(fixture)}::text::jsonb)`;
  const privateOwner="123456789012345679";await sql`INSERT INTO portfolios(github_id,username,draft) VALUES(${privateOwner},'cf-fixture-private',${JSON.stringify(fixture)}::text::jsonb)`;
  const cookie={Cookie:salt+"="+token};const get=(path,headers={})=>fetch(base+path,{headers,redirect:"manual",signal:AbortSignal.timeout(30000)});
+ const setupToken=await encode({secret:config.vars.AUTH_SECRET,salt,token:{sub:"cf-fixture-private",githubId:privateOwner,githubLogin:"cf-fixture-private",name:"Private fixture"},maxAge:300});const setupCookie={Cookie:salt+"="+setupToken};
+ for(const [step,request,expected] of [[2,"&step=4",2],[3,"",3],[4,"",4]]){await sql`UPDATE portfolios SET onboarding_step=${step} WHERE github_id=${privateOwner}`;const setup=await get("/dashboard?view=onboarding"+request,setupCookie);assert.equal(setup.status,200);assert.ok((await setup.text()).includes("Step "+expected+" of 4"),"Onboarding must resume or guard saved step "+expected)}
+
  await verifyRouteInventory();
  for(const path of [...workspaceRoutes.filter(p=>p!=="/dashboard/admin"&&!p.includes("[id]")),...["profile","projects","integrations","settings","onboarding&step=2","onboarding&step=3","onboarding&step=4"].map(v=>"/dashboard?view="+v)]){
   const r=await get(path,cookie);const text=await r.text();
