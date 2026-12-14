@@ -55,3 +55,10 @@ No milestone complete until verified. No private data automatically published. P
 - Added browser checks for setup, preview, keyboard and history navigation. Manual visual inspection and full accessibility conformance remain release gates.
 
 - Public read-only demo route linked from normal application, with five templates, fictional-data labeling and no production authentication changes. Browser audit includes mobile and desktop demo routes.
+
+## Product completion batch
+- Independent portfolio typography, spacing, background patterns and hero alignment; tablet preview and redo; stored enum values only, no arbitrary CSS.
+- Featured-project prioritization survives repository refresh and historical restore. Hidden projects never appear in the public gallery.
+- Workspace command palette (Ctrl/Cmd+K), keyboard navigation and private application pipeline view.
+- Owner-scoped connection overview with actual import status, recorded dates and refresh preferences.
+- Automated coverage added; verify this exact revision before merging. External provider permissions, staging configuration, independent security and manual accessibility review remain release gates. Advanced product expansion remains incremental.
