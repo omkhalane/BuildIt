@@ -33,11 +33,23 @@ run("immediate account deletion",()=>{
    await db()`INSERT INTO waka_connections(github_id,encrypted_tokens) VALUES(${owner},${sealTokens(owner,{access:"access",refresh:"refresh"},vaultKey()!)})`;
    await db()`INSERT INTO profile_reports(id,reporter_id,target_id,reason) VALUES('00000000-0000-4000-8000-000000000092',${owner},${other},'Fixture')`;
    await db()`INSERT INTO billing_reviews(event_id,github_id,payment_intent_id,event_kind,reviewer_id) VALUES('evt_delete_fixture',${other},'pi_delete_fixture','charge.refunded',${owner})`;
+   await db()`INSERT INTO resume_variants(id,github_id,label,config) VALUES('00000000-0000-4000-8000-000000000093',${owner},'Fixture','{}'::jsonb)`;
+   await db()`INSERT INTO daily_metrics(github_id,kind,count) VALUES(${owner},'profile_view',5)`;
+   await db()`INSERT INTO testimonials(id,author_id,recipient_id,relationship,body) VALUES('00000000-0000-4000-8000-000000000094',${owner},${other},'collaborator','A recommendation from the account being deleted.')`;
+   await db()`INSERT INTO coding_goals(id,github_id,label,target) VALUES('00000000-0000-4000-8000-000000000095',${owner},'Fixture',5)`;
+   await db()`INSERT INTO custom_domains(domain,github_id,verification_token) VALUES('delete-fixture.example.test',${owner},'fixture')`;
+   await db()`INSERT INTO recruiter_access(github_id) VALUES(${other})`;
+   await db()`INSERT INTO talent_shortlists(recruiter_id,candidate_id) VALUES(${other},${owner})`;
    await db()`INSERT INTO publication_suspensions(github_id) VALUES(${owner})`;
    let deletedBeforeRevoke=false;
    vi.stubGlobal("fetch",vi.fn(async()=>{deletedBeforeRevoke=(await db()`SELECT github_id FROM portfolios WHERE github_id=${owner}`).length===0;return new Response(null,{status:503})}));
    expect(await deleteAccountData(owner)).toEqual({username:owner,wakaRevoked:false});expect(deletedBeforeRevoke).toBe(true);
-   for(const table of ["portfolios","portfolio_versions","inquiries","applications","waka_connections"]){const rows=await db()`SELECT github_id FROM ${db()(table)} WHERE github_id=${owner}`;expect(rows).toHaveLength(0)}
+   // Check every current user-identity column in the live migrated schema, including
+   // indirect relationships and non-cascading reviewer references.
+   const columns=await db()`SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='public' AND column_name IN ('github_id','owner_id','author_id','recipient_id','candidate_id','recruiter_id','reporter_id','target_id','reviewer_id','actor_id') AND table_name NOT IN ('moderation_audit','publication_suspensions') ORDER BY table_name,column_name`;
+   expect(columns.length).toBeGreaterThan(20);
+   for(const column of columns){const rows=await db()`SELECT 1 FROM ${db()(String(column.table_name))} WHERE ${db()(String(column.column_name))}=${owner}`;expect(rows,column.table_name+"."+column.column_name).toHaveLength(0)}
+
    expect(await db()`SELECT id FROM profile_reports WHERE reporter_id=${owner} OR target_id=${owner}`).toHaveLength(0);
    expect((await db()`SELECT reviewer_id FROM billing_reviews WHERE event_id='evt_delete_fixture'`)[0].reviewer_id).toBeNull();
    expect(await db()`SELECT github_id FROM portfolios WHERE github_id=${other}`).toHaveLength(1);
