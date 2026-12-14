@@ -57,6 +57,7 @@ const policy=readFileSync(join(root,"cloudflare/policy.mjs"),"utf8");
 const router=readFileSync(join(root,"cloudflare/pages/_worker.js"),"utf8").replace(/^import[^\n]*\n/,"");
 writeFileSync(join(dist,"_worker.js"),policy.replace(/^export /gm,"")+"\n"+router);
 json(join(pagesDir,"wrangler.jsonc"),cfg.pages);
+if(capture("git",["status","--porcelain"]).trim())throw new Error("Build unexpectedly changed tracked or unignored source files; inspect git status before deploying");
 console.log("Cloudflare build and dry run passed; no production secrets used during build.");
 if(mode==="--prepare")process.exit(0);
 const projects=JSON.parse(capture(wrangler,["pages","project","list","--json"]));
