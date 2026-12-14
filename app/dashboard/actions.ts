@@ -5,7 +5,7 @@ import {db} from "../../lib/db";
 import {normalizeUsername} from "../../lib/username";
 import {safeServiceLog} from "../../lib/service-log";
 import {initialPortfolio,portfolioSchema,projectSchema,avatarSchema,mergeProjects,publicSnapshot,projectSourceKeys,restoreProjectSource,acknowledgeProjectSource,resolveProjectBatch,restorePublishedVersion,type ProjectSourceKey,type Portfolio} from "../../lib/portfolio";
-import {GithubFetchError} from "../../lib/github";
+import {GithubFetchError,publicRepositoryPage} from "../../lib/github";
 import {reserveGithubRefresh,runGithubRefresh} from "../../lib/github-refresh";
 import {cookies} from "next/headers";
 import {makeDeletionReceipt,deletionReceiptCookie} from "../../lib/deletion-receipt";
@@ -72,4 +72,23 @@ export async function resolveProjectDifferences(f:FormData){
  const next=resolveProjectBatch(project,expected,decision);if(!next)return false;const updated=portfolioSchema.parse({...p,projects:p.projects.map(x=>x.id===id?next:x)});
  await tx`UPDATE portfolios SET draft=${JSON.stringify(updated)}::text::jsonb,updated_at=now() WHERE github_id=${u.githubId}`;return true});
  refresh();revalidatePath("/dashboard/sync");redirect("/dashboard/sync?review="+(result?"saved":"stale")+"#project-review");
+}
+
+type PageResult={ok:boolean;message:string;page:number;hasNext:boolean;projects:{id:string;name:string;language:string;stars:number}[]};
+export async function browseGithubPage(_previous:PageResult,f:FormData):Promise<PageResult>{
+ const u=await identity(),page=Number(str(f,"page"));const empty={ok:false,page,hasNext:false,projects:[]};
+ if(!Number.isSafeInteger(page)||page<1||page>10000)return {...empty,message:"Invalid page."};
+ const [admitted]=await db()`UPDATE portfolios SET github_browse_at=now() WHERE github_id=${u.githubId} AND (github_browse_at IS NULL OR github_browse_at<now()-interval '3 seconds') RETURNING github_id`;
+ if(!admitted)return {...empty,message:"Please wait a few seconds before browsing again."};
+ try{const result=await publicRepositoryPage(u.githubId,page);return {ok:true,page,hasNext:result.hasNext,projects:result.projects.map(({id,name,language,stars})=>({id,name,language,stars})),message:result.projects.length?"Select repositories to add to your private draft.":"No eligible public repositories on this page."}}catch(e){return {...empty,message:e instanceof GithubFetchError?e.message:"Could not load this repository page."}}
+}
+export async function importGithubPage(_previous:{ok:boolean;message:string},f:FormData):Promise<{ok:boolean;message:string}>{
+ const u=await identity(),page=Number(str(f,"page")),ids=new Set(f.getAll("repository").map(String));
+ if(!Number.isSafeInteger(page)||page<1||page>10000||!ids.size||ids.size>100)return {ok:false,message:"Select repositories from a valid page."};
+ const [admitted]=await db()`UPDATE portfolios SET github_browse_at=now() WHERE github_id=${u.githubId} AND (github_browse_at IS NULL OR github_browse_at<now()-interval '3 seconds') RETURNING github_id`;
+ if(!admitted)return {ok:false,message:"Please wait a few seconds before importing."};
+ try{const result=await publicRepositoryPage(u.githubId,page);const incoming=result.projects.filter(p=>ids.has(p.id));if(incoming.length!==ids.size)return {ok:false,message:"Repository availability changed. Reload the page."};
+ const changed=await db().begin(async tx=>{const [row]=await tx`SELECT draft FROM portfolios WHERE github_id=${u.githubId} FOR UPDATE`;if(!row)return false;const p=portfolioSchema.parse(row.draft);const oldIds=new Set(p.projects.map(x=>x.id));const newCount=incoming.filter(x=>!oldIds.has(x.id)).length;if(p.projects.length+newCount>500)return false;const incomingIds=new Set(incoming.map(x=>x.id));const updated=mergeProjects(p.projects,incoming);const updatedMap=new Map(updated.filter(x=>incomingIds.has(x.id)).map(x=>[x.id,x]));const projects=[...p.projects.map(x=>updatedMap.get(x.id)??x),...incoming.filter(x=>!oldIds.has(x.id)).map(x=>updatedMap.get(x.id)??x)];const draft=portfolioSchema.parse({...p,projects,githubLogin:result.profile.login});await tx`UPDATE portfolios SET draft=${JSON.stringify(draft)}::text::jsonb,updated_at=now() WHERE github_id=${u.githubId}`;return true});
+ if(!changed)return {ok:false,message:"Your draft is unavailable or has reached its 500-project capacity."};refresh();return {ok:true,message:incoming.length+" selected repositories imported privately. Existing projects are preserved."};
+ }catch(e){return {ok:false,message:e instanceof GithubFetchError?e.message:"Could not import this selection. Your existing projects are unchanged."}}
 }
