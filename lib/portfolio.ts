@@ -9,7 +9,7 @@ export const showcaseSchema=z.object({role:short.default(""),problem:z.string().
 const sourceProjectFields=z.object({name:z.string().trim().min(1).max(150),description:z.string().max(2000),url:httpUrl,language:z.string().max(100)});
 const sourceReviewEntry=z.object({source:z.string().max(2048),draft:z.string().max(2048)});
 const sourceReviewSchema=z.object({name:sourceReviewEntry.optional(),description:sourceReviewEntry.optional(),language:sourceReviewEntry.optional(),url:sourceReviewEntry.optional()});
-export const projectSchema=z.object({id:z.string().max(100),name:z.string().trim().min(1).max(150),description:z.string().max(2000),url:httpUrl,language:z.string().max(100),stars:z.number().int().nonnegative(),visible:z.boolean().default(true),source:z.enum(["github","manual"]).default("github"),custom:z.boolean().default(false),sourceFields:sourceProjectFields.optional(),sourceReview:sourceReviewSchema.optional(),showcase:showcaseSchema});
+export const projectSchema=z.object({id:z.string().max(100),name:z.string().trim().min(1).max(150),description:z.string().max(2000),url:httpUrl,language:z.string().max(100),stars:z.number().int().nonnegative(),visible:z.boolean().default(true),featured:z.boolean().optional(),source:z.enum(["github","manual"]).default("github"),custom:z.boolean().default(false),sourceFields:sourceProjectFields.optional(),sourceReview:sourceReviewSchema.optional(),showcase:showcaseSchema});
 export const careerSchema=z.object({title:short.min(1),organization:short,period:short,description:z.string().max(2000)});
 export const linkSchema=z.object({label:short.min(1),url:httpUrl});
 export const contributionSchema=z.object({days:z.array(z.object({date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),count:z.number().int().min(0).max(100000)})).max(371),total:z.number().int().nonnegative(),syncedAt:z.string()});
@@ -29,6 +29,7 @@ export type Project=z.infer<typeof projectSchema>;
 export function initialPortfolio(name:string,githubLogin:string):Portfolio{return portfolioSchema.parse({name:(name||githubLogin).slice(0,100),githubLogin,headline:"Software developer",bio:"",skills:[],theme:"minimal",projects:[],searchIndexEnabled:false})}
 export const projectSourceKeys=["name","description","language","url"] as const;
 export type ProjectSourceKey=typeof projectSourceKeys[number];
+export function orderedVisibleProjects(projects:Project[]){return projects.filter(p=>p.visible).sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured)))}
 export function projectOverrides(p:Project){return p.source==="github"&&p.sourceFields?projectSourceKeys.filter(k=>p[k]!==p.sourceFields![k]):[]}
 export function pendingProjectOverrides(p:Project){return projectOverrides(p).filter(key=>p.sourceReview?.[key]?.source!==p.sourceFields![key]||p.sourceReview?.[key]?.draft!==p[key])}
 export function acknowledgeProjectSource(p:Project,key:ProjectSourceKey,expectedSource:string,expectedDraft:string):Project|null{
@@ -45,7 +46,7 @@ export function mergeProjects(old:Project[],incoming:Project[]):Project[]{
   const baseline=before.sourceFields;
   const choose=(key:keyof typeof sourceFields)=>before.custom&&(!baseline||before[key]!==baseline[key])?before[key]:p[key];
   const sourceReview=Object.fromEntries(projectSourceKeys.flatMap(key=>{const entry=before.sourceReview?.[key];return entry&&entry.source===sourceFields[key]&&entry.draft===choose(key)?[[key,entry]]:[]}));
-  return {...p,sourceReview,name:choose("name"),description:choose("description"),language:choose("language"),url:choose("url"),custom:before.custom,showcase:before.showcase,sourceFields,visible:before.visible};
+  return {...p,sourceReview,name:choose("name"),description:choose("description"),language:choose("language"),url:choose("url"),custom:before.custom,showcase:before.showcase,sourceFields,visible:before.visible,featured:before.featured};
  });
  return [...old.filter(p=>p.source==="manual"),...updated].slice(0,500);
 }
