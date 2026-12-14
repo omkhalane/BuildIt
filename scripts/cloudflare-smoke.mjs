@@ -25,6 +25,10 @@ try{
  const privateOwner="123456789012345679";await sql`INSERT INTO portfolios(github_id,username,draft) VALUES(${privateOwner},'cf-fixture-private',${JSON.stringify(fixture)}::text::jsonb)`;
  const cookie={Cookie:salt+"="+token};const get=(path,headers={})=>fetch(base+path,{headers,redirect:"manual",signal:AbortSignal.timeout(30000)});
  const setupToken=await encode({secret:config.vars.AUTH_SECRET,salt,token:{sub:"cf-fixture-private",githubId:privateOwner,githubLogin:"cf-fixture-private",sessionGeneration:generation,name:"Private fixture"},maxAge:300});const setupCookie={Cookie:salt+"="+setupToken};
+ const peerResume="00000000-0000-4000-8000-000000000102";await sql`INSERT INTO resume_variants(id,github_id,label,config) VALUES(${peerResume},${privateOwner},'Peer private resume','{}'::jsonb)`;
+ const peerRead=await get("/dashboard/resumes/"+peerResume,cookie);assert.equal(peerRead.status,404,"Cross-account private resume access must fail");
+ const exportSelf=await get("/dashboard/export",cookie);assert.equal(exportSelf.status,200);assert.equal((await exportSelf.json()).profile.username,username);
+ const exportPeer=await get("/dashboard/export",setupCookie);assert.equal(exportPeer.status,200);assert.equal((await exportPeer.json()).profile.username,"cf-fixture-private");
  for(const [step,request,expected] of [[2,"&step=4",2],[3,"",3],[4,"",4]]){await sql`UPDATE portfolios SET onboarding_step=${step} WHERE github_id=${privateOwner}`;const setup=await get("/dashboard?view=onboarding"+request,setupCookie);assert.equal(setup.status,200);assert.ok((await setup.text()).includes("Step "+expected+" of 4"),"Onboarding must resume or guard saved step "+expected)}
 
  await verifyRouteInventory();
@@ -44,6 +48,6 @@ try{
  await sql`UPDATE portfolios SET published=NULL WHERE github_id=${owner}`;assert.equal((await get("/"+username+"/card")).status,404);assert.equal((await get("/"+username+"/media/avatar")).status,404);assert.ok(!(await (await get("/sitemap.xml")).text()).includes("/"+username));await sql`DELETE FROM portfolios WHERE github_id IN (${owner},${privateOwner})`;
  await sql`DELETE FROM account_sessions WHERE github_id IN (${owner},${privateOwner})`;const revoked=await get("/dashboard",cookie);assert.ok([302,303,307,308].includes(revoked.status));assert.ok(revoked.headers.get("location")?.includes("/login"));const dash=await fetch(base+"/dashboard",{redirect:"manual"});assert.ok([302,303,307,308].includes(dash.status));assert.ok(dash.headers.get("location")?.includes("/login"));
  assert.equal((await fetch(base+"/api/cron/github",{redirect:"manual"})).status,401);
- const health=await Promise.all(Array.from({length:4},()=>fetch(base+"/api/health")));assert.ok(health.every(r=>r.ok),"Concurrent request-scoped database connections");
+ const started=Date.now();const health=await Promise.all(Array.from({length:8},()=>fetch(base+"/api/health",{signal:AbortSignal.timeout(30000)})));assert.ok(health.every(r=>r.ok),"Concurrent request-scoped database connections");console.log("8-request isolated health concurrency batch (ms)",Date.now()-started);
  console.log("Cloudflare local runtime health, public pages, auth gate, cron authorization and concurrent database checks passed");
 }finally{await sql.end({timeout:1});wrangler.kill("SIGTERM");rmSync("wrangler.ci.jsonc",{force:true})}
