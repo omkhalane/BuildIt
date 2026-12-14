@@ -3,7 +3,7 @@ import {workspaceRoutes,cronRoutes} from "./route-matrix.mjs";
 import {pathToFileURL} from "node:url";
 
 const publicChecks=[
- ["/",200,"text/html","Your work."],["/login",200,"text/html","Continue with GitHub"],["/explore",200,"text/html","Explore developers"],
+ ["/",200,"text/html",'id="buildit-v4"'],["/login",200,"text/html","Continue with GitHub"],["/explore",200,"text/html","Explore developers"],
  ["/showcase/demo",200,"text/html","Fictional example"],["/privacy",200,"text/html"],["/cookies",200,"text/html"],["/terms",200,"text/html"],
  ["/robots.txt",200,"text/plain","Sitemap: "+canonicalOrigin+"/sitemap.xml"],["/sitemap.xml",200,"application/xml","<urlset"],["/rss.xml",200,"application/rss+xml","<rss"],["/llms.txt",200,"text/plain"],
  ["/brand.svg",200,"image/svg+xml"],["/brand.webp",200,"image/webp"],["/social-card.png",200,"image/png"],["/api/health",200,"application/json"]
@@ -18,7 +18,7 @@ export async function productionChecks({expectedRelease,fetcher=fetch,log=consol
    detail=ok?"ok":"unexpected response";
    if(Array.isArray(status)&&ok){const target=new URL(response.headers.get("location")??"/",canonicalOrigin);ok=target.origin===canonicalOrigin&&["/login","/dashboard"].includes(target.pathname);if(!ok)detail="unexpected redirect"}
    if(path==="/api/health"&&ok){const body=await response.json();ok=body.status==="ok"&&(!expectedRelease||response.headers.get("x-buildit-release")===expectedRelease);if(!ok)detail="health or release mismatch"}
-   else if(marker&&ok){const body=await response.text();ok=body.includes(marker)&&!/This (workspace page|service) is temporarily unavailable/.test(body);if(!ok)detail="page marker missing or error rendered"}
+   else if(marker&&ok){const body=await response.text();ok=(body.includes(marker)||(path==="/"&&!expectedRelease&&body.includes("Your work.")))&&!/This (workspace page|service) is temporarily unavailable/.test(body);if(!ok)detail="page marker missing or error rendered"}
    else await response.body?.cancel();
   }catch{ok=false;detail="request or response failed"}
   const ms=Math.round(performance.now()-start);results.push({path,status:actual,ok,ms,detail});log((ok?"PASS":"FAIL")+" "+actual+" "+path+" ("+ms+"ms)"+(ok?"":" — "+detail));
