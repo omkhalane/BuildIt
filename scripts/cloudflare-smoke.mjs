@@ -25,6 +25,10 @@ try{
  const privateOwner="123456789012345679";await sql`INSERT INTO portfolios(github_id,username,draft) VALUES(${privateOwner},'cf-fixture-private',${JSON.stringify(fixture)}::text::jsonb)`;
  const cookie={Cookie:salt+"="+token};const get=(path,headers={})=>fetch(base+path,{headers,redirect:"manual",signal:AbortSignal.timeout(30000)});
  await verifyRouteInventory();
+ const setupToken=await encode({secret:config.vars.AUTH_SECRET,salt,token:{sub:"cf-fixture-private",githubId:privateOwner,githubLogin:"cf-fixture-private",name:"Private fixture"},maxAge:300});
+ await sql`UPDATE portfolios SET onboarding_step=3,github_import_status='error' WHERE github_id=${privateOwner}`;
+ const resumeSetup=await get("/dashboard?view=onboarding",{Cookie:salt+"="+setupToken});assert.equal(resumeSetup.status,200);assert.match(await resumeSetup.text(),/Step 3 of 4/);
+ const importSetup=await get("/dashboard?view=onboarding&step=2",{Cookie:salt+"="+setupToken});assert.equal(importSetup.status,200);assert.match(await importSetup.text(),/Last import failed/);
  for(const path of [...workspaceRoutes.filter(p=>p!=="/dashboard/admin"&&!p.includes("[id]")),...["profile","projects","integrations","settings","onboarding&step=2","onboarding&step=3","onboarding&step=4"].map(v=>"/dashboard?view="+v)]){
   const r=await get(path,cookie);const text=await r.text();
   // Role-gated pages may redirect to the ordinary dashboard.
