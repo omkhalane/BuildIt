@@ -20,6 +20,6 @@ export function deploymentConfig(raw,commit){
  const worker={...common,name,main:"cloudflare/worker.mjs",workers_dev:false,preview_urls:false,assets:{directory:".open-next/assets",binding:"ASSETS"},services:[{binding:"WORKER_SELF_REFERENCE",service:name}],hyperdrive:[{binding:"HYPERDRIVE",id:env.CLOUDFLARE_HYPERDRIVE_ID}],kv_namespaces:[{binding:"PORTFOLIO_CACHE",id:env.CLOUDFLARE_KV_NAMESPACE_ID}],ai:{binding:"AI"},vars};
  const services=[{binding:"BUILDIT_API",service:name}];
  const pages={name:"getbuildit",compatibility_date:common.compatibility_date,pages_build_output_dir:"./dist",services,env:{preview:{services}}};
- const scheduler={...common,name:"getbuildit-scheduler",main:"cloudflare/scheduler.mjs",workers_dev:false,preview_urls:false,services,triggers:{crons:["17 * * * *"]}};
+ const scheduler={...common,name:"getbuildit-scheduler",main:"cloudflare/scheduler.mjs",workers_dev:false,preview_urls:false,services,triggers:{crons:["2,12,22,32,42,52 * * * *"]}};
  return {env,name,worker,pages,scheduler,secrets};
 }
