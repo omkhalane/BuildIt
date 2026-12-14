@@ -1,0 +1,7 @@
+import {readPublished} from "../../../../lib/public-profile";import {indexable} from "../../../../lib/seo";import {validAvatarJpeg} from "../../../../lib/avatar";import {safeServiceLog} from "../../../../lib/service-log";
+export const dynamic="force-dynamic";
+const fail=(status:number)=>new Response(null,{status,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
+export async function GET(_request:Request,{params}:{params:Promise<{username:string;media:string}>}){const {username,media}=await params;if(media.length>120)return fail(404);try{const record=await readPublished(username);if(!record)return fail(404);const p=record.snapshot;let image:string|undefined;
+ if(media==="avatar"){image=p.avatar;if(!validAvatarJpeg(image))return fail(404)}else{const match=/^project-(.+)-([0-2])$/.exec(media);if(!match)return fail(404);image=p.projects.find(x=>x.visible&&x.id===match[1])?.showcase.screenshots[Number(match[2])];if(!image||!validAvatarJpeg(image,640,360,120000))return fail(404)}
+ const data=Buffer.from(image.slice("data:image/jpeg;base64,".length),"base64");return new Response(new Uint8Array(data),{headers:{"Content-Type":"image/jpeg","Content-Length":String(data.length),"X-Content-Type-Options":"nosniff","Cache-Control":"no-store","X-Robots-Tag":indexable(p)?"all":"noindex","Content-Disposition":"inline"}})
+ }catch(error){safeServiceLog("portfolio-media",error);return fail(503)}}

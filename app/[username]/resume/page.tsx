@@ -1,4 +1,6 @@
+import type {Metadata} from "next";import {profileUrl,description} from "../../../lib/seo";import {readPublished} from "../../../lib/public-profile";
 import {ViewCounter} from "../../../components/view-counter";
 import {loadPublic} from "../../../lib/public-profile";import {PortfolioView} from "../../../components/portfolio-view";import {PrintButton} from "./print";
 export const dynamic="force-dynamic";
+export async function generateMetadata({params}:{params:Promise<{username:string}>}):Promise<Metadata>{const {username}=await params;const record=await readPublished(username);return {title:record?record.snapshot.name+" — Resume":"Resume not found",description:record?description(record.snapshot):undefined,alternates:{canonical:profileUrl(username)},robots:{index:false,follow:false}}}
 export default async function Resume({params}:{params:Promise<{username:string}>}){const {username}=await params;const p=await loadPublic(username);return <>{p.analyticsEnabled&&<ViewCounter username={username} kind="resume_view"/>}<div className="print-control"><PrintButton/></div><PortfolioView p={p} username={username} resume/></>}

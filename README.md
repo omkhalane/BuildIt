@@ -151,3 +151,8 @@ Resume QA includes creation, private preview, deletion and invalid selection val
 
 ### Bundled font performance
 IBM Plex Mono uses the complete official IBM Plex WOFF2 webfont (upstream blob `8bdb4c4b3f8fae88cc2e3c9c744952dccf89b15a`, `IBM/plex/packages/plex-mono/fonts/complete/woff2/IBMPlexMono-Regular.woff2`). The existing identical SIL Open Font License is retained. This replaces the larger TTF, preserving full font coverage without subsetting.
+
+## GetBuildIt Cloudflare deployment
+For the cardless Cloudflare release candidate and one-command local deployment, see [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md). Use the actual omkhalane/BuildIt checkout, not the old ScrapeHQ repository. Never commit populated environment files.
+
+For a read-only check of the published site without accessing credentials, run `bash deploy.sh --doctor` from the BuildIt checkout.

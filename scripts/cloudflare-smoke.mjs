@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";import {readFileSync,writeFileSync,rmSync} from "node:fs";import {spawn} from "node:child_process";import {encode} from "next-auth/jwt";import postgres from "postgres";import {makeDemo,demoMedia} from "./demo-fixture.mjs";import {workspaceRoutes,verifyRouteInventory} from "./route-matrix.mjs";
+if(process.env.DATABASE_URL!=="postgresql://buildit:buildit_test@127.0.0.1:5432/buildit_test")throw Error("Isolated CI database required");
+const config=JSON.parse(readFileSync("wrangler.jsonc","utf8"));delete config.ai;delete config.kv_namespaces;delete config.account_id;delete config.services;
+config.vars={...config.vars,BUILDIT_CF_LOCAL_TEST:"1",AUTH_SECRET:"ci-only-auth-secret-abcdef1234567890",AUTH_GITHUB_ID:"fixture",AUTH_GITHUB_SECRET:"fixture",CRON_SECRET:"ci-only-cron-secret-abcdef1234567890"};
+config.hyperdrive[0].localConnectionString=process.env.DATABASE_URL;
+writeFileSync("wrangler.ci.jsonc",JSON.stringify(config),{mode:0o600});
+const wrangler=spawn("./node_modules/.bin/wrangler",["dev","--config","wrangler.ci.jsonc","--local","--ip","127.0.0.1","--port","8789"],{stdio:"inherit",env:{...process.env,CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV:"false",CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE:process.env.DATABASE_URL,WRANGLER_SEND_METRICS:"false"}});
+const base="http://127.0.0.1:8789";const sql=postgres(process.env.DATABASE_URL,{max:1});
+try{
+ let ready=false;for(let i=0;i<90;i++){if(wrangler.exitCode!==null)throw Error("Worker exited");try{const r=await fetch(base+"/api/health",{signal:AbortSignal.timeout(3000)});if(r.ok&&(await r.json()).status==="ok"){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,1000))}
+ assert.ok(ready,"Worker health/database connection failed");
+ for(const [path,marker] of [["/","Your work."],["/login","Continue with GitHub"],["/showcase/demo","Fictional example"]]){const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,path);assert.ok((await r.text()).includes(marker),path)}
+ const providers=await fetch(base+"/api/auth/providers",{redirect:"manual"});assert.equal(providers.status,200);const github=(await providers.json()).github;assert.equal(github.signinUrl,"https://getbuildit.pages.dev/api/auth/signin/github");assert.equal(github.callbackUrl,"https://getbuildit.pages.dev/api/auth/callback/github");
+ const csrf=await fetch(base+"/api/auth/csrf",{redirect:"manual"});assert.equal(csrf.status,200);const {csrfToken}=await csrf.json();assert.ok(csrfToken);
+ const cookies=csrf.headers.getSetCookie().map(x=>x.split(";")[0]).join("; ");assert.ok(cookies.includes("csrf-token"));
+ const start=await fetch(base+"/api/auth/signin/github",{method:"POST",redirect:"manual",headers:{"Content-Type":"application/x-www-form-urlencoded",Cookie:cookies,Origin:"https://getbuildit.pages.dev"},body:new URLSearchParams({csrfToken,callbackUrl:"https://getbuildit.pages.dev/dashboard"})});
+ const location=start.headers.get("location");assert.ok([302,303,307,308].includes(start.status),"OAuth POST "+start.status);assert.ok(location,"OAuth redirect missing");const destination=new URL(location);assert.equal(destination.origin,"https://github.com");assert.equal(destination.pathname,"/login/oauth/authorize");assert.equal(destination.searchParams.get("client_id"),"fixture");assert.equal(destination.searchParams.get("redirect_uri"),"https://getbuildit.pages.dev/api/auth/callback/github");assert.ok(destination.searchParams.get("state"));assert.equal(destination.searchParams.get("code_challenge_method"),"S256");assert.ok(destination.searchParams.get("code_challenge"));assert.ok(start.headers.getSetCookie().some(x=>x.includes("state=")),"OAuth state cookie not forwarded");
+ const salt="__Secure-authjs.session-token";const token=await encode({secret:config.vars.AUTH_SECRET,salt,token:{sub:"cf-fixture-new",githubId:"123456789012345678",githubLogin:"cf-fixture-new",name:"Cloudflare fixture"},maxAge:300});
+ const authenticated=await fetch(base+"/dashboard",{headers:{Cookie:salt+"="+token},redirect:"manual"});assert.equal(authenticated.status,200);assert.ok((await authenticated.text()).includes("Claim your personal URL"),"Authenticated onboarding must render");
+ // Existing-account profile, all ordinary workspace routes, publication and SEO (isolated DB only).
+ const owner="123456789012345678",username="cf-fixture-new";const fixture=makeDemo().profile;
+ fixture.githubLogin=username;fixture.name="Cloudflare fixture";fixture.searchIndexEnabled=true;fixture.discoverable=true;fixture.avatar=demoMedia.avatar;fixture.projects[0].showcase.screenshots=[demoMedia.screenshot];fixture.projects[0].showcase.screenshotAlt=["Fixture dashboard"];fixture.projects[1].visible=false;fixture.projects[1].showcase.screenshots=[demoMedia.screenshot];
+ await sql`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${owner},${username},${JSON.stringify(fixture)}::text::jsonb,${JSON.stringify(fixture)}::text::jsonb)`;
+ await sql`INSERT INTO portfolio_versions(github_id,snapshot) VALUES(${owner},${JSON.stringify(fixture)}::text::jsonb)`;
+ const privateOwner="123456789012345679";await sql`INSERT INTO portfolios(github_id,username,draft) VALUES(${privateOwner},'cf-fixture-private',${JSON.stringify(fixture)}::text::jsonb)`;
+ const cookie={Cookie:salt+"="+token};const get=(path,headers={})=>fetch(base+path,{headers,redirect:"manual",signal:AbortSignal.timeout(30000)});
+ await verifyRouteInventory();
+ for(const path of [...workspaceRoutes.filter(p=>p!=="/dashboard/admin"&&!p.includes("[id]")),...["profile","projects","integrations","settings","onboarding&step=2","onboarding&step=3","onboarding&step=4"].map(v=>"/dashboard?view="+v)]){
+  const r=await get(path,cookie);const text=await r.text();
+  // Role-gated pages may redirect to the ordinary dashboard.
+  assert.ok(r.status===200||([302,303,307,308].includes(r.status)&&r.headers.get("location")?.includes("/dashboard")),path+" status "+r.status);
+  assert.doesNotMatch(text,/This (workspace page|service) is temporarily unavailable|Your saved draft needs attention/,path+" rendered an error");
+  if(path==="/dashboard?view=profile")assert.match(text,/Display name/);
+ }
+ for(const [name,status,available] of [[username,200,false],["CF-NEW-AVAILABLE",200,true],["admin",400,false],["ab",400,false],["_abc",400,false],["a%20b",400,false]]){const r=await get("/api/username?name="+name,cookie);assert.equal(r.status,status,name);assert.equal((await r.json()).available,available)}
+ for(const [path,status,type] of [["/"+username,200,"text/html"],["/"+username+"/card",200,"image/svg+xml"],["/"+username+"/media/avatar",200,"image/jpeg"],["/"+username+"/media/project-demo-project-0-0",200,"image/jpeg"],["/"+username+"/media/project-demo-project-1-0",404,null],["/cf-fixture-private/card",404,null],["/cf-fixture-private/media/avatar",404,null],["/robots.txt",200,"text/plain"],["/sitemap.xml",200,"application/xml"],["/rss.xml",200,"application/rss+xml"],["/llms.txt",200,"text/plain"],["/privacy",200,"text/html"],["/cookies",200,"text/html"],["/terms",200,"text/html"],["/brand.svg",200,"image/svg+xml"],["/social-card.png",200,"image/png"]]){
+  const r=await get(path);assert.equal(r.status,status,path);if(type)assert.ok(r.headers.get("content-type")?.startsWith(type),path+" MIME");
+  if(path==="/sitemap.xml"||path==="/rss.xml"){const xml=await r.text();assert.ok(xml.includes("https://getbuildit.pages.dev/"+username));assert.ok(!xml.includes("cf-fixture-private"));if(path==="/sitemap.xml"){assert.ok(xml.includes("/media/project-demo-project-0-0"));assert.ok(!xml.includes("/media/project-demo-project-1-0"))}}
+  else await r.arrayBuffer();
+ }
+ await sql`UPDATE portfolios SET published=NULL WHERE github_id=${owner}`;assert.equal((await get("/"+username+"/card")).status,404);assert.equal((await get("/"+username+"/media/avatar")).status,404);assert.ok(!(await (await get("/sitemap.xml")).text()).includes("/"+username));await sql`DELETE FROM portfolios WHERE github_id IN (${owner},${privateOwner})`;
+ const dash=await fetch(base+"/dashboard",{redirect:"manual"});assert.ok([302,303,307,308].includes(dash.status));assert.ok(dash.headers.get("location")?.includes("/login"));
+ assert.equal((await fetch(base+"/api/cron/github",{redirect:"manual"})).status,401);
+ const health=await Promise.all(Array.from({length:4},()=>fetch(base+"/api/health")));assert.ok(health.every(r=>r.ok),"Concurrent request-scoped database connections");
+ console.log("Cloudflare local runtime health, public pages, auth gate, cron authorization and concurrent database checks passed");
+}finally{await sql.end({timeout:1});wrangler.kill("SIGTERM");rmSync("wrangler.ci.jsonc",{force:true})}

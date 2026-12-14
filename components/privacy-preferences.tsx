@@ -1,0 +1,7 @@
+"use client";
+import {useEffect,useState} from "react";
+const key="buildit-analytics-preference";
+export function analyticsPermitted(){try{return localStorage.getItem(key)==="allow"&&(navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl!==true&&navigator.doNotTrack!=="1"}catch{return false}}
+export function PrivacyPreferences(){const [allowed,setAllowed]=useState(false);const [saved,setSaved]=useState(false);useEffect(()=>{try{setAllowed(localStorage.getItem(key)==="allow")}catch{}},[]);
+function save(value:boolean){setAllowed(value);try{localStorage.setItem(key,value?"allow":"deny");window.dispatchEvent(new Event("buildit-privacy-change"));setSaved(true)}catch{setSaved(false)}}
+return <section className="panel"><h2>Optional portfolio analytics</h2><p>Allow anonymous, aggregate portfolio and resume view counts on profiles whose owners have enabled analytics. No advertising cookies or cross-site tracking are used. This preference is stored in this browser. Global Privacy Control and Do Not Track are respected.</p><div className="button-row"><button type="button" className={allowed?"primary":"secondary"} aria-pressed={allowed} onClick={()=>save(true)}>Allow analytics</button><button type="button" className={!allowed?"primary":"secondary"} aria-pressed={!allowed} onClick={()=>save(false)}>Keep analytics off</button></div><p role="status" className="field-hint">{saved?"Preference saved on this device.":allowed?"Analytics enabled on this device.":"Optional analytics are off by default."}</p></section>}

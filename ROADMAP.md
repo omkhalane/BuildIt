@@ -75,3 +75,8 @@ No milestone complete until verified. No private data automatically published. P
 - Separate verified LeetCode solved-problem rankings, restricted to opted-in public snapshots and matching unexpired ownership evidence. Developer comparison also checks current proof.
 - Explicit accessible builder and resume controls and coherent theme transitions. Regression coverage includes verified/expired ranking fixtures, with cleanup in isolated demo database.
 - Latest CI remains the release gate; screenshot uploads are diagnostic and GitHub storage quota is an external constraint.
+
+## GetBuildIt Cloudflare release candidate
+- Canonical getbuildit.pages.dev, private versioned backend, Hyperdrive request isolation, static Next assets, same-origin Pages forwarding, restricted preview and scheduled imports.
+- Local deployment automation using existing user credentials with strict resource checks and no paid fallback. Native free AI with anonymous shared budget migration 036. LinkedIn portability and LeetCode automatic import unavailable at launch; KV cache binding reserved until privacy-safe design is verified.
+- Cloudflare compatibility CI, live account verification, manual OAuth and security review remain release gates.
