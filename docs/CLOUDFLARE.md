@@ -35,3 +35,6 @@ The crawler routes are /robots.txt, /sitemap.xml, /rss.xml and /llms.txt. A port
 
 ## Read-only production diagnosis
 Run `bash deploy.sh --doctor` to test the canonical public domain without installing packages, accessing the saved secrets, changing the database, or deploying. It reports HTTP status, elapsed wall-clock time and route-level failures for public pages, crawl endpoints, media, protected workspace redirects and guest API authorization. It is not a load test and does not establish Workers CPU usage. Real account actions still need a signed-in browser. The production deployment also runs the public checks and validates the release header before declaring success.
+
+## Developer card and missing pages
+Published /username/card is now a shareable HTML view of the portfolio with the developer identity dialog open. Clicking Developer card on a public profile opens the dialog without navigation. The vertical SVG moved to /username/card/image (?download=1 for attachment). Update old SVG embed URLs accordingly. Card and media routes enforce publication and suspension checks; hidden skills and project counts are excluded. Demo cards are labeled fictional. The branded not-found UI provides recovery links without revealing whether a private portfolio exists. API and image errors retain machine-appropriate responses.
