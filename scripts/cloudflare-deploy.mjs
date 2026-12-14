@@ -51,8 +51,13 @@ run(wrangler,["deploy","--dry-run","--config","wrangler.jsonc","--no-x-provision
 const assets=join(root,".open-next/assets/_next/static");
 if(!existsSync(assets))throw new Error("Expected OpenNext static asset output missing");
 mkdirSync(join(dist,"_next"),{recursive:true});cpSync(assets,join(dist,"_next/static"),{recursive:true});
-// Only immutable Next.js build assets bypass the router. Public app pages always use the Worker.
-json(join(dist,"_routes.json"),{version:1,include:["/*"],exclude:["/_next/static/*"]});
+// Copy only known public files; exact route exclusions do not hide user portfolio routes.
+const publicFiles=[];
+function copyPublic(dir,relative=""){for(const item of readdirSync(dir,{withFileTypes:true})){const path=relative?relative+"/"+item.name:item.name;if(item.isDirectory())copyPublic(join(dir,item.name),path);else if(item.isFile()&&/\.(svg|png|jpg|jpeg|webp|avif|woff2)$/i.test(item.name)){mkdirSync(resolve(dist,path,".."),{recursive:true});cpSync(join(dir,item.name),join(dist,path));publicFiles.push("/"+path)}}}
+copyPublic(join(root,"public"));
+if(publicFiles.length>98)throw Error("Pages static asset route budget exceeded");
+json(join(dist,"_routes.json"),{version:1,include:["/*"],exclude:["/_next/static/*",...publicFiles]});
+writeFileSync(join(dist,"_headers"),"/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n");
 const policy=readFileSync(join(root,"cloudflare/policy.mjs"),"utf8");
 const router=readFileSync(join(root,"cloudflare/pages/_worker.js"),"utf8").replace(/^import[^\n]*\n/,"");
 writeFileSync(join(dist,"_worker.js"),policy.replace(/^export /gm,"")+"\n"+router);

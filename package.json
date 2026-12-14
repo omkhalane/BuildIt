@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.mjs",
-    "test:smoke": "node scripts/smoke.mjs"
+    "test:smoke": "node scripts/smoke.mjs",
+    "prebuild": "node scripts/brand-assets.mjs",
+    "predev": "node scripts/brand-assets.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
