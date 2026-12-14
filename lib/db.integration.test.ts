@@ -19,3 +19,43 @@ import {beginLeetcode,confirmLeetcode,refreshLeetcode,disconnectLeetcode} from "
 run("LeetCode ownership gate",()=>{it("fetches only identity before proof, then draft stats, and removes the connection on disconnect",async()=>{const owner="ci-lc-proof",p=initialPortfolio("LC test","lctest");vi.stubEnv("LEETCODE_PROFILE_ENDPOINT","https://adapter.example.invalid/profile");vi.stubEnv("LEETCODE_PROFILE_TOKEN","a".repeat(64));let bio="";const calls:string[]=[];const metrics={handle:"lc-test",solved:{solved:6,total:30},easy:{solved:1,total:10},medium:{solved:2,total:10},hard:{solved:3,total:10},rating:1600,badges:["Test Badge"],days:[{date:"2026-12-12",count:1}]};vi.stubGlobal("fetch",vi.fn(async(url:URL)=>{const mode=url.searchParams.get("mode")!;calls.push(mode);return Response.json(mode==="identity"?{handle:"lc-test",bio}:metrics)}));try{await db()`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${owner},${owner},${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb)`;expect(await beginLeetcode(owner,"lc-test")).toBe("challenge");expect(calls).toEqual(["identity"]);expect(await refreshLeetcode(owner,false)).toBe("wait");await db()`UPDATE leetcode_connections SET attempted_at=now()-interval '1 minute' WHERE github_id=${owner}`;expect(await confirmLeetcode(owner,true)).toBe("proof");expect(calls).toEqual(["identity","identity"]);const [r]=await db()`SELECT challenge FROM leetcode_connections WHERE github_id=${owner}`;bio=r.challenge;await db()`UPDATE leetcode_connections SET attempted_at=now()-interval '1 minute' WHERE github_id=${owner}`;expect(await confirmLeetcode(owner,true)).toBe("success");expect(calls).toEqual(["identity","identity","identity","stats"]);const [profile]=await db()`SELECT draft,published FROM portfolios WHERE github_id=${owner}`;expect(profile.draft.leetcode.metrics.solved.solved).toBe(6);expect(profile.published.leetcode).toBeNull();expect(JSON.stringify(profile.draft)).not.toContain(bio);await disconnectLeetcode(owner);const [removed]=await db()`SELECT draft,published FROM portfolios WHERE github_id=${owner}`;expect(removed.draft.leetcode).toBeNull();expect(await refreshLeetcode(owner,false)).toBe("wait")}finally{vi.unstubAllGlobals();vi.unstubAllEnvs();await db()`DELETE FROM portfolios WHERE github_id=${owner}`}})});
 
 import {refreshTech} from "./tech-refresh";run("developer source refresh",()=>{it("preserves private snapshots on failed refresh",async()=>{const id="ci-tech-source",p=initialPortfolio("CI tech","citech");try{await db()`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${id},${id},${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb)`;vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json({name:"ci-pkg",version:"1.0"})));expect(await refreshTech(id,"npm","ci-pkg")).toBe("success");let [r]=await db()`SELECT draft,published FROM portfolios WHERE github_id=${id}`;expect(r.draft.techSources[0].visible).toBe(false);expect(r.published.techSources).toEqual([]);expect(await refreshTech(id,"npm","ci-pkg")).toBe("wait");await db()`UPDATE tech_refresh SET attempted_at=now()-interval '1 day' WHERE github_id=${id}`;vi.stubGlobal("fetch",vi.fn().mockResolvedValue(new Response(null,{status:503})));expect(await refreshTech(id,"npm","ci-pkg")).toBe("failed");[r]=await db()`SELECT draft FROM portfolios WHERE github_id=${id}`;expect(r.draft.techSources[0].version).toBe("1.0")}finally{vi.unstubAllGlobals();await db()`DELETE FROM portfolios WHERE github_id=${id}`;await db()`DELETE FROM tech_fetch_budget WHERE provider='npm'`}})});
+
+import {deleteAccountData} from "./account-deletion";
+run("immediate account deletion",()=>{
+ it("commits deletion and cascades before failed provider revocation; preserves unrelated accounts and safety holds",async()=>{
+  const owner="ci-delete-owner",other="ci-delete-other",p=initialPortfolio("Delete fixture","deletefixture");
+  vi.stubEnv("WAKATIME_CLIENT_ID","test");vi.stubEnv("WAKATIME_CLIENT_SECRET","test");vi.stubEnv("WAKATIME_TOKEN_KEY","ab".repeat(32));vi.stubEnv("APP_URL","http://localhost:3000");
+  try{
+   await db()`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${owner},${owner},${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb),(${other},${other},${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb)`;
+   await db()`INSERT INTO portfolio_versions(github_id,snapshot) VALUES(${owner},${JSON.stringify(p)}::text::jsonb)`;
+   await db()`INSERT INTO inquiries(github_id,sender_name,sender_email,message) VALUES(${owner},'Fixture','fixture@example.test','Private message')`;
+   await db()`INSERT INTO applications(id,github_id,company,role,status) VALUES('00000000-0000-4000-8000-000000000091',${owner},'Fixture','Developer','saved')`;
+   await db()`INSERT INTO waka_connections(github_id,encrypted_tokens) VALUES(${owner},${sealTokens(owner,{access:"access",refresh:"refresh"},vaultKey()!)})`;
+   await db()`INSERT INTO profile_reports(id,reporter_id,target_id,reason) VALUES('00000000-0000-4000-8000-000000000092',${owner},${other},'Fixture')`;
+   await db()`INSERT INTO billing_reviews(event_id,github_id,payment_intent_id,event_kind,reviewer_id) VALUES('evt_delete_fixture',${other},'pi_delete_fixture','charge.refunded',${owner})`;
+   await db()`INSERT INTO resume_variants(id,github_id,label,config) VALUES('00000000-0000-4000-8000-000000000093',${owner},'Fixture','{}'::jsonb)`;
+   await db()`INSERT INTO daily_metrics(github_id,kind,count) VALUES(${owner},'profile_view',5)`;
+   await db()`INSERT INTO testimonials(id,author_id,recipient_id,relationship,body) VALUES('00000000-0000-4000-8000-000000000094',${owner},${other},'collaborator','A recommendation from the account being deleted.')`;
+   await db()`INSERT INTO coding_goals(id,github_id,label,target) VALUES('00000000-0000-4000-8000-000000000095',${owner},'Fixture',5)`;
+   await db()`INSERT INTO custom_domains(domain,github_id,verification_token) VALUES('delete-fixture.example.test',${owner},'fixture')`;
+   await db()`INSERT INTO recruiter_access(github_id) VALUES(${other})`;
+   await db()`INSERT INTO talent_shortlists(recruiter_id,candidate_id) VALUES(${other},${owner})`;
+   await db()`INSERT INTO publication_suspensions(github_id) VALUES(${owner})`;
+   let deletedBeforeRevoke=false;
+   vi.stubGlobal("fetch",vi.fn(async()=>{deletedBeforeRevoke=(await db()`SELECT github_id FROM portfolios WHERE github_id=${owner}`).length===0;return new Response(null,{status:503})}));
+   expect(await deleteAccountData(owner)).toEqual({username:owner,wakaRevoked:false});expect(deletedBeforeRevoke).toBe(true);
+   // Check every current user-identity column in the live migrated schema, including
+   // indirect relationships and non-cascading reviewer references.
+   const columns=await db()`SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='public' AND column_name IN ('github_id','owner_id','author_id','recipient_id','candidate_id','recruiter_id','reporter_id','target_id','reviewer_id','actor_id') AND table_name NOT IN ('moderation_audit','publication_suspensions') ORDER BY table_name,column_name`;
+   expect(columns.length).toBeGreaterThan(20);
+   for(const column of columns){const rows=await db()`SELECT 1 FROM ${db()(String(column.table_name))} WHERE ${db()(String(column.column_name))}=${owner}`;expect(rows,column.table_name+"."+column.column_name).toHaveLength(0)}
+
+   expect(await db()`SELECT id FROM profile_reports WHERE reporter_id=${owner} OR target_id=${owner}`).toHaveLength(0);
+   expect((await db()`SELECT reviewer_id FROM billing_reviews WHERE event_id='evt_delete_fixture'`)[0].reviewer_id).toBeNull();
+   expect(await db()`SELECT github_id FROM portfolios WHERE github_id=${other}`).toHaveLength(1);
+   expect(await db()`SELECT github_id FROM publication_suspensions WHERE github_id=${owner}`).toHaveLength(1);
+   expect(await deleteAccountData(owner)).toEqual({username:null,wakaRevoked:true});
+   await db()`INSERT INTO portfolios(github_id,username,draft) VALUES(${owner},${owner},${JSON.stringify(p)}::text::jsonb)`;
+  }finally{vi.unstubAllGlobals();vi.unstubAllEnvs();await db()`DELETE FROM portfolios WHERE github_id IN (${owner},${other})`;await db()`DELETE FROM publication_suspensions WHERE github_id=${owner}`}
+ });
+});
