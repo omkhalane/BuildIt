@@ -1,0 +1,63 @@
+name: Cloudflare compatibility
+on:
+  pull_request:
+    paths:
+      - 'cloudflare/**'
+      - 'scripts/cloudflare-*.mjs'
+      - 'deploy.sh'
+      - 'next.config.mjs'
+      - 'lib/db.ts'
+      - 'lib/cloudflare-context.ts'
+      - 'lib/free-ai.ts'
+      - 'app/**'
+      - 'db/**'
+      - '.github/workflows/cloudflare.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: buildit
+          POSTGRES_PASSWORD: buildit_test
+          POSTGRES_DB: buildit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U buildit -d buildit_test" --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and dry run using non-secret fixture configuration
+        run: |
+          envfile="$(mktemp)"
+          chmod 600 "$envfile"
+          trap 'rm -f "$envfile"' EXIT
+          cat > "$envfile" <<'ENV'
+          APP_URL=https://getbuildit.pages.dev
+          AUTH_URL=https://getbuildit.pages.dev
+          DATABASE_URL=postgresql://example:fixture@database.example/buildit
+          AUTH_SECRET=fixture-only-auth-secret-1234567890abcdef
+          CRON_SECRET=fixture-only-cron-secret-1234567890abcdef
+          AUTH_GITHUB_ID=fixture
+          AUTH_GITHUB_SECRET=fixture
+          CLOUDFLARE_HYPERDRIVE_ID=11111111111111111111111111111111
+          CLOUDFLARE_KV_NAMESPACE_ID=22222222222222222222222222222222
+          ENV
+          bash deploy.sh --prepare "$envfile"
+      - name: Isolated Worker runtime checks
+        env:
+          DATABASE_URL: postgresql://buildit:buildit_test@127.0.0.1:5432/buildit_test
+        run: |
+          node scripts/migrate.mjs
+          node scripts/cloudflare-smoke.mjs

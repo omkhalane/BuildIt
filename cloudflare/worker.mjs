@@ -4,7 +4,7 @@ import {runCloudflareScope} from "../lib/cloudflare-context.ts";
 import {cronPath,canonicalOrigin} from "./policy.mjs";
 const unavailable=()=>new Response("Service temporarily unavailable",{status:503,headers:{"Cache-Control":"no-store"}});
 async function serve(request,env,ctx){
- if(new URL(request.url).origin!==canonicalOrigin)return new Response("Not found",{status:404});
+ const url=new URL(request.url);if(url.origin!==canonicalOrigin){if(env.BUILDIT_CF_LOCAL_TEST==="1"&&url.origin==="http://127.0.0.1:8789")request=new Request(canonicalOrigin+url.pathname+url.search,request);else return new Response("Not found",{status:404})}
  if(!env.HYPERDRIVE?.connectionString)return unavailable();
  const scope={connectionString:env.HYPERDRIVE.connectionString,ai:env.AI};
  let closed=false;

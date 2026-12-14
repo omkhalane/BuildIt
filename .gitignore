@@ -13,3 +13,5 @@ coverage/
 /wrangler.jsonc
 /wrangler.scheduler.jsonc
 /open-next.config.ts
+
+/wrangler.ci.jsonc
