@@ -36,6 +36,7 @@ rmSync(pagesDir,{recursive:true,force:true});mkdirSync(dist,{recursive:true});
 const json=(path,value)=>writeFileSync(path,JSON.stringify(value,null,2)+"\n",{mode:0o600});
 console.log("Preflight passed; building",sha.slice(0,10),"for",canonicalOrigin);
 run("npm",["ci","--no-audit","--no-fund"]);
+for(const name of ["open-next.config.ts","wrangler.jsonc","wrangler.scheduler.jsonc"])rmSync(join(root,name),{force:true});rmSync(join(root,".open-next"),{recursive:true,force:true});
 run("npm",["run","typecheck"]);
 run(process.execPath,["--test","cloudflare/policy.test.mjs","cloudflare/config.test.mjs"]);
 run("npm",["install","--no-save","--package-lock=false","--no-audit","--no-fund","@opennextjs/cloudflare@1.21.0","wrangler@4.173.1"]);
@@ -54,7 +55,7 @@ mkdirSync(join(dist,"_next"),{recursive:true});cpSync(assets,join(dist,"_next/st
 json(join(dist,"_routes.json"),{version:1,include:["/*"],exclude:["/_next/static/*"]});
 const policy=readFileSync(join(root,"cloudflare/policy.mjs"),"utf8");
 const router=readFileSync(join(root,"cloudflare/pages/_worker.js"),"utf8").replace(/^import[^\n]*\n/,"");
-writeFileSync(join(dist,"_worker.js"),policy+"\n"+router);
+writeFileSync(join(dist,"_worker.js"),policy.replace(/^export /gm,"")+"\n"+router);
 json(join(pagesDir,"wrangler.jsonc"),cfg.pages);
 console.log("Cloudflare build and dry run passed; no production secrets used during build.");
 if(mode==="--prepare")process.exit(0);
@@ -74,7 +75,7 @@ try{
  const pagesArgs=["pages","deploy","dist","--project-name","getbuildit","--commit-hash",sha,"--no-x-provision"];
  run(wrangler,[...pagesArgs,"--branch",previewBranch],{cwd:pagesDir});
  async function verify(base,preview){
-  for(let i=0;i<12;i++){try{const r=await fetch(base+"/api/health?release="+sha,{cache:"no-store",signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.json()).status==="ok"&&r.headers.get("x-buildit-release")===sha){for(const [path,expected] of [["/","Buildit"],["/login","Continue with GitHub"],["/showcase/demo","Demo"]]){const page=await fetch(base+path,{signal:AbortSignal.timeout(20000),redirect:"error"});if(!page.ok||!(await page.text()).includes(expected))throw Error("Page smoke failed "+path)}if(preview&&(await fetch(base+"/dashboard",{redirect:"manual"})).status!==404)throw Error("Preview isolation failed");return}}catch{}await new Promise(r=>setTimeout(r,2500))}throw Error("Health or page smoke checks failed at "+base);
+  for(let i=0;i<12;i++){try{const r=await fetch(base+"/api/health?release="+sha,{cache:"no-store",signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.json()).status==="ok"&&r.headers.get("x-buildit-release")===sha){for(const [path,expected] of [["/","Your work."],["/login","Continue with GitHub"],["/showcase/demo","Fictional example"]]){const page=await fetch(base+path,{signal:AbortSignal.timeout(20000),redirect:"error"});if(!page.ok||!(await page.text()).includes(expected))throw Error("Page smoke failed "+path)}if(preview&&(await fetch(base+"/dashboard",{redirect:"manual"})).status!==404)throw Error("Preview isolation failed");return}}catch{}await new Promise(r=>setTimeout(r,2500))}throw Error("Health or page smoke checks failed at "+base);
  }
  await verify("https://"+previewBranch+".getbuildit.pages.dev",true);
  console.log("Read-only live preview passed; deploying existing Pages production project.");
