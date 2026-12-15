@@ -15,7 +15,7 @@ export async function publishPortfolio(owner:string){
     SELECT ${owner},${compact}::text::jsonb,${packed.hashes}::text[]
     WHERE NOT EXISTS(SELECT 1 FROM (SELECT snapshot FROM portfolio_versions WHERE github_id=${owner} ORDER BY id DESC LIMIT 1) latest WHERE latest.snapshot IN (${snapshot}::text::jsonb,${compact}::text::jsonb)) RETURNING id`;
   if(versions.length){
-    if(packed.hashes.length)await tx`INSERT INTO portfolio_history_media(github_id,hash,data_url) SELECT ${owner},key,value FROM jsonb_each_text(${JSON.stringify(packed.media)}::jsonb) ON CONFLICT(github_id,hash) DO NOTHING`;
+    if(packed.hashes.length)await tx`INSERT INTO portfolio_history_media(github_id,hash,data_url) SELECT ${owner},key,value FROM jsonb_each_text(${JSON.stringify(packed.media)}::text::jsonb) ON CONFLICT(github_id,hash) DO NOTHING`;
     await tx`DELETE FROM portfolio_versions WHERE github_id=${owner} AND id NOT IN (SELECT id FROM portfolio_versions WHERE github_id=${owner} ORDER BY id DESC LIMIT 20)`;
     await tx`DELETE FROM portfolio_history_media m WHERE m.github_id=${owner} AND NOT EXISTS(SELECT 1 FROM portfolio_versions v WHERE v.github_id=m.github_id AND m.hash=ANY(v.media_hashes))`;
   }
