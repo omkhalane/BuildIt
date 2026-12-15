@@ -7,4 +7,5 @@ SELECT count(*) AS accounts, coalesce(sum(pg_column_size(draft)),0) AS draft_byt
 SELECT count(*) AS versions, coalesce(sum(pg_column_size(snapshot)),0) AS snapshot_bytes FROM portfolio_versions;
 SELECT count(*) FILTER (WHERE auto_sync AND suspended_at IS NULL) AS github_opt_in, count(*) FILTER (WHERE auto_sync AND suspended_at IS NULL AND (last_synced_at IS NULL OR last_synced_at<now()-interval '24 hours')) AS github_due FROM portfolios;
 SELECT provider,status,count(*) AS accounts FROM provider_refresh GROUP BY provider,status ORDER BY provider,status;
+SELECT count(*) AS unique_history_images, coalesce(sum(pg_column_size(data_url)),0) AS encoded_history_image_bytes FROM portfolio_history_media;
 ROLLBACK;
