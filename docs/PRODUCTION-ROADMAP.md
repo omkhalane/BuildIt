@@ -58,3 +58,5 @@ Definition of done: authorized real data, failure states, permissions, deletion,
 
 ## Follow-up implementation
 Six core navigation groups and membership/recruiter-aware pilot links; route-level authorization remains authoritative. Notification counts are computed on the dedicated page rather than the layout (no live header badge). Public social proof uses one bounded SQL statement and checks persistent publication holds. Refresh copy no longer promises daily completion. Storage and provider orchestration remain pending.
+
+Publication now skips identical consecutive history snapshots and avoids rewriting unchanged public JSON. Existing history is retained; storage reclamation/media normalization still require measured migration. Account deletion is centralized in Settings, with a link from Profile; browser tests follow this path.
