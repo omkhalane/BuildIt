@@ -9,3 +9,6 @@ test("Pages preview strips response cookies and a failed service binding returns
 
 import {shouldSampleStatus} from "./policy.mjs";
 test("status probes run twice per hour without changing provider rotation",()=>{const slots=Array.from({length:6},(_,i)=>Date.UTC(2026,11,15,0,i*10+2));assert.deepEqual(slots.map(shouldSampleStatus),[true,false,false,true,false,false]);assert.deepEqual(slots.map(cronPath),cronPaths)});
+
+import scheduler from "./scheduler.mjs";
+test("idle primary slot offers one spare batch without changing primary rotation",async()=>{const paths=[];const env={CRON_SECRET:"s".repeat(40),BUILDIT_API:{fetch:async r=>{paths.push(new URL(r.url).pathname);return Response.json({attempted:0,completed:0})}}};await scheduler.scheduled({scheduledTime:Date.UTC(2026,11,15,0,12)},env);assert.deepEqual(paths,["/api/cron/providers","/api/cron/coding"]);paths.length=0;env.BUILDIT_API.fetch=async r=>{paths.push(new URL(r.url).pathname);return Response.json({attempted:1,completed:1})};await scheduler.scheduled({scheduledTime:Date.UTC(2026,11,15,0,12)},env);assert.deepEqual(paths,["/api/cron/providers"])});

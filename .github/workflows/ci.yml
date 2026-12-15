@@ -48,6 +48,8 @@ jobs:
       - run: npm run db:migrate
       - run: npm run db:migrate
       - run: npm test
+      - name: Isolated synthetic SQL capacity benchmark
+        run: node scripts/capacity-benchmark.mjs
       - name: Verify isolated demo seed and reset
         env:
           DATABASE_URL: postgresql://buildit:buildit_local@localhost:5433/buildit_demo

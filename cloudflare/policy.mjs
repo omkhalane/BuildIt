@@ -6,3 +6,6 @@ export function forwardedRequest(request){const url=new URL(request.url);const p
 
 // Synthetic monitoring is lower priority than user refresh: UTC :02 and :32.
 export function shouldSampleStatus(timestamp){return new Date(timestamp).getUTCMinutes()%30===2}
+
+// Spend an idle primary slot on one next provider; every provider keeps its primary slot.
+export function fallbackCronPath(timestamp){return cronPaths[(Math.floor(new Date(timestamp).getUTCMinutes()/10)+1)%cronPaths.length]}
