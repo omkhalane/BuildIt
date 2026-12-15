@@ -8,6 +8,9 @@ const publicChecks=[
  ["/robots.txt",200,"text/plain","Sitemap: "+canonicalOrigin+"/sitemap.xml"],["/sitemap.xml",200,"application/xml","<urlset"],["/rss.xml",200,"application/rss+xml","<rss"],["/llms.txt",200,"text/plain"],
  ["/brand.svg",200,"image/svg+xml"],["/brand.webp",200,"image/webp"],["/social-card.png",200,"image/png"],["/api/health",200,"application/json"]
 ];
+// Next.js streams RSC payloads and fallback component strings in script elements.
+ // Inspect server-rendered markup, not serialized script data or comments.
+function renderedMarkup(html){return html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,"").replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi,"").replace(/<!--[\s\S]*?-->/g,"")}
 export async function productionChecks({expectedRelease,fetcher=fetch,log=console.log,full=false}={}){
  const results=[];
  const checks=[...publicChecks,...(full?[...workspaceRoutes.map(route=>[route.replace("[id]","00000000-0000-4000-8000-000000000000"),[302,303,307,308]]),...cronRoutes.map(path=>[path,401]),["/api/username?name=diagnostic",401],["/dashboard/export",401],["/api/contests/calendar",401],["/api/auth/providers",200,"application/json"],["/api/auth/session",200,"application/json"],["/api/auth/csrf",200,"application/json"]]:[])];
@@ -18,7 +21,7 @@ export async function productionChecks({expectedRelease,fetcher=fetch,log=consol
    detail=ok?"ok":"unexpected response";
    if(Array.isArray(status)&&ok){const target=new URL(response.headers.get("location")??"/",canonicalOrigin);ok=target.origin===canonicalOrigin&&["/login","/dashboard"].includes(target.pathname);if(!ok)detail="unexpected redirect"}
    if(path==="/api/health"&&ok){const body=await response.json();ok=body.status==="ok"&&(!expectedRelease||response.headers.get("x-buildit-release")===expectedRelease);if(!ok)detail="health or release mismatch"}
-   else if(marker&&ok){const body=await response.text();ok=(body.includes(marker)||(path==="/"&&!expectedRelease&&body.includes("Your work.")))&&!/This (workspace page|service) is temporarily unavailable/.test(body);if(!ok)detail="page marker missing or error rendered"}
+   else if(marker&&ok){const raw=await response.text();const body=mime==="text/html"?renderedMarkup(raw):raw;const hasMarker=body.includes(marker)||(path==="/"&&!expectedRelease&&body.includes("Your work."));const errorRendered=mime==="text/html"&&/This (workspace page|service) is temporarily unavailable/.test(body.replace(/<[^>]*>/g," "));ok=hasMarker&&!errorRendered;if(!ok)detail=errorRendered?"visible service error rendered":"page marker missing"}
    else await response.body?.cancel();
   }catch{ok=false;detail="request or response failed"}
   const ms=Math.round(performance.now()-start);results.push({path,status:actual,ok,ms,detail});log((ok?"PASS":"FAIL")+" "+actual+" "+path+" ("+ms+"ms)"+(ok?"":" — "+detail));

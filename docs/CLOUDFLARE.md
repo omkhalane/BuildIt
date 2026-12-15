@@ -35,3 +35,10 @@ The crawler routes are /robots.txt, /sitemap.xml, /rss.xml and /llms.txt. A port
 
 ## Read-only production diagnosis
 Run `bash deploy.sh --doctor` to test the canonical public domain without installing packages, accessing the saved secrets, changing the database, or deploying. It reports HTTP status, elapsed wall-clock time and route-level failures for public pages, crawl endpoints, media, protected workspace redirects and guest API authorization. It is not a load test and does not establish Workers CPU usage. Real account actions still need a signed-in browser. The production deployment also runs the public checks and validates the release header before declaring success.
+
+### Resume after Pages promotion
+If the deployment uploaded and promoted Pages, but stopped at the final diagnostics or OAuth/scheduler check, use the same clean deployment checkout with the pinned Wrangler already installed and the exact deployed release SHA. After updating to a reviewed version containing the resume fix, run:
+```bash
+bash deploy.sh --resume "$HOME/.config/getbuildit/production.env" FULL_DEPLOYED_COMMIT_SHA
+```
+This does not rebuild, migrate, upload or promote the app again. It checks the expected canonical release and rendered page markers, verifies OAuth initiation, deploys the existing scheduler configuration, and runs full read-only diagnostics. It refuses an unknown or non-ancestor release and does not skip genuine error screens. If the canonical release is unhealthy, investigate or roll back Pages rather than force the resume.
