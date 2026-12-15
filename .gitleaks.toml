@@ -1,0 +1,13 @@
+title = "BuildIt credential detection"
+[extend]
+useDefault = true
+
+# Historical single-line arrays contain only migration filenames. Keep every
+# other generic-api-key finding and every other rule fully enabled.
+[[allowlists]]
+description = "Verified legacy migration manifest filename arrays only"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^(\./)?lib/migration-manifest\.ts$''']
+regexTarget = "line"
+regexes = ['''^export const expectedMigrations=\["[0-9]{3}_[a-z0-9_]+\.sql"(,"[0-9]{3}_[a-z0-9_]+\.sql")*\] as const;\s*$''']
