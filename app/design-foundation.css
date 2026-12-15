@@ -17,25 +17,25 @@ html[data-theme=light] {
 }
 body {font-size:15px;line-height:1.6;letter-spacing:0}
 html {scroll-padding-top:90px}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) {min-width:0}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) p {line-height:1.65}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) h1 {text-wrap:balance;letter-spacing:-.04em}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button,.cta) {font-weight:650;border-radius:9px}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button,.cta):not(.icon-button) {min-height:44px}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(.icon-button,.theme-cycle) {min-width:44px;min-height:44px}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=color]),textarea,select) {background:var(--surface);color:var(--text);border-color:var(--control-line);min-width:0;font-size:16px}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(input,textarea)::placeholder {color:var(--muted);opacity:1}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(input[type=checkbox],input[type=radio],input[type=range],progress,meter) {accent-color:var(--accent)}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible {outline:3px solid var(--focus,var(--accent));outline-offset:3px;scroll-margin-block:90px 24px}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) .editorial-portfolio :focus-visible {outline-color:var(--accent)}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button).danger {background:var(--danger-bg);color:var(--danger-ink);border-color:currentColor}
-:where(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button):disabled {cursor:not-allowed;transform:none;box-shadow:none}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) {min-width:0}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) p:not(.editorial-portfolio *):not(.editorial-portfolio) {line-height:1.65}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) h1:not(.editorial-portfolio *):not(.editorial-portfolio) {text-wrap:balance;letter-spacing:-.04em}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button,.cta):not(.editorial-portfolio *):not(.editorial-portfolio) {font-weight:650;border-radius:9px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button,.cta):not(.icon-button):not(.editorial-portfolio *):not(.editorial-portfolio) {min-height:44px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(.icon-button,.theme-cycle):not(.editorial-portfolio *):not(.editorial-portfolio) {min-width:44px;min-height:44px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=color]),textarea,select):not(.editorial-portfolio *):not(.editorial-portfolio) {background:var(--surface);color:var(--text);border-color:var(--control-line);min-width:0;font-size:16px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(input,textarea)::placeholder {color:var(--muted);opacity:1}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(input[type=checkbox],input[type=radio],input[type=range],progress,meter):not(.editorial-portfolio *):not(.editorial-portfolio) {accent-color:var(--accent)}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible:not(.editorial-portfolio *):not(.editorial-portfolio) {outline:3px solid var(--focus,var(--accent));outline-offset:3px;scroll-margin-block:90px 24px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) .editorial-portfolio :focus-visible {outline-color:var(--accent)}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button).danger:not(.editorial-portfolio *):not(.editorial-portfolio) {background:var(--danger-bg);color:var(--danger-ink);border-color:currentColor}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button):disabled:not(.editorial-portfolio *):not(.editorial-portfolio) {cursor:not-allowed;transform:none;box-shadow:none}
 .app-shell .workspace-top,.app-shell .sidebar {background:var(--surface);border-color:var(--line)}
 .app-shell .workspace-nav a {min-height:40px;font-size:13px;line-height:1.4}
 .app-shell .workspace-nav a[aria-current=page] {font-weight:700;background:var(--surface-raised);color:var(--text);box-shadow:inset 3px 0 var(--accent)}
 .app-shell .workspace-nav .nav-group-toggle {min-height:40px;font-size:13px}
 .app-shell .nav-search {border-color:var(--control-line)}
-.app-shell .nav-search input {border:0;background:transparent;padding-inline:2px}
+.app-shell .nav-search input {border:0;background:transparent;padding-inline:2px;font-size:14px;min-height:32px}
 .app-shell .nav-search button {min-width:32px;min-height:32px}
 .app-shell .workspace-top .theme-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .app-shell .workspace-body>main {max-width:1440px}
