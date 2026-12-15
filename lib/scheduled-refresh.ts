@@ -1,5 +1,6 @@
 import {timingSafeEqual,randomUUID} from "node:crypto";
 import {db} from "./db";
+import {admitDailyBudget,pruneDailyBudgets} from "./resource-budget";
 import {demoEnabled} from "./demo-mode";
 import {safeServiceLog} from "./service-log";
 export type RefreshProvider="github"|"providers"|"coding"|"activity"|"waka"|"tech"|"leetcode"|"status";
@@ -28,6 +29,10 @@ export async function scheduledRefresh(request:Request,provider:RefreshProvider,
  try{
   token=await claimScheduledRefresh(provider);
   if(!token)return Response.json({attempted:0,completed:0,busy:true},{status:409,headers});
+  if(!await admitDailyBudget(provider==="status"?"status":"refresh")){
+   await finishScheduledRefresh(provider,token,{attempted:0,completed:0});return Response.json({attempted:0,completed:0,budgetExhausted:true},{status:429,headers});
+  }
+  if(provider==="status")await pruneDailyBudgets();
   const result=await run();
   if(!Number.isSafeInteger(result.attempted)||!Number.isSafeInteger(result.completed)||result.attempted<0||result.completed<0||result.completed>result.attempted)throw Error("Invalid refresh counters");
   await finishScheduledRefresh(provider,token,result);
