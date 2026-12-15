@@ -11,4 +11,6 @@ export async function admitDailyBudget(kind:BudgetKind){
 }
 export async function pruneDailyBudgets(){
  await db()`DELETE FROM scheduled_daily_budget WHERE day<(now() AT TIME ZONE 'UTC')::date-7`;
+ await db()`DELETE FROM github_webhook_deliveries WHERE delivery_id IN (SELECT delivery_id FROM github_webhook_deliveries WHERE received_at<now()-interval '7 days' ORDER BY received_at LIMIT 1000)`;
+ await db()`DELETE FROM tech_fetch_budget WHERE bucket<now()-interval '2 days'`;
 }
