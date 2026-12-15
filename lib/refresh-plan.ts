@@ -9,7 +9,7 @@ export async function refreshPlan(){
  const [r]=await db()`SELECT
  EXISTS(SELECT 1 FROM buildit_refresh_candidates WHERE adapter='github') AS github,
  EXISTS(SELECT 1 FROM buildit_refresh_candidates WHERE adapter='providers') AS providers,
- EXISTS(SELECT 1 FROM buildit_refresh_candidates WHERE adapter='coding' AND subject=ANY(${configured}::text[])) AS coding,
+ EXISTS(SELECT 1 FROM buildit_refresh_candidates WHERE adapter='coding' AND subject IN (SELECT jsonb_array_elements_text(${JSON.stringify(configured)}::jsonb))) AS coding,
  EXISTS(SELECT 1 FROM buildit_refresh_candidates WHERE adapter='activity' AND (subject='events' OR ${Boolean(process.env.GITHUB_PUBLIC_API_TOKEN)})) AS activity,
  (${Boolean(wakaConfig()&&vaultKey())} AND EXISTS(SELECT 1 FROM buildit_refresh_candidates WHERE adapter='waka')) AS waka,
  EXISTS(SELECT 1 FROM buildit_refresh_candidates WHERE adapter='tech') AS tech`;
