@@ -1,0 +1,3 @@
+import {it,expect} from "vitest";import {createHash} from "node:crypto";import {signedCodeforcesUrl} from "./codeforces-request";
+it("signs sorted official parameters with a fresh timestamp and nonce",()=>{const u=signedCodeforcesUrl(new URL("https://codeforces.com/api/user.status?handle=tourist&count=10"),"key","secret",123,"123456");const hash=createHash("sha512").update("123456/user.status?apiKey=key&count=10&handle=tourist&time=123#secret").digest("hex");expect(u.searchParams.get("apiSig")).toBe("123456"+hash);expect(u.toString()).not.toContain("secret")});
+it("never sends a signature to arbitrary hosts",()=>expect(()=>signedCodeforcesUrl(new URL("https://example.com/api/user.status"),"key","secret")).toThrow());

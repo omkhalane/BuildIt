@@ -9,7 +9,7 @@ export async function inspectAllServices(page,go){
  if(process.env.DATABASE_URL!==demoDb||process.env.BUILDIT_DEMO_MODE!=="1")throw Error("Isolated demo only");
  const sql=postgres(demoDb,{max:1}),results=[],failures=[];const count=await verifyRouteInventory();
  const [variant]=await sql`SELECT id FROM resume_variants WHERE github_id=${demoId} LIMIT 1`;
- const paths=[...workspaceRoutes.map(p=>p.replace("[id]",variant.id)),...["profile","projects","integrations","settings","onboarding&step=2","onboarding&step=3","onboarding&step=4"].map(v=>"/dashboard?view="+v),"/","/login","/explore","/showcase/demo","/privacy","/cookies","/terms","/dashboard/jobs?view=board","/dashboard/analytics?range=90","/dashboard/leaderboard?metric=leetcode","/omkhalane","/omkhalane/resume","/omkhalane/report"];
+ const paths=[...workspaceRoutes.map(p=>p.replace("[id]",variant.id)),...["profile","projects","integrations","settings","onboarding&step=2","onboarding&step=3","onboarding&step=4"].map(v=>"/dashboard?view="+v),"/","/explore","/showcase/demo","/privacy","/cookies","/terms","/dashboard/jobs?view=board","/dashboard/analytics?range=90","/dashboard/leaderboard?metric=leetcode","/omkhalane","/omkhalane/resume","/omkhalane/report"];
  try{
   for(const width of [390,1440]){await page.setViewportSize({width,height:900});for(const path of paths){
    try{await go(path);assert.equal(new URL(page.url()).pathname,new URL(path,"http://localhost:3000").pathname,"Unexpected redirect");

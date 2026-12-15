@@ -1,0 +1,1 @@
+import {statusHistory} from "../../../lib/service-status";export const runtime="nodejs";export const dynamic="force-dynamic";export async function GET(){try{return Response.json({services:await statusHistory()},{headers:{"Cache-Control":"public, max-age=30"}})}catch{return Response.json({services:[],error:"Monitoring unavailable"},{status:503})}}
