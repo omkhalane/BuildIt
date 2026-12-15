@@ -1,7 +1,7 @@
 import {validateProduction} from "../scripts/production-env.mjs";
 import {canonicalOrigin} from "./policy.mjs";
 const required=["AUTH_SECRET","AUTH_GITHUB_ID","AUTH_GITHUB_SECRET","CRON_SECRET"];
-const optional=["GITHUB_PUBLIC_API_TOKEN","LINKEDIN_CLIENT_ID","LINKEDIN_CLIENT_SECRET","WAKATIME_CLIENT_ID","WAKATIME_CLIENT_SECRET","WAKATIME_TOKEN_KEY","STACKEXCHANGE_API_KEY","CODEFORCES_API_KEY","CODEFORCES_API_SECRET","DEV_API_KEY"];
+const optional=["GITHUB_PUBLIC_API_TOKEN","LINKEDIN_CLIENT_ID","LINKEDIN_CLIENT_SECRET","WAKATIME_CLIENT_ID","WAKATIME_CLIENT_SECRET","WAKATIME_TOKEN_KEY","STACKEXCHANGE_API_KEY","CODEFORCES_API_KEY","CODEFORCES_API_SECRET","DEV_API_KEY","GITLAB_CLIENT_ID","GITLAB_CLIENT_SECRET"];
 const hex=/^[0-9a-f]{32}$/i;
 export function deploymentConfig(raw,commit){
  const env={...raw,APP_URL:raw.APP_URL?.replace(/\/$/,""),AUTH_URL:raw.AUTH_URL?.replace(/\/$/,"")};
