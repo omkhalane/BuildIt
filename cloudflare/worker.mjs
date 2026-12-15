@@ -5,6 +5,8 @@ import {cronPath,canonicalOrigin} from "./policy.mjs";
 const unavailable=()=>new Response("Service temporarily unavailable",{status:503,headers:{"Cache-Control":"no-store"}});
 async function serve(request,env,ctx){
  const url=new URL(request.url);if(url.origin!==canonicalOrigin){if(env.BUILDIT_CF_LOCAL_TEST==="1"&&url.origin==="http://127.0.0.1:8789")request=new Request(canonicalOrigin+url.pathname+url.search,request);else return new Response("Not found",{status:404})}
+ // CI-only check exercises the actual Workers Request constructor without network access.
+ if(env.BUILDIT_CF_LOCAL_TEST==="1"&&new URL(request.url).pathname==="/__ci/provider-fetch-mode"){try{const r=new Request("https://api.github.com/",{redirect:"error",cache:"no-store"});return Response.json({redirect:r.redirect})}catch{return new Response("Provider fetch mode unsupported",{status:500})}}
  if(!env.HYPERDRIVE?.connectionString)return unavailable();
  const scope={connectionString:env.HYPERDRIVE.connectionString,ai:env.AI};
  let closed=false;

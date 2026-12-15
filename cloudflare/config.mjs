@@ -16,7 +16,7 @@ export function deploymentConfig(raw,commit){
  const name="getbuildit-api-"+commit.slice(0,10);
  const vars={BUILDIT_CLOUDFLARE:"1",BUILDIT_DEMO_MODE:"0",APP_URL:canonicalOrigin,AUTH_URL:canonicalOrigin,AUTH_TRUST_HOST:"true",DATABASE_URL:"hyperdrive",CUSTOM_DOMAINS_ENABLED:"false",LOCAL_AUTO_REFRESH:"false",ATCODER_PROBLEMS_ENABLED:env.ATCODER_PROBLEMS_ENABLED==="true"?"true":"false",BUILDIT_ADMIN_GITHUB_IDS:env.BUILDIT_ADMIN_GITHUB_IDS??"",BUILDIT_RELEASE:commit};
  const secrets=Object.fromEntries([...required,...optional].filter(k=>env[k]?.trim()).map(k=>[k,env[k]]));
- const common={compatibility_date:"2026-12-14",compatibility_flags:["nodejs_compat","global_fetch_strictly_public"],...(env.CLOUDFLARE_ACCOUNT_ID?{account_id:env.CLOUDFLARE_ACCOUNT_ID}:{})};
+ const common={compatibility_date:"2026-12-14",compatibility_flags:["nodejs_compat","global_fetch_strictly_public","fetch_redirect_error"],...(env.CLOUDFLARE_ACCOUNT_ID?{account_id:env.CLOUDFLARE_ACCOUNT_ID}:{})};
  const worker={...common,name,main:"cloudflare/worker.mjs",workers_dev:false,preview_urls:false,assets:{directory:".open-next/assets",binding:"ASSETS"},services:[{binding:"WORKER_SELF_REFERENCE",service:name}],hyperdrive:[{binding:"HYPERDRIVE",id:env.CLOUDFLARE_HYPERDRIVE_ID}],kv_namespaces:[{binding:"PORTFOLIO_CACHE",id:env.CLOUDFLARE_KV_NAMESPACE_ID}],ai:{binding:"AI"},vars};
  const services=[{binding:"BUILDIT_API",service:name}];
  const pages={name:"getbuildit",compatibility_date:common.compatibility_date,pages_build_output_dir:"./dist",services,env:{preview:{services}}};
