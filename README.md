@@ -1,4 +1,6 @@
-# Buildit
+# BuildIt
+
+Current engineering plan: [Production architecture and roadmap](docs/PRODUCTION-ROADMAP.md). Historical notes below describe implementation history, not runtime certification.
 
 GitHub-first developer identity and career platform.
 
@@ -26,7 +28,7 @@ Apply db/004_career_pass.sql after the other migrations. Optional Stripe test ch
 
 Apply db/005_discovery.sql. Explore is opt-in and only returns explicitly published profiles. Analytics stores daily aggregate counts, uses sessionStorage for best-effort session deduplication, and is opt-in. Counts are approximate; before scaling, add endpoint abuse prevention, retention, and load testing.
 
-Apply db/006_campus.sql. Pilot campus: set BUILDIT_ADMIN_GITHUB_IDS to stable numeric GitHub IDs; authorized operators provision campus staff by existing Buildit username. Staff can issue expiring hashed invite codes, revoke codes, and view consenting members' usernames and published status. Students may leave. Reports require a signed-in portfolio owner, and the operator console can dismiss or unpublish for review. This is a pilot, not a full campus procurement or recruiter solution. Moderation enforcement, audit logs, durable bans and additional security review remain necessary.
+Apply db/006_campus.sql. Pilot campus: set BUILDIT_ADMIN_GITHUB_IDS to stable numeric GitHub IDs; authorized operators provision campus staff by existing BuildIt username. Staff can issue expiring hashed invite codes, revoke codes, and view consenting members' usernames and published status. Students may leave. Reports require a signed-in portfolio owner, and the operator console can dismiss or unpublish for review. This is a pilot, not a full campus procurement or recruiter solution. Moderation enforcement, audit logs, durable bans and additional security review remain necessary.
 
 Apply db/007_safety_sync.sql. Publishing suspensions now persist until operator restoration, with moderation audit rows. Account deletion/re-registration controls still require hardening. Optional scheduler: set a strong CRON_SECRET and call GET /api/cron/github with Authorization: Bearer <secret>. It processes at most three opted-in portfolios per invocation, only private drafts, and does not auto-publish. Configure schedule and rate limits for your actual hosting plan; no cron scheduler is deployed. CI includes a PostgreSQL migration and snapshot/username integration test. TypeScript skips dependency declaration checking due to upstream Auth.js declaration errors, while application type checking remains enabled.
 
@@ -40,10 +42,10 @@ Apply db/012_resumes.sql. Private role-specific resume variants use the latest p
 
 Apply db/013_publication_suspensions.sql via the migration runner. GitHub refresh now resolves the stable numeric account ID and checks repository owner IDs, rather than relying on a potentially recycled username. On a successful refresh, missing GitHub projects are removed from both the draft and published snapshot (conservative privacy removal; only returned public repositories are retained). Manual projects remain. A scoped optional GITHUB_PUBLIC_API_TOKEN may help rate limits; never grant private repository access. Publication holds persist on the GitHub ID after account-data deletion for moderation; disclose this limited retention in the eventual privacy policy and provide an appeal process.
 
-Dependency lock is committed; use npm ci rather than npm install for reproducible builds. The Vercel Buildit project shell exists but has not been linked or deployed. Configure the production credentials and staging environment as described in docs/RELEASE.md.
+Dependency lock is committed; use npm ci rather than npm install for reproducible builds. The Vercel BuildIt project shell exists but has not been linked or deployed. Configure the production credentials and staging environment as described in docs/RELEASE.md.
 
 ## Updated product interface
-Buildit uses a shared dark graphite and lime brand system, custom vector logo, illustrated product preview, responsive workspace navigation, multi-step onboarding, live username availability, searchable project selection, integration status and pending/error feedback, career forms, and a live appearance editor. API-backed integrations are GitHub, GitLab, Codeforces, Codewars and DEV; other developer platforms are manual profile links. Provider adapter tests use mocked responses; actual live provider connectivity depends on credentials, availability, and rate limits.
+BuildIt uses a shared dark graphite and lime brand system, custom vector logo, illustrated product preview, responsive workspace navigation, multi-step onboarding, live username availability, searchable project selection, integration status and pending/error feedback, career forms, and a live appearance editor. API-backed integrations are GitHub, GitLab, Codeforces, Codewars and DEV; other developer platforms are manual profile links. Provider adapter tests use mocked responses; actual live provider connectivity depends on credentials, availability, and rate limits.
 
 ## Ownership verification and profiles
 Refresh existing integrations before requesting a challenge; older imports lack account identifiers. GitHub uses OAuth. Codeforces first name, Codewars name, GitLab public status and DEV bio use exact short-lived challenges read from documented public APIs. Codes expire after 30 minutes, checks are throttled, verified identities are unique, and badges expire after 30 days (7 days for Codewars, whose documented response lacks a stable ID). Change or disconnect removes verification; users may restore their profile field after success. This proves account control at the time of verification, not employment or legal identity. Avatar uploads are client-resized JPEGs stored in the draft, with GitHub-avatar and initials options; publish to share. Light/dark/system is a local application preference separate from portfolio theme. Codeforces stats use documented rating and status methods; accepted count is distinct contest problems from at most 1000 recent submissions, not lifetime total. Live provider verification requires testing with real accounts. Other platforms remain link-only until a supported fetch/verification route is available.
@@ -152,7 +154,7 @@ Resume QA includes creation, private preview, deletion and invalid selection val
 ### Bundled font performance
 IBM Plex Mono uses the complete official IBM Plex WOFF2 webfont (upstream blob `8bdb4c4b3f8fae88cc2e3c9c744952dccf89b15a`, `IBM/plex/packages/plex-mono/fonts/complete/woff2/IBMPlexMono-Regular.woff2`). The existing identical SIL Open Font License is retained. This replaces the larger TTF, preserving full font coverage without subsetting.
 
-## GetBuildIt Cloudflare deployment
+## BuildIt Cloudflare deployment
 For the cardless Cloudflare release candidate and one-command local deployment, see [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md). Use the actual omkhalane/BuildIt checkout, not the old ScrapeHQ repository. Never commit populated environment files.
 
 For a read-only check of the published site without accessing credentials, run `bash deploy.sh --doctor` from the BuildIt checkout.

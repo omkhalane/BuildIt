@@ -18,7 +18,7 @@ All actual secrets belong in the operator's protected production environment fil
 
 ## Status
 
-/status measures public site endpoints from the browser and displays scheduled provider samples from /api/status. The Cloudflare scheduler runs /api/cron/status with its existing secret every ten minutes, rotating three provider probes per invocation. Samples expire after 30 days. Unsampled/stale services are unknown, never assumed healthy. This is not an independent uptime monitor: an outage of the entire hosting platform can also affect the status page. Synthetic samples do not prove a specific user's access, private CRUD, AI or billing health.
+/status measures public site endpoints from the browser and displays scheduled provider samples from /api/status. The Cloudflare scheduler runs /api/cron/status with its existing secret at UTC :02 and :32, rotating three provider probes per invocation (each provider approximately every 150 minutes). Samples older than 180 minutes are unknown. Samples expire after 30 days. Unsampled/stale services are unknown, never assumed healthy. This is not an independent uptime monitor: an outage of the entire hosting platform can also affect the status page. Synthetic samples do not prove a specific user's access, private CRUD, AI or billing health.
 
 ## Release verification
 
