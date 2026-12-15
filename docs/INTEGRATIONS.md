@@ -23,3 +23,6 @@ All actual secrets belong in the operator's protected production environment fil
 ## Release verification
 
 Review and pass CI on the exact commit, back up production database, apply migrations through the supported deployment script, then test real provider authorization in the live environment. Sign out and back in after deployment to obtain updated GitHub session authorization. Validate import completeness, scheduler operation, account deletion and privacy; do not mark providers verified solely because credentials are configured.
+
+### Optional GitHub App event hints
+Configure the webhook at `/api/github/webhook`, JSON, distinct >=32-character secret, public-only API token, push/repository events, least read permissions. Install only on intended personal repositories. Signed requests are bounded to 256 KiB; oversized deliveries rely on ordinary reconciliation. Only opted-in existing personal owners are marked due, duplicate delivery IDs are ignored for seven days, no payloads or private repository contents are saved. This is event-triggered scheduling, not an installation-token integration; ordinary public reconciliation remains authoritative. Live installation and webhook smoke remain required.

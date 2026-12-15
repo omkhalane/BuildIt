@@ -1,7 +1,7 @@
 import {validateProduction} from "../scripts/production-env.mjs";
 import {canonicalOrigin} from "./policy.mjs";
 const required=["AUTH_SECRET","AUTH_GITHUB_ID","AUTH_GITHUB_SECRET","CRON_SECRET"];
-const optional=["GITHUB_PUBLIC_API_TOKEN","LINKEDIN_CLIENT_ID","LINKEDIN_CLIENT_SECRET","WAKATIME_CLIENT_ID","WAKATIME_CLIENT_SECRET","WAKATIME_TOKEN_KEY","STACKEXCHANGE_API_KEY","CODEFORCES_API_KEY","CODEFORCES_API_SECRET","DEV_API_KEY","GITLAB_CLIENT_ID","GITLAB_CLIENT_SECRET"];
+const optional=["GITHUB_PUBLIC_API_TOKEN","GITHUB_WEBHOOK_SECRET","LINKEDIN_CLIENT_ID","LINKEDIN_CLIENT_SECRET","WAKATIME_CLIENT_ID","WAKATIME_CLIENT_SECRET","WAKATIME_TOKEN_KEY","STACKEXCHANGE_API_KEY","CODEFORCES_API_KEY","CODEFORCES_API_SECRET","DEV_API_KEY","GITLAB_CLIENT_ID","GITLAB_CLIENT_SECRET"];
 const hex=/^[0-9a-f]{32}$/i;
 export function deploymentConfig(raw,commit){
  const env={...raw,APP_URL:raw.APP_URL?.replace(/\/$/,""),AUTH_URL:raw.AUTH_URL?.replace(/\/$/,"")};
@@ -11,6 +11,7 @@ export function deploymentConfig(raw,commit){
  if(env.CLOUDFLARE_ACCOUNT_ID&&!hex.test(env.CLOUDFLARE_ACCOUNT_ID))errors.push("Invalid Cloudflare account ID");
  if(env.BUILDIT_ADMIN_GITHUB_IDS&&!/^\d{1,20}(,\d{1,20})*$/.test(env.BUILDIT_ADMIN_GITHUB_IDS))errors.push("Admin IDs must be comma-separated numeric GitHub IDs");
  for(const key of ["STRIPE_SECRET_KEY","STRIPE_WEBHOOK_SECRET","STRIPE_CAREER_PRICE_ID","OPENAI_API_KEY","OPENAI_MODEL","LINKEDIN_PORTABILITY_CLIENT_ID","LINKEDIN_PORTABILITY_CLIENT_SECRET","LEETCODE_PROFILE_ENDPOINT","LEETCODE_PROFILE_TOKEN"])if(env[key]?.trim())errors.push(key+" must be blank for this cardless release");
+ if(env.GITHUB_WEBHOOK_SECRET&&(env.GITHUB_WEBHOOK_SECRET.length<32||!env.GITHUB_PUBLIC_API_TOKEN||[env.AUTH_SECRET,env.CRON_SECRET].includes(env.GITHUB_WEBHOOK_SECRET)))errors.push("GitHub webhook requires a distinct >=32-character secret and public API token");
  if(!/^[a-f0-9]{40}$/.test(commit))errors.push("Expected a Git commit SHA");
  if(errors.length)throw new Error(errors.join("\n"));
  const name="getbuildit-api-"+commit.slice(0,10);
