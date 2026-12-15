@@ -19,7 +19,7 @@ const raw=parseEnv(readFileSync(envFile,"utf8"));
 // Keep production data out of npm, Next build, adapter and CI child environments.
 const safeEnv={...process.env,NEXT_TELEMETRY_DISABLED:"1",WRANGLER_SEND_METRICS:"false",CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV:"false"};
 for(const key of Object.keys(raw))delete safeEnv[key];
-for(const key of Object.keys(safeEnv))if(/^(AUTH_|NEXTAUTH_|DATABASE_URL$|CRON_SECRET$|STRIPE_|OPENAI_|WAKATIME_|LINKEDIN_|LEETCODE_|CODING_|GITHUB_PUBLIC_API_TOKEN$|STACKEXCHANGE_API_KEY$|BUILDIT_DEMO_)/.test(key))delete safeEnv[key];
+for(const key of Object.keys(safeEnv))if(/^(AUTH_|NEXTAUTH_|DATABASE_URL$|CRON_SECRET$|STRIPE_|OPENAI_|WAKATIME_|LINKEDIN_|LEETCODE_|CODING_|GITHUB_PUBLIC_API_TOKEN$|CODEFORCES_API_|DEV_API_KEY$|STACKEXCHANGE_API_KEY$|BUILDIT_DEMO_)/.test(key))delete safeEnv[key];
 delete safeEnv.NODE_ENV;
 if(raw.CLOUDFLARE_ACCOUNT_ID)safeEnv.CLOUDFLARE_ACCOUNT_ID=raw.CLOUDFLARE_ACCOUNT_ID;
 if(raw.CLOUDFLARE_API_TOKEN)safeEnv.CLOUDFLARE_API_TOKEN=raw.CLOUDFLARE_API_TOKEN;
