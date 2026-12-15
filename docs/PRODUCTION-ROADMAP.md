@@ -55,3 +55,6 @@ Sources:
 - Existing docs/INTEGRATIONS.md has individual provider sources.
 
 Definition of done: authorized real data, failure states, permissions, deletion, CI evidence and quota cost verified at exact revision. Route existence is not completion.
+
+## Follow-up implementation
+Six core navigation groups and membership/recruiter-aware pilot links; route-level authorization remains authoritative. Notification counts are computed on the dedicated page rather than the layout (no live header badge). Public social proof uses one bounded SQL statement and checks persistent publication holds. Refresh copy no longer promises daily completion. Storage and provider orchestration remain pending.
