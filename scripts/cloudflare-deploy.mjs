@@ -42,7 +42,7 @@ if(mode==="--resume"){
  if(version!=="4.173.1")throw new Error("Expected the pinned Wrangler 4.173.1");
  const deployedConfig=deploymentConfig(raw,deployed);
  const secretDir=mkdtempSync(join(tmpdir(),"getbuildit-secrets-"));
- try{await finishProduction(deployed,deployedConfig,secretDir);await productionChecks({expectedRelease:deployed,full:true});}finally{rmSync(secretDir,{recursive:true,force:true})}
+ try{await finishProduction(deployed,deployedConfig,secretDir);await productionChecks({expectedRelease:deployed,full:true});run(process.execPath,["scripts/media-mode.mjs","--enable-production"],{env:{...safeEnv,DATABASE_URL:deployedConfig.env.DATABASE_URL,BUILDIT_RELEASE:deployed}});}finally{rmSync(secretDir,{recursive:true,force:true})}
  process.exit(0);
 }
 async function finishProduction(sha,cfg,secretDir){
@@ -122,4 +122,7 @@ try{
  run(wrangler,[...pagesArgs,"--branch",productionBranch],{cwd:pagesDir});
  await verify(canonicalOrigin,false);
  await finishProduction(sha,cfg,secretDir);
+ // Only the verified new reader may activate compact storage.
+ run(process.execPath,["scripts/media-mode.mjs","--enable-production"],{env:{...safeEnv,DATABASE_URL:cfg.env.DATABASE_URL,BUILDIT_RELEASE:sha}});
+ await productionChecks({expectedRelease:sha,full:true});
 }finally{rmSync(secretDir,{recursive:true,force:true})}

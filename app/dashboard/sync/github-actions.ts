@@ -17,7 +17,7 @@ export async function importGithubInstallation(){
     const incoming=await installedPublicProjects(owner,login);
     const saved=await db().begin(async tx=>{
      const [session]=await tx`SELECT 1 FROM account_sessions WHERE github_id=${owner} AND generation::text=${s.user.sessionGeneration} FOR UPDATE`;if(!session)return false;
-     const [row]=await tx`SELECT draft FROM portfolios WHERE github_id=${owner} AND suspended_at IS NULL FOR UPDATE`;if(!row)return false;
+     const [row]=await tx`SELECT buildit_read_draft(portfolios) AS draft FROM portfolios WHERE github_id=${owner} AND suspended_at IS NULL FOR UPDATE`;if(!row)return false;
      const p=portfolioSchema.parse(row.draft),next=portfolioSchema.parse({...p,projects:mergeInstalledProjects(p.projects,incoming)});
      await tx`UPDATE portfolios SET draft=${JSON.stringify(next)}::text::jsonb,updated_at=now() WHERE github_id=${owner}`;return true;
     });

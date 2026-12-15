@@ -4,7 +4,7 @@ import {packHistoryMedia} from "./history-media";
 // Lock the account so simultaneous publish requests cannot duplicate versions.
 export async function publishPortfolio(owner:string){
  return db().begin(async tx=>{
-  const [row]=await tx`SELECT username,draft,suspended_at,onboarding_step,published IS NOT NULL AS published FROM portfolios WHERE github_id=${owner} FOR UPDATE`;
+  const [row]=await tx`SELECT username,buildit_read_draft(portfolios) AS draft,suspended_at,onboarding_step,published IS NOT NULL AS published FROM portfolios WHERE github_id=${owner} FOR UPDATE`;
   if(!row)return null;
   if(!row.published&&row.onboarding_step!==null&&Number(row.onboarding_step)<4)return "ONBOARDING";
   const [suspended]=await tx`SELECT github_id FROM publication_suspensions WHERE github_id=${owner}`;
@@ -17,9 +17,9 @@ export async function publishPortfolio(owner:string){
   if(versions.length){
     if(packed.hashes.length)await tx`INSERT INTO portfolio_history_media(github_id,hash,data_url) SELECT ${owner},key,value FROM jsonb_each_text(${JSON.stringify(packed.media)}::text::jsonb) ON CONFLICT(github_id,hash) DO NOTHING`;
     await tx`DELETE FROM portfolio_versions WHERE github_id=${owner} AND id NOT IN (SELECT id FROM portfolio_versions WHERE github_id=${owner} ORDER BY id DESC LIMIT 20)`;
-    await tx`DELETE FROM portfolio_history_media m WHERE m.github_id=${owner} AND NOT EXISTS(SELECT 1 FROM portfolio_versions v WHERE v.github_id=m.github_id AND m.hash=ANY(v.media_hashes))`;
   }
-  await tx`UPDATE portfolios SET published=${snapshot}::text::jsonb,onboarding_step=NULL WHERE github_id=${owner} AND (published IS DISTINCT FROM ${snapshot}::text::jsonb OR onboarding_step IS NOT NULL)`;
+  await tx`UPDATE portfolios SET published=${snapshot}::text::jsonb,onboarding_step=NULL WHERE github_id=${owner} AND (buildit_read_published(portfolios) IS DISTINCT FROM ${snapshot}::text::jsonb OR onboarding_step IS NOT NULL)`;
+  if(versions.length)await tx`SELECT buildit_gc_portfolio_media(${owner})`;
   return String(row.username);
  });
 }

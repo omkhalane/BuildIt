@@ -47,6 +47,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run db:migrate
       - run: npm run db:migrate
+      - run: node scripts/media-query-audit.mjs
+      - run: node scripts/media-mode.mjs --enable-test
       - run: npm test
       - name: Isolated database backup and restore drill
         run: bash scripts/backup-restore-test.sh '${{ job.services.postgres.id }}'
@@ -58,6 +60,7 @@ jobs:
           BUILDIT_DEMO_MODE: '1'
         run: |
           node scripts/migrate.mjs
+          node scripts/media-mode.mjs --enable-test
           node scripts/demo-db-smoke.mjs
       - run: npm run build
       - run: npm run test:smoke

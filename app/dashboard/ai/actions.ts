@@ -9,7 +9,7 @@ export async function generateBio(_previous:{text:string;error:string},form:Form
  if(!["bio","case-study","resume"].includes(mode)||target.length>160||projectId.length>100||(mode==="resume"&&!target)||(mode==="case-study"&&!projectId))return fail("Check the writing mode, target role or published project.");
  const owner=s.user.githubId;
  const profile=await db().begin(async tx=>{
- const [row]=await tx`SELECT published,paid_until FROM portfolios WHERE github_id=${owner} AND suspended_at IS NULL AND NOT EXISTS(SELECT 1 FROM publication_suspensions h WHERE h.github_id=portfolios.github_id) AND NOT EXISTS(SELECT 1 FROM billing_reviews b WHERE b.github_id=portfolios.github_id AND b.reviewed_at IS NULL) FOR UPDATE`;
+ const [row]=await tx`SELECT buildit_read_published(portfolios) AS published,paid_until FROM portfolios WHERE github_id=${owner} AND suspended_at IS NULL AND NOT EXISTS(SELECT 1 FROM publication_suspensions h WHERE h.github_id=portfolios.github_id) AND NOT EXISTS(SELECT 1 FROM billing_reviews b WHERE b.github_id=portfolios.github_id AND b.reviewed_at IS NULL) FOR UPDATE`;
  if(!row?.published||(!free&&(!row.paid_until||new Date(row.paid_until)<=new Date())))return null;
  const p=portfolioSchema.safeParse(row.published);if(!p.success)return null;
  const snapshot=publicSnapshot(p.data);if(mode==="case-study"&&!snapshot.projects.some(x=>x.id===projectId))return null;
