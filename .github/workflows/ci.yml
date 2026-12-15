@@ -48,6 +48,8 @@ jobs:
       - run: npm run db:migrate
       - run: npm run db:migrate
       - run: npm test
+      - name: Isolated database backup and restore drill
+        run: bash scripts/backup-restore-test.sh '${{ job.services.postgres.id }}'
       - name: Isolated synthetic SQL capacity benchmark
         run: node scripts/capacity-benchmark.mjs
       - name: Verify isolated demo seed and reset
