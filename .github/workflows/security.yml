@@ -35,8 +35,16 @@ jobs:
       - name: Gitleaks source and history scan (fully redacted)
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/gitleaks" dir . --redact=100 --no-banner
-          "$RUNNER_TEMP/gitleaks" git . --redact=100 --no-banner
+          result=0
+          for mode in dir git; do
+            report="$RUNNER_TEMP/gitleaks-$mode.json"
+            "$RUNNER_TEMP/gitleaks" "$mode" . --redact=100 --no-banner --report-format json --report-path "$report" || result=1
+            if test -f "$report"; then
+              python3 -c 'import json,sys; print(json.dumps([{k:f.get(k) for k in ("RuleID","File","StartLine","Commit","Fingerprint")} for f in json.load(open(sys.argv[1]))],indent=2))' "$report"
+              rm -f "$report"
+            fi
+          done
+          exit "$result"
       - name: Semgrep Community Edition (high severity, local scan)
         if: always()
         run: |
