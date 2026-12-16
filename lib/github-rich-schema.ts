@@ -7,7 +7,7 @@ export const githubHomepage=z.string().max(2048).url().refine(v=>{try{const u=ne
 export const githubRepoMetadata=z.object({
  repoName:z.string().regex(/^[A-Za-z0-9_.-]{1,100}$/),
  forks:count.optional(),watchers:count.optional(),openIssuesAndPrs:count.optional(),sizeKb:count.optional(),
- topics:z.array(z.string().max(100)).max(30).optional(),homepage:githubHomepage.optional(),
+ topics:z.array(z.string().max(100)).max(30).optional(),gitTags:z.array(z.string().max(200)).max(20).optional(),tagCount:count.optional(),latestRelease:z.object({name:z.string().max(200),tag:z.string().max(200),publishedAt:z.string().max(40).optional()}).optional(),homepage:githubHomepage.optional(),
  defaultBranch:z.string().max(200).optional(),license:z.string().max(100).optional(),archived:z.boolean().optional(),
  createdAt:z.string().max(40).optional(),pushedAt:z.string().max(40).optional(),
  languages:z.array(z.object({name:z.string().min(1).max(100),bytes:count})).max(100).optional(),
