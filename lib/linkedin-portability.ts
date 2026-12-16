@@ -1,3 +1,4 @@
+import {fetchWithoutRedirect} from "./provider-http";
 import {z} from "zod";
 import {boundedText} from "./bounded-body";
 import {emptyLinkedIn,linkedinSnapshot,type LinkedInSnapshot} from "./linkedin-import";
@@ -13,7 +14,7 @@ async function readDomain(token:string,domain:CareerDomain,signal:AbortSignal):P
  const rows:Row[]=[];let start=0;
  for(let page=0;page<10;page++){
   const url=new URL(endpoint);url.search=new URLSearchParams({q:"criteria",domain,start:String(start)}).toString();
-  const response=await fetch(url,{headers:{Authorization:"Bearer "+token,"Linkedin-Version":"202312","X-Restli-Protocol-Version":"2.0.0",Accept:"application/json"},redirect:"error",cache:"no-store",signal});
+  const response=await fetchWithoutRedirect(url,{headers:{Authorization:"Bearer "+token,"Linkedin-Version":"202312","X-Restli-Protocol-Version":"2.0.0",Accept:"application/json"},cache:"no-store",signal});
   if(response.status===401||response.status===403)throw new LinkedInPortabilityError("denied");
   const raw=await boundedText(response,1_000_000);
   if(!response.ok){
