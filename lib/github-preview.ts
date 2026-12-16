@@ -29,15 +29,15 @@ export async function fetchWebsitePreview(homepage:string){
 const achievementNames=githubAchievementSchema.shape.name.options;
 /** Best effort public page extraction; no token or private profile access. */
 export function extractPublicAchievements(html:string){
- const found=new Map<string,{name:typeof achievementNames[number];source:"public-profile"}>();
+ const found=new Map<string,ReturnType<typeof githubAchievementSchema.parse>>();
  // Restrict to achievement-marked image elements, not README text or arbitrary images.
  for(const m of html.matchAll(/<img\b[^>]{0,4096}>/gi)){
   const a=attrs(m[0]);if(!a.src||!a.alt)continue;
   let url:URL;try{url=new URL(decode(a.src),"https://github.com")}catch{continue}
-  if(url.protocol!=="https:"||url.hostname!=="github.githubassets.com"||!url.pathname.startsWith("/assets/")||!url.pathname.includes("achievement"))continue;
-  const alt=decode(a.alt).replace(/^Achievement:\s*/i,"").trim();
+  if(url.protocol!=="https:"||url.hostname!=="github.githubassets.com"||!url.pathname.startsWith("/assets/"))continue;
+  const label=decode(a.alt);if(!/^Achievement:\s*/i.test(label))continue;const alt=label.replace(/^Achievement:\s*/i,"").trim();
   const name=achievementNames.find(n=>n.toLowerCase()===alt.toLowerCase());
-  if(name)found.set(name,{name,source:"public-profile"});
+  if(name){const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-");if(!url.pathname.toLowerCase().includes(slug))continue;const tier=/(?:^|[-_/])(bronze|silver|gold)(?:[-_.\/]|$)/i.exec(url.pathname)?.[1];const parsed=githubAchievementSchema.safeParse({name,tier,source:"public-profile",image:url.href});if(parsed.success)found.set(name,parsed.data)}
  }
  return [...found.values()];
 }
