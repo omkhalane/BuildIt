@@ -26,3 +26,6 @@ describe("AtCoder exporter integration",()=>{
   const a=await fetchAtcoderAnalytics("dev",12,new Date("2026-12-16T18:00:00Z"));expect(a).toMatchObject({solvedRank:12,profile:{photo:avatar},algorithm:{rating:1000},heuristic:{rating:null},streakJst:20,ratedPointSum:1234,activity:{complete:true,submissions:1,solved:1}});expect(a.languageRanks).toBeUndefined();
  });
 });
+
+it("stops on a full same-second page without pretending the history is complete",async()=>{const batch=Array.from({length:500},(_,i)=>({...row,id:i+1}));vi.stubGlobal("fetch",vi.fn(async(input:URL|string)=>{const u=new URL(input);return u.pathname.endsWith("/submissions")?Response.json(batch):new Response(null,{status:503})}));const a=await fetchAtcoderAnalytics("dev",12,new Date("2026-12-16T18:00:00Z"));expect(a.activity?.complete).toBe(false);expect(a.activity?.submissions).toBe(0);});
+it("stops community requests after rate limit",async()=>{const f=vi.fn(async(input:URL|string)=>new Response(null,{status:new URL(input).hostname==="kenkoooo.com"?429:503}));vi.stubGlobal("fetch",f);const a=await fetchAtcoderAnalytics("dev",12);expect(a.solvedRank).toBe(12);expect(f.mock.calls.filter(([url])=>new URL(url).hostname==="kenkoooo.com")).toHaveLength(1)});
