@@ -16,7 +16,7 @@ export const githubRepoMetadata=z.object({
 });
 export const githubPullRequest=z.object({url:z.string().max(2048).url().refine(v=>/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/pull\/\d+$/.test(v)),title:z.string().max(300),repository:z.string().max(160),mergedAt:z.string().max(40),own:z.boolean(),number:count});
 export const githubInsightsSchema=z.object({syncedAt:z.string().max(40),merged:z.array(githubPullRequest).max(50),totalMerged:count,followers:count.optional(),following:count.optional(),publicRepositories:count.optional(),visible:z.boolean().default(false)});
-export const githubAchievementSchema=z.object({name:z.enum(["Pull Shark","Pair Extraordinaire","YOLO","Quickdraw","Starstruck","Galaxy Brain","Public Sponsor","Arctic Code Vault Contributor","Mars 2020 Contributor","Heart On Your Sleeve","Open Sourcerer"]),tier:z.string().max(30).optional(),source:z.enum(["manual","public-profile"]).optional()});
+export const githubAchievementSchema=z.object({name:z.enum(["Pull Shark","Pair Extraordinaire","YOLO","Quickdraw","Starstruck","Galaxy Brain","Public Sponsor","Arctic Code Vault Contributor","Mars 2020 Contributor","Heart On Your Sleeve","Open Sourcerer"]),tier:z.string().max(30).optional(),source:z.enum(["manual","public-profile"]).optional(),image:z.string().url().max(2048).refine(v=>{try{const u=new URL(v);return u.origin==="https://github.githubassets.com"&&u.pathname.startsWith("/assets/")&&!u.search&&!u.hash&&!u.username&&!u.password}catch{return false}}).optional()});
 export type GithubRepoMetadata=z.infer<typeof githubRepoMetadata>;
 export type GithubInsights=z.infer<typeof githubInsightsSchema>;
 export function languagePercent(bytes:number,total:number){return total>0?Math.round(bytes/total*1000)/10:0}
