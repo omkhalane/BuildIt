@@ -39,3 +39,7 @@
 @keyframes v4-cell{from{opacity:.15;transform:scale(.75)}to{opacity:1;transform:none}}
 @keyframes v4-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){html:has(#buildit-v4){scroll-behavior:auto!important}#buildit-v4 *,#buildit-v4 *::before,#buildit-v4 *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* The mock sidebar is decorative; the interactive tab strip is the single control set. */
+#buildit-v4 .v4-sideitem{pointer-events:none;opacity:1;cursor:default}
+#buildit-v4 .v4-floatcard{display:none}
