@@ -1,0 +1,11 @@
+import {z} from "zod";
+const count=z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+const label=z.string().max(200);
+const identifier=z.string().regex(/^[A-Za-z0-9_-]{1,100}$/);
+export const atcoderPhoto=z.string().max(300).regex(/^https:\/\/img\.atcoder\.jp\/icons\/[a-fA-F0-9]{16,128}\.(?:jpg|jpeg|png|webp)$/);
+export const atcoderProfileSchema=z.object({country:label.optional(),affiliation:label.optional(),photo:atcoderPhoto.optional()});
+const historyRow=z.object({date:z.string().max(40),contest:label,contestId:identifier.optional(),rated:z.boolean(),rating:count,oldRating:count,place:count,performance:z.number().int()});
+const historySchema=z.object({rating:count.nullable(),peak:count.nullable(),ratedContests:count,contests:count,history:z.array(historyRow).max(500)});
+const distribution=z.array(z.object({name:label,count})).max(100);
+export const atcoderAnalyticsSchema=z.object({profile:atcoderProfileSchema.optional(),algorithm:historySchema.optional(),heuristic:historySchema.optional(),solvedRank:count.optional(),streakJst:count.optional(),ratedPointSum:z.number().nonnegative().optional(),activity:z.object({complete:z.boolean(),from:z.string(),through:z.string(),submissions:count,accepted:count,solved:count,attempted:count,activeDays:count,longestStreak:count,currentStreak:count,languages:distribution,verdicts:distribution,acceptedLanguages:distribution,days:z.array(z.object({date:z.string(),count,accepted:count})).max(366),recentSolved:z.array(z.object({problem:identifier,contest:identifier,date:z.string()})).max(50)}).optional()});
+export type AtcoderAnalytics=z.infer<typeof atcoderAnalyticsSchema>;
