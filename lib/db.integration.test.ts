@@ -93,3 +93,19 @@ run("GitHub App selected repository persistence",()=>{
   }finally{vi.unstubAllGlobals();await db()`DELETE FROM portfolios WHERE github_id=${owner}`;await db()`DELETE FROM account_sessions WHERE github_id=${owner}`}
  });
 });
+
+import {refreshGithubDetails} from "./github-rich-refresh";
+run("GitHub rich metadata persistence",()=>{it("enriches a saved draft without modifying published data, manual cover choices or project visibility",async()=>{
+ const id="1234567893",p=initialPortfolio("Rich fixture","githubfixture");
+ const project=projectSchema.parse({id:"110",name:"Curated repo",description:"My description",url:"https://github.com/githubfixture/repo",language:"TS",stars:1,visible:true,source:"github",custom:true,showcase:{cover:"generated"}});
+ p.projects=[project];vi.stubEnv("GITHUB_PUBLIC_API_TOKEN","fixture");
+ try{
+  const generation=await issueGeneration(id);
+  await db()`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${id},'ci-github-rich',${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb)`;
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json({data:{r0:{databaseId:110,name:"repo",isPrivate:false,isFork:false,isArchived:false,owner:{login:"githubfixture",databaseId:Number(id)},forkCount:2,stargazerCount:8,watchers:{totalCount:4},homepageUrl:null,openGraphImageUrl:"https://opengraph.githubassets.com/hash/githubfixture/repo",usesCustomOpenGraphImage:true,defaultBranchRef:{name:"main"},licenseInfo:{name:"MIT",spdxId:"MIT"},repositoryTopics:{nodes:[]},languages:{totalSize:10,edges:[{size:10,node:{name:"TypeScript"}}]},createdAt:"2026-01-01T00:00:00Z",pushedAt:null,refs:null,latestRelease:null}}})));
+  expect((await refreshGithubDetails(id,generation)).updated).toBe(1);
+  const [r]=await db()`SELECT draft,published FROM portfolios WHERE github_id=${id}`;
+  expect(r.draft.projects[0]).toMatchObject({name:"Curated repo",description:"My description",stars:8,visible:true,showcase:{cover:"generated"},github:{watchers:4,forks:2,languageTotalBytes:10}});
+  expect(r.published.projects[0].stars).toBe(1);expect(r.published.projects[0].github).toBeUndefined();
+ }finally{vi.unstubAllGlobals();vi.unstubAllEnvs();await db()`DELETE FROM portfolios WHERE github_id=${id}`;await db()`DELETE FROM account_sessions WHERE github_id=${id}`}
+})});
