@@ -109,3 +109,26 @@ run("GitHub rich metadata persistence",()=>{it("enriches a saved draft without m
   expect(r.published.projects[0].stars).toBe(1);expect(r.published.projects[0].github).toBeUndefined();
  }finally{vi.unstubAllGlobals();vi.unstubAllEnvs();await db()`DELETE FROM portfolios WHERE github_id=${id}`;await db()`DELETE FROM account_sessions WHERE github_id=${id}`}
 })});
+
+run("Permitted LeetCode live persistence",()=>{it("persists real-shaped GraphQL data into the verified draft and preserves it after denial",async()=>{
+ const owner="ci-lc-graphql",p=initialPortfolio("GraphQL test","graphqltest");
+ vi.stubEnv("LEETCODE_PROFILE_ENDPOINT","");vi.stubEnv("LEETCODE_GRAPHQL_PERMISSION","true");
+ const rows=[{difficulty:"All",count:6,submissions:10},{difficulty:"Easy",count:1,submissions:2},{difficulty:"Medium",count:2,submissions:3},{difficulty:"Hard",count:3,submissions:5}];
+ const catalog=rows.map(r=>({difficulty:r.difficulty,count:r.difficulty==="All"?30:10}));
+ const core={allQuestionsCount:catalog,matchedUser:{username:"graphqltest",submitStatsGlobal:{acSubmissionNum:rows,totalSubmissionNum:rows},badges:[],userCalendar:{activeYears:[],submissionCalendar:"{}"}},userContestRanking:{rating:1600}};
+ try{
+  await db()`DELETE FROM coding_provider_budget WHERE platform='leetcode-graphql'`;
+  await db()`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${owner},${owner},${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb)`;
+  await db()`INSERT INTO leetcode_connections(github_id,handle,verified_at,expires_at,enabled,status) VALUES(${owner},'graphqltest',date_trunc('milliseconds',now()),now()+interval '1 day',true,'verified')`;
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValueOnce(Response.json({data:core})).mockResolvedValueOnce(Response.json({data:{matchedUser:{username:"graphqltest",profile:{realName:"GraphQL fixture"},languageProblemCount:[{languageName:"C++",problemsSolved:6}]}}})));
+  expect(await refreshLeetcode(owner,false)).toBe("success");
+  let [profile]=await db()`SELECT draft,published FROM portfolios WHERE github_id=${owner}`;
+  expect(profile.draft.leetcode.source).toBe("authorized-graphql");expect(profile.draft.leetcode.metrics.solved.solved).toBe(6);expect(profile.draft.leetcode.metrics.details.languages).toEqual([{name:"C++",count:6}]);expect(profile.published.leetcode).toBeNull();
+  await db()`UPDATE leetcode_connections SET attempted_at=now()-interval '1 hour' WHERE github_id=${owner}`;
+  await db()`UPDATE coding_provider_budget SET last_attempt=now()-interval '1 minute' WHERE platform='leetcode-graphql'`;
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValue(new Response(null,{status:403})));
+  expect(await refreshLeetcode(owner,false)).toBe("failed");
+  [profile]=await db()`SELECT draft FROM portfolios WHERE github_id=${owner}`;expect(profile.draft.leetcode.metrics.solved.solved).toBe(6);
+  const [budget]=await db()`SELECT last_attempt>now()+interval '23 hours' AS paused FROM coding_provider_budget WHERE platform='leetcode-graphql'`;expect(budget.paused).toBe(true);
+ }finally{vi.unstubAllGlobals();vi.unstubAllEnvs();await db()`DELETE FROM portfolios WHERE github_id=${owner}`;await db()`DELETE FROM coding_provider_budget WHERE platform='leetcode-graphql'`}
+},20000)});
