@@ -8,7 +8,7 @@ function Distribution({title,items,denominator}:{title:string;items:{name:string
 }
 export function LeetcodeExportCard({data:d}:{data:LeetcodeExport}){
  const [range,setRange]=useState("365"),[group,setGroup]=useState("all"),[q,setQ]=useState(""),[badgeFilter,setBadgeFilter]=useState("earned");
- const end=d.calendar.at(-1)?.date,cut=end?new Date(Date.parse(end+"T00:00:00Z")-(Number(range)-1)*86400000).toISOString().slice(0,10):"";
+ const end=d.calendar.at(-1)?.date,cut=end&&range!=="all"?new Date(Date.parse(end+"T00:00:00Z")-(Number(range)-1)*86400000).toISOString().slice(0,10):"";
  const days=range==="all"?d.calendar:d.calendar.filter(x=>x.date>=cut);
  const all=d.difficulty.find(x=>x.difficulty==="all"),langTotal=d.languages.reduce((n,l)=>n+l.count,0);
  const history=d.history.filter(x=>x.title.toLowerCase().includes(q.toLowerCase().trim()));
