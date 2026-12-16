@@ -7,7 +7,7 @@ export function importErrorCode(error:unknown,fallback:string){
  if(error instanceof Error&&"code" in error&&typeof error.code==="string"&&/^[A-Z0-9_]{1,64}$/.test(error.code))return error.code;
  return fallback;
 }
-const positiveId=z.number().int().positive().safe();
+const positiveId=z.number().int().positive().refine(Number.isSafeInteger);
 const envelope=z.object({id:positiveId,private:z.boolean(),fork:z.boolean(),owner:z.object({id:positiveId})});
 const details=z.object({name:z.string().trim().min(1).max(150),description:z.string().nullish(),html_url:z.string().url(),language:z.string().nullish(),stargazers_count:z.number().int().nonnegative()});
 export function repositoryEntries(raw:unknown):unknown[]{
