@@ -19,7 +19,7 @@ export async function refreshGithubInsights(_previous:State,f:FormData):Promise<
  const s=await auth();if(!s?.user.githubId||!s.user.githubLogin)return {ok:false,message:"Sign in first."};
  const owner=s.user.githubId,intent=f.get("intent");
  if(intent==="remove"){
-  await db()`UPDATE portfolios SET draft=jsonb_set(draft,'{githubInsights}','null'::jsonb),published=CASE WHEN published IS NULL THEN NULL ELSE jsonb_set(published,'{githubInsights}','null'::jsonb) END WHERE github_id=${owner}`;revalidatePath("/dashboard/activity");return {ok:true,message:"PR insights removed from draft and public portfolio."}
+  await db()`UPDATE portfolios SET github_insights_attempt_at=NULL,draft=jsonb_set(draft,'{githubInsights}','null'::jsonb),published=CASE WHEN published IS NULL THEN NULL ELSE jsonb_set(published,'{githubInsights}','null'::jsonb) END WHERE github_id=${owner}`;revalidatePath("/dashboard/activity");return {ok:true,message:"PR insights removed from draft and public portfolio."}
  }
  if(intent==="visibility"){
   const visible=f.get("visible")==="yes";
@@ -42,7 +42,7 @@ export async function refreshGithubAchievements(_previous:State,f:FormData):Prom
  const s=await auth();if(!s?.user.githubId||!s.user.githubLogin)return {ok:false,message:"Sign in first."};
  const owner=s.user.githubId,intent=f.get("intent");
  if(intent==="remove"){
-  await db()`UPDATE portfolios SET draft=jsonb_set(jsonb_set(draft,'{githubAchievements}','[]'::jsonb),'{githubAchievementsVisible}','false'::jsonb),published=CASE WHEN published IS NULL THEN NULL ELSE jsonb_set(jsonb_set(published,'{githubAchievements}','[]'::jsonb),'{githubAchievementsVisible}','false'::jsonb) END WHERE github_id=${owner}`;revalidatePath("/dashboard/activity");return {ok:true,message:"Achievements removed."}
+  await db()`UPDATE portfolios SET github_achievements_attempt_at=NULL,draft=jsonb_set(jsonb_set(draft,'{githubAchievements}','[]'::jsonb),'{githubAchievementsVisible}','false'::jsonb),published=CASE WHEN published IS NULL THEN NULL ELSE jsonb_set(jsonb_set(published,'{githubAchievements}','[]'::jsonb),'{githubAchievementsVisible}','false'::jsonb) END WHERE github_id=${owner}`;revalidatePath("/dashboard/activity");return {ok:true,message:"Achievements removed."}
  }
  if(intent==="visibility"){
   const visible=f.get("visible")==="yes";
