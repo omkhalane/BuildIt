@@ -49,7 +49,7 @@ export function mergeProjects(old:Project[],incoming:Project[]):Project[]{
   const baseline=before.sourceFields;
   const choose=(key:keyof typeof sourceFields)=>before.custom&&(!baseline||before[key]!==baseline[key])?before[key]:p[key];
   const sourceReview=Object.fromEntries(projectSourceKeys.flatMap(key=>{const entry=before.sourceReview?.[key];return entry&&entry.source===sourceFields[key]&&entry.draft===choose(key)?[[key,entry]]:[]}));
-  return {...p,github:p.github?{...before.github,...p.github}:before.github,sourceReview,name:choose("name"),description:choose("description"),language:choose("language"),url:choose("url"),custom:before.custom,showcase:before.showcase,sourceFields,visible:before.visible,featured:before.featured};
+  return {...p,github:p.github?{...before.github,...Object.fromEntries(Object.entries(p.github).filter(([,v])=>v!==undefined)),repoName:p.github.repoName}:before.github,sourceReview,name:choose("name"),description:choose("description"),language:choose("language"),url:choose("url"),custom:before.custom,showcase:before.showcase,sourceFields,visible:before.visible,featured:before.featured};
  });
  const manual=old.filter(p=>p.source==="manual");const retained=updated.filter(p=>previous.has(p.id));const added=updated.filter(p=>!previous.has(p.id));return [...manual,...retained,...added].slice(0,500);
 }
