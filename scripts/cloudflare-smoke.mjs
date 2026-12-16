@@ -48,6 +48,20 @@ try{
  await sql`UPDATE portfolios SET published=NULL WHERE github_id=${owner}`;assert.equal((await get("/"+username+"/card")).status,404);assert.equal((await get("/"+username+"/media/avatar")).status,404);assert.ok(!(await (await get("/sitemap.xml")).text()).includes("/"+username));await sql`DELETE FROM portfolios WHERE github_id IN (${owner},${privateOwner})`;
  await sql`DELETE FROM account_sessions WHERE github_id IN (${owner},${privateOwner})`;const revoked=await get("/dashboard",cookie);assert.ok([302,303,307,308].includes(revoked.status));assert.ok(revoked.headers.get("location")?.includes("/login"));const dash=await fetch(base+"/dashboard",{redirect:"manual"});assert.ok([302,303,307,308].includes(dash.status));assert.ok(dash.headers.get("location")?.includes("/login"));
  assert.equal((await fetch(base+"/api/cron/github",{redirect:"manual"})).status,401);
+ // Real public GitHub data, actual Worker fetch, normalization and isolated PostgreSQL persistence.
+ // No production secrets, accounts, private repositories or external mutations.
+ const githubFixture=makeDemo().profile;githubFixture.githubLogin="octocat";githubFixture.name="GitHub pipeline fixture";githubFixture.projects=[];
+ try{
+  await sql`INSERT INTO portfolios(github_id,username,draft,auto_sync) VALUES('583231','ci-live-github',${JSON.stringify(githubFixture)}::text::jsonb,true)`;
+  const imported=await get("/api/cron/github",{Authorization:"Bearer "+config.vars.CRON_SECRET});
+  assert.equal(imported.status,200,"Live GitHub import HTTP status");const outcome=await imported.json();
+  const [saved]=await sql`SELECT draft,published,github_sync_status,github_sync_error_code FROM portfolios WHERE github_id='583231'`;
+  assert.equal(outcome.completed,1,"Worker GitHub import failed: "+String(saved.github_sync_error_code??saved.github_sync_status));
+  assert.equal(saved.github_sync_status,"success");assert.ok(saved.draft.projects.length>0,"GitHub import returned an empty draft");
+  assert.ok(saved.draft.projects.every(p=>p.visible===false&&p.source==="github"));assert.equal(saved.published,null);
+  console.log("Live GitHub public API → Worker → private PostgreSQL draft passed");
+ }finally{await sql`DELETE FROM portfolios WHERE github_id='583231'`}
+
  const started=Date.now();const health=await Promise.all(Array.from({length:8},()=>fetch(base+"/api/health",{signal:AbortSignal.timeout(30000)})));assert.ok(health.every(r=>r.ok),"Concurrent request-scoped database connections");console.log("8-request isolated health concurrency batch (ms)",Date.now()-started);
  console.log("Cloudflare local runtime health, public pages, auth gate, cron authorization and concurrent database checks passed");
 }finally{await sql.end({timeout:1});wrangler.kill("SIGTERM");rmSync("wrangler.ci.jsonc",{force:true})}
