@@ -1,13 +1,13 @@
 import {db} from "./db";
-import {publicRepositories} from "./github";
+import {publicRepositories,GithubFetchError} from "./github";
 import {applyGithubSync} from "./sync";
 import {safeServiceLog} from "./service-log";
 export async function reserveGithubRefresh(owner:string){const [r]=await db()`UPDATE portfolios SET github_attempt_id=gen_random_uuid(),github_attempted_at=now(),github_sync_status='running' WHERE github_id=${owner} AND suspended_at IS NULL AND (github_attempted_at IS NULL OR github_attempted_at<now()-interval '2 minutes') RETURNING github_attempt_id::text AS attempt`;return r?String(r.attempt):null}
 export async function runGithubRefresh(owner:string,attempt:string,scheduled=false,fill=false,token?:string){
  try{
   const result=await publicRepositories(owner,token);
-  const applied=await applyGithubSync(owner,result.login,result.projects,scheduled,fill?result.profile:undefined,attempt);
-  if(!applied)throw new Error("Refresh no longer current");
+  let applied:boolean;try{applied=await applyGithubSync(owner,result.login,result.projects,scheduled,fill?result.profile:undefined,attempt)}catch(error){safeServiceLog("github-save",error);throw new GithubFetchError("GitHub data was retrieved but could not be saved. Your previous projects are unchanged.","GITHUB_SAVE")}
+  if(!applied)throw new GithubFetchError("This refresh is no longer current. Retry after the cooldown.","GITHUB_STALE");
   return result;
  }catch(error){
   safeServiceLog("github-refresh",error);
