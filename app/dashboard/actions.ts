@@ -1,4 +1,5 @@
 "use server";
+import {saveSelectedGithubProjects} from "../../lib/github-selected";
 import {GithubImportError,importErrorCode} from "../../lib/github-import-data";
 import {githubSessionToken} from "../../lib/github-session";
 import {validAvatarJpeg} from "../../lib/avatar";
@@ -90,7 +91,7 @@ export async function importGithubPage(_previous:{ok:boolean;message:string},f:F
  const [admitted]=await db()`UPDATE portfolios SET github_browse_at=now() WHERE github_id=${u.githubId} AND (github_browse_at IS NULL OR github_browse_at<now()-interval '3 seconds') RETURNING github_id`;
  if(!admitted)return {ok:false,message:"Please wait a few seconds before importing."};
  try{const result=await publicRepositoryPage(u.githubId,page,await githubSessionToken(u),u.githubLogin);const incoming=result.projects.filter(p=>ids.has(p.id));if(incoming.length!==ids.size)return {ok:false,message:"Repository availability changed. Reload the page."};
- const changed=await db().begin(async tx=>{const [session]=await tx`SELECT 1 FROM account_sessions WHERE github_id=${u.githubId} AND generation::text=${u.sessionGeneration} FOR UPDATE`;if(!session)return false;const [row]=await tx`SELECT draft FROM portfolios WHERE github_id=${u.githubId} FOR UPDATE`;if(!row)return false;const p=portfolioSchema.parse(row.draft);const oldIds=new Set(p.projects.map(x=>x.id));const newCount=incoming.filter(x=>!oldIds.has(x.id)).length;if(p.projects.length+newCount>500)return false;const incomingIds=new Set(incoming.map(x=>x.id));const updated=mergeProjects(p.projects,incoming);const updatedMap=new Map(updated.filter(x=>incomingIds.has(x.id)).map(x=>[x.id,x]));const projects=[...p.projects.map(x=>updatedMap.get(x.id)??x),...incoming.filter(x=>!oldIds.has(x.id)).map(x=>updatedMap.get(x.id)??x)];const draft=portfolioSchema.parse({...p,projects,githubLogin:result.profile.login});await tx`UPDATE portfolios SET draft=${JSON.stringify(draft)}::text::jsonb,updated_at=now() WHERE github_id=${u.githubId}`;return true});
+ const changed=await saveSelectedGithubProjects(u.githubId,u.sessionGeneration,result.profile.login,incoming);
  if(!changed)return {ok:false,message:"Your draft is unavailable or has reached its 500-project capacity."};refresh();return {ok:true,message:incoming.length+" selected repositories imported privately. Existing projects are preserved."};
  }catch(e){return {ok:false,message:e instanceof GithubImportError?e.message+" ("+e.code+")":"Could not import this selection. Your existing projects are unchanged."}}
 }
