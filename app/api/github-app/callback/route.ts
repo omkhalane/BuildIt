@@ -3,6 +3,7 @@ import {db} from "../../../../lib/db";
 import {githubAppConfig,githubAppImport} from "../../../../lib/github-app";
 import {saveSelectedGithubProjects} from "../../../../lib/github-selected";
 import {importErrorCode} from "../../../../lib/github-import-data";
+import {enrichAfterImport} from "../../../../lib/github-rich-refresh";
 import {safeServiceLog} from "../../../../lib/service-log";
 import {createHash} from "node:crypto";
 import {NextResponse} from "next/server";
@@ -27,7 +28,7 @@ export async function GET(request:Request){
   stage="APP_SAVE";
   const saved=await saveSelectedGithubProjects(owner,s.user.sessionGeneration,result.login,result.projects,hash);
   revalidatePath("/dashboard");
-  if(!saved){await db()`UPDATE portfolios SET github_app_import_status='failed',github_app_error_code='APP_SAVE_CONFLICT' WHERE github_id=${owner}`;return finish("capacity")}return finish(result.projects.length?"success":"empty");
+  if(!saved){await db()`UPDATE portfolios SET github_app_import_status='failed',github_app_error_code='APP_SAVE_CONFLICT' WHERE github_id=${owner}`;return finish("capacity")}await enrichAfterImport(owner,s.user.sessionGeneration);return finish(result.projects.length?"success":"empty");
  }catch(error){safeServiceLog("github-app-import",error);const code=importErrorCode(error,stage);await db()`UPDATE portfolios SET github_app_import_status='failed',github_app_error_code=${code} WHERE github_id=${owner}`.catch(()=>{});return finish(code==="APP_INSTALL_REQUIRED"?"install":code==="APP_IDENTITY"?"identity":code)}
  finally{await db()`DELETE FROM github_app_oauth_states WHERE github_id=${owner} AND state_hash=${hash}`.catch(()=>{})}
 }
