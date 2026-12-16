@@ -12,6 +12,7 @@ const history=z.object({IsRated:z.boolean(),Place:count,OldRating:count,NewRatin
 const handlePattern=/^[A-Za-z0-9_]{1,32}$/;
 const rankSchema=z.object({count:z.number().nonnegative(),rank:count});
 const base="https://kenkoooo.com/atcoder/atcoder-api/v3/user/";
+class ProviderUnavailable extends Error {constructor(readonly status:number){super("AtCoder source unavailable")}}
 const date=(day:number)=>new Date(day*86400000).toISOString().slice(0,10);
 const JST=9*3600;
 const day=(seconds:number)=>Math.floor((seconds+JST)/86400);
@@ -27,7 +28,7 @@ async function communityBudget(){
 }
 async function read(url:URL,html=false,maxBytes=html?512*1024:2*1024*1024){
  const r=await fetchWithoutRedirect(url,{headers:{Accept:html?"text/html":"application/json","User-Agent":"BuildIt public AtCoder importer"},cache:"no-store",signal:AbortSignal.timeout(5000)});
- if(!r.ok)throw Error("AtCoder source unavailable");
+ if(!r.ok)throw new ProviderUnavailable(r.status);
  return boundedText(r,maxBytes);
 }
 async function community(method:string,handle:string,from?:number){
@@ -59,7 +60,8 @@ export function analyzeAtcoder(rows:Submission[],from:number,through:number,comp
 }
 export async function fetchAtcoderAnalytics(handle:string,solvedRank:number,now=new Date()){
  if(!handlePattern.test(handle))throw Error("Invalid AtCoder handle");
- const result:AtcoderAnalytics={solvedRank};
+ const result:AtcoderAnalytics={solvedRank};let communityBlocked=false;
+ const getCommunity=async(method:string,from?:number)=>{if(communityBlocked)throw Error("Community source paused");try{return await community(method,handle,from)}catch(e){if(e instanceof ProviderUnavailable&&[401,403,429].includes(e.status))communityBlocked=true;throw e}};
  // Public AtCoder pages and JSON are best-effort, not a documented stable API.
  const profile=new URL("https://atcoder.jp/users/"+encodeURIComponent(handle));profile.searchParams.set("lang","en");
  try{result.profile=parseAtcoderProfile(await read(profile,true),handle)}catch{}
@@ -67,10 +69,10 @@ export async function fetchAtcoderAnalytics(handle:string,solvedRank:number,now=
  // Four pages at 500 records each; start at midnight JST 365 days ago.
  // Never advance past an ambiguous same-second page boundary without overlap.
  try{const through=Math.floor(now.getTime()/1000),from=(day(through)-365)*86400-JST;let cursor=from,complete=false,covered=from-1;const rows:Submission[]=[];
- for(let i=0;i<4;i++){const raw=z.array(submission).max(500).parse(await community("submissions",handle,cursor));if(raw.some(r=>r.user_id.toLowerCase()!==handle.toLowerCase()||r.epoch_second<cursor||r.epoch_second>through))throw Error("Submission identity mismatch");rows.push(...raw);if(raw.length<500){complete=true;covered=through;break}const end=Math.max(...raw.map(r=>r.epoch_second));if(end<=cursor){covered=Math.max(covered,cursor-1);break}covered=end-1;cursor=end}
- if(covered>=from){let models:Record<string,unknown>|undefined;if(rows.some(r=>r.result==="AC")){try{await communityBudget();const value:unknown=JSON.parse(await read(new URL("https://kenkoooo.com/atcoder/resources/problem-models.json"),false,8*1024*1024));if(value&&typeof value==="object"&&!Array.isArray(value))models=value as Record<string,unknown>}catch{}}const activity=analyzeAtcoder(rows,from,Math.min(through,covered),complete,models);result.activity=activity}
+ for(let i=0;i<4;i++){const raw=z.array(submission).max(500).parse(await getCommunity("submissions",cursor));if(raw.some(r=>r.user_id.toLowerCase()!==handle.toLowerCase()||r.epoch_second<cursor||r.epoch_second>through))throw Error("Submission identity mismatch");rows.push(...raw);if(raw.length<500){complete=true;covered=through;break}const end=Math.max(...raw.map(r=>r.epoch_second));if(end<=cursor){covered=Math.max(covered,cursor-1);break}covered=end-1;cursor=end}
+ if(covered>=from){let models:Record<string,unknown>|undefined;if(!communityBlocked&&rows.some(r=>r.result==="AC")){try{await communityBudget();const value:unknown=JSON.parse(await read(new URL("https://kenkoooo.com/atcoder/resources/problem-models.json"),false,8*1024*1024));if(value&&typeof value==="object"&&!Array.isArray(value))models=value as Record<string,unknown>}catch(e){if(e instanceof ProviderUnavailable&&[401,403,429].includes(e.status))communityBlocked=true}}const activity=analyzeAtcoder(rows,from,Math.min(through,covered),complete,models);result.activity=activity}
  }catch{}
- for(const metric of ["streak_rank","rated_point_sum_rank"] as const){try{const r=rankSchema.parse(await community(metric,handle));if(metric==="streak_rank"){result.streakJst=Math.floor(r.count);result.streakRank=r.rank}else{result.ratedPointSum=r.count;result.ratedPointSumRank=r.rank}}catch{}}
- try{const rows=z.array(z.object({language:z.string(),count,rank:count})).max(100).parse(await community("language_rank",handle));result.languageRanks=rows.map(r=>({name:r.language.slice(0,200),count:r.count,rank:r.rank}))}catch{}
+ for(const metric of ["streak_rank","rated_point_sum_rank"] as const){try{const r=rankSchema.parse(await getCommunity(metric));if(metric==="streak_rank"){result.streakJst=Math.floor(r.count);result.streakRank=r.rank}else{result.ratedPointSum=r.count;result.ratedPointSumRank=r.rank}}catch{}}
+ try{const rows=z.array(z.object({language:z.string(),count,rank:count})).max(100).parse(await getCommunity("language_rank"));result.languageRanks=rows.map(r=>({name:r.language.slice(0,200),count:r.count,rank:r.rank}))}catch{}
  return atcoderAnalyticsSchema.parse(result);
 }
