@@ -69,10 +69,24 @@ export async function fetchAtcoderAnalytics(handle:string,solvedRank:number,now=
  // Four pages at 500 records each; start at midnight JST 365 days ago.
  // Never advance past an ambiguous same-second page boundary without overlap.
  try{const through=Math.floor(now.getTime()/1000),from=(day(through)-365)*86400-JST;let cursor=from,complete=false,covered=from-1;const rows:Submission[]=[];
- for(let i=0;i<4;i++){const raw=z.array(submission).max(500).parse(await getCommunity("submissions",cursor));if(raw.some(r=>r.user_id.toLowerCase()!==handle.toLowerCase()||r.epoch_second<cursor||r.epoch_second>through))throw Error("Submission identity mismatch");rows.push(...raw);if(raw.length<500){complete=true;covered=through;break}const end=Math.max(...raw.map(r=>r.epoch_second));if(end<=cursor){covered=Math.max(covered,cursor-1);break}covered=end-1;cursor=end}
+ const seen=new Set<number>();
+ for(let i=0;i<4;i++){
+  let raw:Submission[];
+  try{raw=z.array(submission).max(500).parse(await getCommunity("submissions",cursor));if(raw.some(r=>r.user_id.toLowerCase()!==handle.toLowerCase()||r.epoch_second<cursor||r.epoch_second>through))throw Error("Submission identity or time mismatch")}
+  catch{break}
+  if(!raw.length){complete=true;covered=through;break}
+  const before=seen.size;
+  for(const r of raw){if(!seen.has(r.id)){seen.add(r.id);rows.push(r)}}
+  const end=Math.max(...raw.map(r=>r.epoch_second));
+  // A short repeated page confirms exhaustion; a full same-second page is ambiguous.
+  if(end===cursor&&raw.length<500&&seen.size===before){complete=true;covered=through;break}
+  if(end===cursor&&raw.length>=500)break;
+  covered=Math.max(covered,end-1);cursor=end;
+ }
+
  if(covered>=from){let models:Record<string,unknown>|undefined;if(!communityBlocked&&rows.some(r=>r.result==="AC")){try{await communityBudget();const value:unknown=JSON.parse(await read(new URL("https://kenkoooo.com/atcoder/resources/problem-models.json"),false,8*1024*1024));if(value&&typeof value==="object"&&!Array.isArray(value))models=value as Record<string,unknown>}catch(e){if(e instanceof ProviderUnavailable&&[401,403,429].includes(e.status))communityBlocked=true}}const activity=analyzeAtcoder(rows,from,Math.min(through,covered),complete,models);result.activity=activity}
  }catch{}
  for(const metric of ["streak_rank","rated_point_sum_rank"] as const){try{const r=rankSchema.parse(await getCommunity(metric));if(metric==="streak_rank"){result.streakJst=Math.floor(r.count);result.streakRank=r.rank}else{result.ratedPointSum=r.count;result.ratedPointSumRank=r.rank}}catch{}}
- try{const rows=z.array(z.object({language:z.string(),count,rank:count})).max(100).parse(await getCommunity("language_rank"));result.languageRanks=rows.map(r=>({name:r.language.slice(0,200),count:r.count,rank:r.rank}))}catch{}
+ try{const raw=await getCommunity("language_rank");const rank=z.object({count,rank:count});const list=z.array(rank.extend({language:z.string()})).max(100).safeParse(raw);const rows=list.success?list.data:Object.entries(z.record(z.string(),rank).parse(raw)).slice(0,100).map(([language,value])=>({language,...value}));result.languageRanks=rows.map(r=>({name:r.language.slice(0,200),count:r.count,rank:r.rank}))}catch{}
  return atcoderAnalyticsSchema.parse(result);
 }
