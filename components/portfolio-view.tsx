@@ -25,7 +25,7 @@ export function PortfolioView({p,username,preview=false,resume=false,baseUrl="",
  const mode=x.showcase.cover??"auto";
  const upload=x.showcase.screenshots[0]?imageSource(x.id,0,x.showcase.screenshots[0]):undefined;
  const fallback=p.githubLogin==="buildit-demo-om"&&/^demo-project-[0-2]$/.test(x.id)?<img className="pf-project-cover" src={"/showcase/"+x.id+".svg"} alt="" width={640} height={360} loading="lazy" decoding="async"/>:<ProjectArt project={x}/>;
- const src=mode==="generated"?undefined:mode==="upload"?upload:mode==="github"?x.github?.socialImage:mode==="website"?x.github?.websiteImage:upload??x.github?.websiteImage??x.github?.socialImage;
+ const src=mode==="generated"?undefined:mode==="upload"?upload:mode==="github"?x.github?.socialImage:mode==="website"?x.github?.websiteImage:upload??x.github?.socialImage;
  return src?<ProjectCoverImage key={src} src={src} alt={src===upload?(x.showcase.screenshotAlt?.[0]||x.name+" screenshot"):x.name+" social preview"} fallback={fallback}/>:fallback;
  };
  const galleryStart=(x:Portfolio["projects"][number])=>["auto","upload"].includes(x.showcase.cover??"auto")?1:0;
