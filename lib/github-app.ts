@@ -1,3 +1,4 @@
+import {fetchWithoutRedirect} from "./provider-http";
 import {createHash} from "node:crypto";
 import {z} from "zod";
 import {boundedText} from "./bounded-body";
@@ -21,7 +22,7 @@ const repositories=z.object({total_count:z.number().int().nonnegative(),reposito
 export class GithubAppError extends GithubImportError {constructor(code:string){super(code,code);this.name="GithubAppError"}}
 export async function githubAppImport(c:Config,owner:string,code:string,verifier:string):Promise<{projects:Project[];login:string}>{
  if(!/^\d{1,20}$/.test(owner))throw new GithubAppError("APP_IDENTITY");
- const response=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{Accept:"application/json","Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:c.clientId,client_secret:c.secret,code,redirect_uri:c.callback,code_verifier:verifier}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
+ const response=await fetchWithoutRedirect("https://github.com/login/oauth/access_token",{method:"POST",headers:{Accept:"application/json","Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:c.clientId,client_secret:c.secret,code,redirect_uri:c.callback,code_verifier:verifier}),cache:"no-store",signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw new GithubAppError("APP_TOKEN_EXCHANGE");
  const raw=JSON.parse(await boundedText(response,64000));
  const providerError=z.object({error:z.string()}).safeParse(raw);
