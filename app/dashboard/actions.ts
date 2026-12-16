@@ -1,4 +1,5 @@
 "use server";
+import {enrichAfterImport} from "../../lib/github-rich-refresh";
 import {saveSelectedGithubProjects} from "../../lib/github-selected";
 import {GithubImportError,importErrorCode} from "../../lib/github-import-data";
 import {githubSessionToken} from "../../lib/github-session";
@@ -92,6 +93,6 @@ export async function importGithubPage(_previous:{ok:boolean;message:string},f:F
  if(!admitted)return {ok:false,message:"Please wait a few seconds before importing."};
  try{const result=await publicRepositoryPage(u.githubId,page,await githubSessionToken(u),u.githubLogin);const incoming=result.projects.filter(p=>ids.has(p.id));if(incoming.length!==ids.size)return {ok:false,message:"Repository availability changed. Reload the page."};
  const changed=await saveSelectedGithubProjects(u.githubId,u.sessionGeneration,result.profile.login,incoming);
- if(!changed)return {ok:false,message:"Your draft is unavailable or has reached its 500-project capacity."};refresh();return {ok:true,message:incoming.length+" selected repositories imported privately. Existing projects are preserved."};
+ if(!changed)return {ok:false,message:"Your draft is unavailable or has reached its 500-project capacity."};await enrichAfterImport(u.githubId,u.sessionGeneration);refresh();return {ok:true,message:incoming.length+" selected repositories imported privately. Existing projects are preserved."};
  }catch(e){return {ok:false,message:e instanceof GithubImportError?e.message+" ("+e.code+")":"Could not import this selection. Your existing projects are unchanged."}}
 }
