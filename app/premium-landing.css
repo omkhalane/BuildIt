@@ -39,3 +39,26 @@
 @keyframes v4-cell{from{opacity:.15;transform:scale(.75)}to{opacity:1;transform:none}}
 @keyframes v4-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){html:has(#buildit-v4){scroll-behavior:auto!important}#buildit-v4 *,#buildit-v4 *::before,#buildit-v4 *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* The mock sidebar is decorative; the interactive tab strip is the single control set. */
+#buildit-v4 .v4-sideitem{pointer-events:none;opacity:1;cursor:default}
+#buildit-v4 .v4-floatcard{display:none}
+/* Marketing remains a deliberate light canvas; align typography and controls with app chrome. */
+#buildit-v4{--ink:#202333;--muted:#535c70;--violet:#5030ba;--accent:#5030ba;--line:#d5d9e3}
+#buildit-v4 .v4-brand{letter-spacing:-.055em}
+#buildit-v4 .v4-brand img{width:34px;height:34px;border-radius:8px}
+#buildit-v4 .v4-primary{background:#5030ba;color:white;box-shadow:0 3px 10px #5030ba26}
+#buildit-v4 .v4-secondary{border-color:#7a8191;color:#202333}
+#buildit-v4 .v4-gradient{background:none;color:#5030ba}
+#buildit-v4 .v4-hero{background:radial-gradient(ellipse at 50% 85%,#e9e4fa 0%,#f7f6fc 48%,#fff 78%)}
+#buildit-v4 .v4-topbar nav a,#buildit-v4 .v4-navright>a,#buildit-v4 .v4-viewtabs button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+#buildit-v4 :is(button,a,summary,[tabindex]):focus-visible{outline:3px solid #5030ba;outline-offset:3px}
+#buildit-v4 .v4-faq summary{min-height:44px;cursor:pointer}
+#buildit-v4 .v4-viewtabs{gap:8px;flex-wrap:wrap}
+#buildit-v4 .v4-viewtabs button{white-space:normal}
+#buildit-v4 .v4-sideitem{min-height:32px}
+#buildit-v4 .v4-hero h1{line-height:1.06;letter-spacing:-.065em}
+#buildit-v4 .v4-hero-inner>.v4-lead{max-width:62ch}
+#buildit-v4 .v4-browser{box-shadow:0 18px 48px #32245a20}
+@media(max-width:700px){#buildit-v4 .v4-topbar nav{flex-wrap:wrap;gap:0 16px}#buildit-v4 .v4-hero h1{font-size:clamp(38px,9vw,58px)}#buildit-v4 .v4-viewtabs button{min-width:0}#buildit-v4 .v4-navright{gap:10px}#buildit-v4 .v4-brand img{width:30px;height:30px}}
+@media(forced-colors:active){#buildit-v4 .v4-gradient{color:CanvasText}#buildit-v4 :focus-visible{outline-color:Highlight}}

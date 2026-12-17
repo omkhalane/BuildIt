@@ -3,7 +3,7 @@ import {normalizeUsername} from "./username";
 import {escapeXml} from "./card";
 export const productionOrigin="https://getbuildit.pages.dev";
 export function siteOrigin(){try{const url=new URL(process.env.APP_URL??productionOrigin);return ["http:","https:"].includes(url.protocol)&&!url.username&&!url.password?url.origin:productionOrigin}catch{return productionOrigin}}
-export const siteDescription="Build your developer portfolio from projects, skills, coding activity and career records. Import supported accounts, curate your work and publish when ready.";
+export const siteDescription="Create a developer portfolio from your GitHub work. Curate your projects, skills and career evidence, then publish and share one link.";
 export const indexable=(p:Pick<Portfolio,"searchIndexEnabled"|"githubLogin">)=>p.searchIndexEnabled===true&&!p.githubLogin.startsWith("buildit-demo-");
 export function profileUrl(username:string){return siteOrigin()+"/"+encodeURIComponent(username.toLowerCase())}
 export function description(p:Pick<Portfolio,"bio"|"headline"|"name">){return (p.bio.trim().replace(/\s+/g," ")||p.headline||p.name+" — developer portfolio").slice(0,160)}
