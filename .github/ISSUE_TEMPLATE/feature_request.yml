@@ -1,21 +1,49 @@
-name: Feature request
-description: Propose an improvement to BuildIt.
-title: "[Feature] "
-body:
-  - type: textarea
-    id: problem
-    attributes:
-      label: User problem
-    validations:
-      required: true
-  - type: textarea
-    id: proposal
-    attributes:
-      label: Proposed behavior
-    validations:
-      required: true
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives and tradeoffs
-      description: Mention privacy, accessibility, hosting cost or provider permissions if applicable.
+{
+  "name": "Feature request",
+  "description": "Suggest an improvement to BuildIt.",
+  "title": "[Feature] ",
+  "labels": [
+    "enhancement"
+  ],
+  "body": [
+    {
+      "type": "markdown",
+      "attributes": {
+        "value": "Search existing issues first. Never share credentials, tokens, personal data or security vulnerabilities. See the [security policy](https://github.com/omkhalane/BuildIt/security/policy) for confidential reporting."
+      }
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "User problem",
+        "description": "Who is affected and why?"
+      },
+      "validations": {
+        "required": true
+      },
+      "id": "field_0"
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "Proposed solution",
+        "description": "Describe the desired behavior."
+      },
+      "validations": {
+        "required": true
+      },
+      "id": "field_1"
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "Alternatives and tradeoffs",
+        "description": "Consider accessibility, privacy, cost and permissions."
+      },
+      "validations": {
+        "required": false
+      },
+      "id": "field_2"
+    }
+  ]
+}

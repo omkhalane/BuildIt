@@ -1,0 +1,49 @@
+{
+  "name": "Integration request",
+  "description": "Suggest a coding platform or developer data integration.",
+  "title": "[Integration] ",
+  "labels": [
+    "enhancement"
+  ],
+  "body": [
+    {
+      "type": "markdown",
+      "attributes": {
+        "value": "Search existing issues first. Never share credentials, tokens, personal data or security vulnerabilities. See the [security policy](https://github.com/omkhalane/BuildIt/security/policy) for confidential reporting."
+      }
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "Platform",
+        "description": "Name and official website or API documentation."
+      },
+      "validations": {
+        "required": true
+      },
+      "id": "field_0"
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "Data and use case",
+        "description": "What should BuildIt display or synchronize?"
+      },
+      "validations": {
+        "required": true
+      },
+      "id": "field_1"
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "API constraints",
+        "description": "Authentication, rate limits, terms and free-tier availability."
+      },
+      "validations": {
+        "required": false
+      },
+      "id": "field_2"
+    }
+  ]
+}
