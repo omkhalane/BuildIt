@@ -1,0 +1,36 @@
+/* Only the read-only example route. Site landing and published user themes are unchanged. */
+.public-demo .portfolio.minimal{--demo-name:#20212b;--demo-copy:#434957;--demo-subtle:#5a6070}
+.public-demo .portfolio:not(.minimal){--demo-name:#f4f5fa;--demo-copy:#d2d6e2;--demo-subtle:#afb6c6}
+.public-demo .portfolio.editorial-portfolio .profile-shell .profile-hero .pf-name{color:var(--demo-name)!important;-webkit-text-fill-color:var(--demo-name)!important;background:none!important;text-shadow:none;opacity:1;font-family:var(--display-font,system-ui),system-ui,sans-serif;font-weight:750!important;line-height:1.12;letter-spacing:-.045em;overflow-wrap:anywhere}
+.public-demo .portfolio.terminal .profile-shell .profile-hero .pf-name{font-family:var(--mono-font,monospace)}
+.public-demo .portfolio .profile-hero .pf-role,.public-demo .portfolio .profile-hero .portfolio-bio{color:var(--demo-copy)}
+.public-demo .portfolio .profile-hero .pf-location,.public-demo .portfolio .demo-account small,.public-demo .portfolio .demo-account-detail{color:var(--demo-subtle)}
+.public-demo .portfolio .profile-hero{background:var(--surface)!important;padding:clamp(20px,5cqw,45px);border:1px solid var(--line);border-radius:20px}
+.public-demo .portfolio .profile-avatar{background:#5140ba;color:#fff;font-weight:750;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.public-demo .portfolio .pf-top .pill,.public-demo .portfolio .ownership-badge{color:var(--demo-copy);background:var(--surface-raised);border-color:var(--line)}
+.public-demo .portfolio .provider-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px;overflow-wrap:anywhere}
+.public-demo .portfolio .provider-heading>svg,.public-demo .portfolio .provider-heading>img{flex:none}
+.public-demo .portfolio .demo-accounts{margin:0 0 30px;min-width:0}
+.public-demo .portfolio .demo-accounts-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.public-demo .portfolio .demo-accounts-heading h3{font-size:21px;margin:0}
+.public-demo .portfolio .demo-account-count{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--demo-copy)}
+.public-demo .portfolio .demo-accounts>p{font-size:14px;line-height:1.6;color:var(--demo-copy);margin:12px 0 24px}
+.public-demo .portfolio .demo-account-group{margin:22px 0}
+.public-demo .portfolio .demo-account-group h4{font-size:14px;line-height:1.4;margin:0 0 9px;color:var(--demo-copy)}
+.public-demo .portfolio .demo-account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.public-demo .portfolio .demo-account{padding:15px;border-radius:12px;border:1px solid var(--line);background:var(--surface);min-width:0}
+.public-demo .portfolio .demo-account-top,.public-demo .portfolio .demo-public-feed{display:flex;align-items:center;gap:11px;min-width:0}
+.public-demo .portfolio .demo-account-top>div,.public-demo .portfolio .demo-public-feed>div{min-width:0}
+.public-demo .portfolio .demo-provider-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised);color:var(--demo-name);flex:none}
+.public-demo .portfolio .demo-account-top strong{display:block;font-size:14px;line-height:1.35;overflow-wrap:anywhere;color:var(--demo-name)}
+.public-demo .portfolio .demo-account-top small{display:block;margin-top:3px;font-size:12px}
+.public-demo .portfolio .demo-account .demo-account-metric{font-size:14px;font-weight:650;color:var(--demo-name);margin:13px 0 3px;line-height:1.4}
+.public-demo .portfolio .demo-account .demo-account-detail{font-size:12px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.public-demo .portfolio .demo-public-feed{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface)}
+.public-demo .portfolio .demo-public-feed p{font-size:13px;line-height:1.5;margin:3px 0;color:var(--demo-copy)}
+.public-demo .portfolio .demo-account:hover{border-color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){.public-demo .portfolio .demo-account{transition:border-color .18s,transform .18s}.public-demo .portfolio .demo-account:hover{transform:translateY(-2px)}}
+@media(max-width:480px){.public-demo .portfolio .demo-account-grid{grid-template-columns:1fr}.public-demo .portfolio .profile-hero{padding:20px 16px}.public-demo .portfolio .profile-shell .profile-hero .pf-name{font-size:clamp(28px,9vw,40px)}}
+.public-demo .portfolio .profile-hero .pf-location svg{display:inline-block;vertical-align:-2px;margin-right:3px}
+.public-demo .portfolio .pf-links a[href="#sources"]{border:1px solid var(--line);padding:6px 12px;border-radius:8px}
+.public-demo .portfolio .waka-stats h3 svg{display:inline-block;vertical-align:middle;margin-right:5px}
