@@ -27,11 +27,11 @@ export function ContestList({ items, demo }: { items: CalendarContest[]; demo: b
   return <>
     <div className="contest-filters">
       <label>Find contest or event<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search events"/></label>
-      <label>Platform<select value={platform} onChange={e => setPlatform(e.target.value)}>
+      <label>Platform<select aria-label="Platform" value={platform} onChange={e => setPlatform(e.target.value)}>
         <option value="">All platforms</option>
         {platforms.map(p => <option key={p} value={p}>{platformLabel(p)}</option>)}
       </select></label>
-      <label>Time zone<select value={zone} onChange={e => setZone(e.target.value)}>
+      <label>Time zone<select aria-label="Time zone" value={zone} onChange={e => setZone(e.target.value)}>
         <option value="Asia/Kolkata">India (IST)</option>
         <option value="UTC">UTC</option>
         <option value="Europe/London">London</option>
