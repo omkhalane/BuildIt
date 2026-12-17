@@ -1,3 +1,25 @@
-import {ContestList} from "../../../components/contest-list";import {demoEnabled} from "../../../lib/demo-mode";
-import {upcomingContests} from "../../../lib/contests";import {ProviderLogo} from "../../../components/provider-logo";import {Icon} from "../../../components/icon";
-export const dynamic="force-dynamic";export default async function Contests(){let items:Awaited<ReturnType<typeof upcomingContests>>=[];let failed=false;try{items=await upcomingContests()}catch{failed=true}return <main><h1>Contest calendar</h1><p>Upcoming Codeforces contests from its official API. Select your time zone and export contests to your calendar. Schedules may change.</p>{failed?<p className="notice error">The contest feed is unavailable. Check the official calendar below.</p>:!items.length?<p className="notice">No upcoming contests returned by the provider.</p>:<ContestList items={items} demo={demoEnabled()}/>}<section className="panel"><h2>Other official calendars</h2><div className="button-row">{[["Codeforces","https://codeforces.com/contests"],["LeetCode","https://leetcode.com/contest/"],["CodeChef","https://www.codechef.com/contests"],["AtCoder","https://atcoder.jp/contests/"]].map(([name,url])=><a key={name} href={url} className="button secondary" target="_blank" rel="noopener noreferrer">{name} <Icon name="external" width="14"/></a>)}</div></section></main>}
+import { ContestList } from "../../../components/contest-list";
+import { demoEnabled } from "../../../lib/demo-mode";
+import { EVENTIO_CALENDAR, MAX_UPCOMING_EVENTS, upcomingContests } from "../../../lib/contests";
+import { Icon } from "../../../components/icon";
+
+export const dynamic = "force-dynamic";
+
+export default async function Contests() {
+  let items: Awaited<ReturnType<typeof upcomingContests>> = [];
+  let failed = false;
+  const demo = demoEnabled();
+  try { items = await upcomingContests(); } catch { failed = true; }
+
+  return <main>
+    <h1>Contest calendar</h1>
+    <p>{demo ? "Fictional contest schedule for the local demo." : "Upcoming coding contests, hackathons and developer events from Eventio. Schedules may change."}</p>
+    {!demo && <div className="button-row"><a className="button secondary" href={EVENTIO_CALENDAR} target="_blank" rel="noopener noreferrer">Open Eventio calendar <Icon name="external" width="14"/></a></div>}
+    {failed ? <p className="notice error" role="alert">The Eventio feed is unavailable. Please try again later or open the Eventio calendar.</p>
+      : !items.length ? <p className="notice">No upcoming events are currently available from Eventio.</p>
+      : <>
+        {!demo && items.length >= MAX_UPCOMING_EVENTS && <p className="notice">Showing up to {MAX_UPCOMING_EVENTS} events. Open Eventio for the full calendar.</p>}
+        <ContestList items={items} demo={demo}/>
+      </>}
+  </main>;
+}

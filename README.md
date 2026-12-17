@@ -52,7 +52,7 @@ Refresh existing integrations before requesting a challenge; older imports lack 
 
 The developer card at /{username}/card renders only published content with XML escaping. Local avatar uploads require 256×256 JPEG frame dimensions. See docs/COMPETITORS.md for evidence and next priorities.
 
-Competitive expansion: public GitHub event heatmap (30 days/300 events, not complete contributions), Codeforces sampled difficulty/streaks and upcoming contests, WakaTime public SVG chart embed, project case studies and bounded JPEG screenshots, consent-based campus Codeforces leaderboard, staff-attested campus membership, and GitHub-authenticated recommendations with recipient approval. Apply migrations 015–017 with run.sh. Attestations do not independently verify degrees or employment. LeetCode, CodeChef and AtCoder remain link-only pending supported access.
+Competitive expansion: public GitHub event heatmap (30 days/300 events, not complete contributions), Codeforces sampled difficulty/streaks and Eventio-powered upcoming events, WakaTime public SVG chart embed, project case studies and bounded JPEG screenshots, consent-based campus Codeforces leaderboard, staff-attested campus membership, and GitHub-authenticated recommendations with recipient approval. Apply migrations 015–017 with run.sh. Attestations do not independently verify degrees or employment. LeetCode, CodeChef and AtCoder remain link-only pending supported access.
 
 Optional full GitHub contribution calendar uses the existing GITHUB_PUBLIC_API_TOKEN and the official GraphQL API. Configure a dedicated public-only credential (no private repos/org scopes); never use a broad personal token. Import is opt-in, aggregate only, and published only by the user. Some counts may reflect private activity that GitHub exposes; users can remove the calendar immediately. Milestones derive from published content and active proofs, not inferred engineering ability.
 
@@ -70,7 +70,7 @@ Codeforces submission insights include a 30/60/90-day activity calendar, current
 
 Workspace refinement: searchable navigation, denser responsive dashboards, collapsed data settings, public portfolio section navigation and compact identity header. Review real browser layouts on desktop/mobile before release.
 
-Contest calendar supports local time-zone selection, search, per-contest and all-contest .ics exports. Import into your calendar app and configure reminders there. Demo events are labeled fictional and do not link to real contest IDs.
+Contest calendar uses the same public API as [Eventio's calendar](https://www.event-io.me/calendar): `GET https://www.event-io.me/api/v1/events?status=upcoming&sort=start_date&order=asc&page=1&limit=100`. BuildIt reads up to five pages (500 upcoming events), normalizes legacy Eventio categories, deduplicates by slug and caches successful results for five minutes per server isolate. No API key, user data transfer, additional database or scraper is needed. The dashboard supports platform filtering, search, local time-zone selection, original organizer links, and single-event or full-feed `.ics` exports (not just the currently filtered rows). Import into your calendar app and configure reminders there. Events with unknown end times are exported without a fabricated duration. Demo events are labeled fictional and never contact Eventio.
 
 CI also runs a Chromium browser smoke test against the isolated demo (sign-in, coding analytics, navigation search, leaderboard, theme, contest calendar, public portfolio and mobile overflow). Screenshots are uploaded to the workflow as demo-browser-screenshots. The browser tool is installed only in CI, not required for ordinary app startup.
 
@@ -158,3 +158,5 @@ IBM Plex Mono uses the complete official IBM Plex WOFF2 webfont (upstream blob `
 For the cardless Cloudflare release candidate and one-command local deployment, see [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md). Use the actual omkhalane/BuildIt checkout, not the old ScrapeHQ repository. Never commit populated environment files.
 
 For a read-only check of the published site without accessing credentials, run `bash deploy.sh --doctor` from the BuildIt checkout.
+
+
