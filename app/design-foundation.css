@@ -1,0 +1,85 @@
+/* BuildIt: final, deliberately scoped product foundation. Keep published portfolio palettes independent. */
+:root {
+  color-scheme: dark;
+  --bg:#101217; --surface:#191c24; --surface-raised:#242936;
+  --text:#f5f6fa; --muted:#b8c1d2; --line:#3c4455;
+  --accent:#c4b9ff; --accent-ink:#21164d; --focus:#c4b9ff;
+  --control-line:#78839a; --danger-ink:#ffb7be; --danger-bg:#41232e;
+  --radius:12px; --space-1:4px; --space-2:8px; --space-3:12px;
+  --space-4:16px; --space-5:24px; --space-6:32px;
+}
+html[data-theme=light] {
+  color-scheme:light;
+  --bg:#f7f7fa; --surface:#ffffff; --surface-raised:#eeeff5;
+  --text:#202333; --muted:#535c70; --line:#d5d9e3;
+  --accent:#5030ba; --accent-ink:#ffffff; --focus:#5030ba;
+  --control-line:#7a8191; --danger-ink:#95273e; --danger-bg:#fff0f2;
+}
+body {font-size:15px;line-height:1.6;letter-spacing:0}
+html {scroll-padding-top:90px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) {min-width:0}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) p:where(:not(.editorial-portfolio *):not(.editorial-portfolio)) {line-height:1.65}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) h1:where(:not(.editorial-portfolio *):not(.editorial-portfolio)) {text-wrap:balance;letter-spacing:-.04em}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button,.cta):where(:not(.editorial-portfolio *):not(.editorial-portfolio)) {font-weight:650;border-radius:9px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button,.cta):not(.icon-button):where(:not(.editorial-portfolio *):not(.editorial-portfolio)) {min-height:44px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(.icon-button,.theme-cycle):where(:not(.editorial-portfolio *):not(.editorial-portfolio)) {min-width:44px;min-height:44px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=color]),textarea,select):where(:not(.editorial-portfolio *):not(.editorial-portfolio)) {background:var(--surface);color:var(--text);border-color:var(--control-line);min-width:0;font-size:16px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(input,textarea)::placeholder {color:var(--muted);opacity:1}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(input[type=checkbox],input[type=radio],input[type=range],progress,meter):where(:not(.editorial-portfolio *):not(.editorial-portfolio)) {accent-color:var(--accent)}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible:where(:not(.editorial-portfolio *):not(.editorial-portfolio)) {outline:3px solid var(--focus,var(--accent));outline-offset:3px;scroll-margin-block:90px 24px}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) .editorial-portfolio :focus-visible {outline-color:var(--accent)}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button).danger:where(:not(.editorial-portfolio *):not(.editorial-portfolio)) {background:var(--danger-bg);color:var(--danger-ink);border-color:currentColor}
+:is(.app-shell,.login-clean,.explore-page,.legal-page,.service-failure) :is(button,.button):disabled:where(:not(.editorial-portfolio *):not(.editorial-portfolio)) {cursor:not-allowed;transform:none;box-shadow:none}
+.app-shell .workspace-top,.app-shell .sidebar {background:var(--surface);border-color:var(--line)}
+.app-shell .workspace-nav a {min-height:40px;font-size:13px;line-height:1.4}
+.app-shell .workspace-nav a[aria-current=page] {font-weight:700;background:var(--surface-raised);color:var(--text);box-shadow:inset 3px 0 var(--accent)}
+.app-shell .workspace-nav .nav-group-toggle {min-height:40px;font-size:13px}
+.app-shell .nav-search {border-color:var(--control-line)}
+.app-shell .nav-search input {border:0;background:transparent;padding-inline:2px;font-size:14px;min-height:32px}
+.app-shell .nav-search button {min-width:32px;min-height:32px}
+.app-shell .workspace-top .theme-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.app-shell .workspace-body>main {max-width:1440px}
+.app-shell .workspace-body :is(.panel,.insight-metric,.podium-card) {border-radius:var(--radius);border-color:var(--line)}
+.app-shell .workspace-body :is(.panel-heading,.page-heading) {gap:var(--space-3);flex-wrap:wrap}
+.app-shell .workspace-body :is(.insight-metric,.submission-summary,.tech-metrics) strong {font-variant-numeric:tabular-nums}
+.app-shell .workspace-body :is(.insight-metric small,.insight-main .panel-heading p,.identity-provider small,.notification-row p) {font-size:12px;line-height:1.5}
+.app-shell .workspace-body :is(.rank-table-wrap,.calendar-scroll,.project-table) {max-width:100%;overscroll-behavior-inline:contain}
+.app-shell .workspace-body .setup-return {gap:12px;flex-wrap:wrap}
+.app-shell .workspace-body .notice {overflow-wrap:anywhere}
+.app-shell .workspace-body .editorial-portfolio {--focus:var(--accent);font-size:16px}
+.editorial-portfolio :is(.pf-links,.pf-top-actions) a {overflow-wrap:anywhere}
+.editorial-portfolio .pf-project-cover {overflow:hidden}
+.editorial-portfolio .pf-project-cover img {display:block;max-width:100%;height:100%;object-fit:cover}
+.editorial-portfolio .project-art-window {border:1px solid currentColor;box-shadow:none}
+.editorial-portfolio .project-art-main strong {overflow-wrap:anywhere}
+.editorial-portfolio .pf-switcher button {min-height:44px}
+.editorial-portfolio .pf-project :is(h3,p) {overflow-wrap:anywhere}
+.login-clean .auth-content {max-width:440px}
+.login-clean .auth-content h1 {font-size:clamp(30px,5vw,42px);line-height:1.15}
+.login-clean .auth-content .button,.login-clean .auth-content button {min-height:48px}
+.explore-page .explore-card {border-color:var(--line);border-radius:var(--radius);min-width:0}
+.explore-page .explore-card :is(h2,h3,p) {overflow-wrap:anywhere}
+.brand .brand-mark,.brand .brand-mark img {width:34px;height:34px;border-radius:8px;flex:none;background:transparent}
+.brand {font-weight:750;letter-spacing:-.045em}
+@media(max-width:760px) {
+ .app-shell .workspace-top {position:static;gap:10px;padding:10px 14px}
+ .app-shell .workspace-top .theme-actions {justify-content:flex-start}
+ .app-shell .workspace-body>main {padding:20px 14px 40px}
+ .app-shell .workspace-nav a {min-height:44px}
+ .app-shell .mobile-menu {min-height:44px}
+ .app-shell .workspace-body .insight-metric {min-height:108px}
+ .app-shell .workspace-body .button-row {flex-wrap:wrap}
+ .app-shell .workspace-body .button-row>* {max-width:100%;white-space:normal}
+ .app-shell .workspace-body .appearance-preview .preview-frame {max-width:100%}
+ .editorial-portfolio .pf-top-actions {gap:8px 14px}
+}
+@media(prefers-reduced-motion:reduce) {
+ html {scroll-behavior:auto!important}
+ *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media(forced-colors:active) {
+ :focus-visible {outline:3px solid Highlight!important}
+ .workspace-nav a[aria-current=page] {border-inline-start:3px solid Highlight}
+ .icon-button,.button,button {border:1px solid ButtonText}
+}
+@media print {html{scroll-padding:0}.skip-link{display:none!important}}
