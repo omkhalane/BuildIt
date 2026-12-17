@@ -18,7 +18,7 @@ export async function importLeetcodeExport(f:FormData){
   const data=parseLeetcodeExport(JSON.parse(await file.text()));
   saved=await db().begin(async tx=>{
    const [session]=await tx`SELECT 1 FROM account_sessions WHERE github_id=${owner} AND generation::text=${s.user.sessionGeneration} FOR UPDATE`;if(!session)return false;
-   const [row]=await tx`SELECT draft FROM portfolios WHERE github_id=${owner} AND suspended_at IS NULL FOR UPDATE`;if(!row)return false;
+   const [row]=await tx`SELECT buildit_read_draft(portfolios) AS draft FROM portfolios WHERE github_id=${owner} AND suspended_at IS NULL FOR UPDATE`;if(!row)return false;
    const p=portfolioSchema.parse(row.draft);
    if(p.leetcode&&p.leetcode.metrics.handle!==data.handle)return false;
    const draft=portfolioSchema.parse({...p,leetcodeExport:data});
@@ -31,7 +31,7 @@ export async function removeLeetcodeExport(){
  const s=await auth();if(!s?.user.githubId)redirect("/login");const owner=s.user.githubId;
  await db().begin(async tx=>{
   const [session]=await tx`SELECT 1 FROM account_sessions WHERE github_id=${owner} AND generation::text=${s.user.sessionGeneration} FOR UPDATE`;if(!session)return;
-  const [row]=await tx`SELECT draft,published FROM portfolios WHERE github_id=${owner} AND suspended_at IS NULL FOR UPDATE`;if(!row)return;
+  const [row]=await tx`SELECT buildit_read_draft(portfolios) AS draft,buildit_read_published(portfolios) AS published FROM portfolios WHERE github_id=${owner} AND suspended_at IS NULL FOR UPDATE`;if(!row)return;
   const p=portfolioSchema.parse(row.draft),photo=p.leetcodeExport?.profile?.avatar;
   const strip=(value:unknown)=>{const x=portfolioSchema.parse(value);return {...x,leetcodeExport:null,avatar:photo&&x.avatar===photo?"":x.avatar}};
   await tx`UPDATE portfolios SET draft=${JSON.stringify(strip(p))}::text::jsonb,published=${row.published?JSON.stringify(strip(row.published)):null}::text::jsonb,updated_at=now() WHERE github_id=${owner}`;

@@ -18,7 +18,7 @@ All actual secrets belong in the operator's protected production environment fil
 
 ## Status
 
-/status measures public site endpoints from the browser and displays scheduled provider samples from /api/status. The Cloudflare scheduler runs /api/cron/status with its existing secret every ten minutes, rotating three provider probes per invocation. Samples expire after 30 days. Unsampled/stale services are unknown, never assumed healthy. This is not an independent uptime monitor: an outage of the entire hosting platform can also affect the status page. Synthetic samples do not prove a specific user's access, private CRUD, AI or billing health.
+/status measures public site endpoints from the browser and displays scheduled provider samples from /api/status. The Cloudflare scheduler runs /api/cron/status with its existing secret every thirty minutes, rotating three provider probes per invocation. Samples expire after 30 days. Unsampled/stale services are unknown, never assumed healthy. This is not an independent uptime monitor: an outage of the entire hosting platform can also affect the status page. Synthetic samples do not prove a specific user's access, private CRUD, AI or billing health.
 
 ## Release verification
 
@@ -40,3 +40,6 @@ The [community discussion](https://leetcode.com/discuss/post/1297705/is-there-pu
 ## Worker-compatible outbound request transport
 
 BuildIt uses `fetchWithoutRedirect` with `redirect: "manual"` and refuses redirect responses before forwarding any credentials. This supersedes the original pinned-date `fetch_redirect_error` proposal (PR #16). The status monitor exercises the real registry adapters, including their validation, rather than only raw HTTP responses; its results do not certify authenticated imports or scheduled refreshes.
+
+### Optional public repository event and installation access
+Set GITHUB_APP_WEBHOOKS_ENABLED=true only after configuring a distinct GITHUB_APP_WEBHOOK_SECRET and the public API token; signed event metadata is used only to mark opted-in accounts due. Set GITHUB_APP_INSTALLATION_IMPORT_ENABLED=true only after configuring the existing BuildIt Connect GitHub App and GITHUB_APP_PRIVATE_KEY_BASE64 for separate, ephemeral metadata-only installation tokens. No private repository content is imported; neither facility is on by default. Live consent, installation and callback verification remain required.

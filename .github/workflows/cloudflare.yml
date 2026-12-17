@@ -65,4 +65,5 @@ jobs:
           DATABASE_URL: postgresql://buildit:buildit_test@127.0.0.1:5432/buildit_test
         run: |
           node scripts/migrate.mjs
+          TEST_DATABASE=1 node scripts/media-mode.mjs --enable-test
           node scripts/cloudflare-smoke.mjs

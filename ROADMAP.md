@@ -1,4 +1,6 @@
-# Buildit development roadmap
+# BuildIt development roadmap (historical implementation log)
+
+The active prioritized plan is [Production roadmap](docs/PRODUCTION-ROADMAP.md).
 
 Status reflects committed source, not verified runtime.
 - [ ] Foundation: scaffold, SQL migrations and unit tests implemented; install, typecheck, database migration, unit/integration and production build checks passed on earlier commits; latest CI remains required.
@@ -76,7 +78,7 @@ No milestone complete until verified. No private data automatically published. P
 - Explicit accessible builder and resume controls and coherent theme transitions. Regression coverage includes verified/expired ranking fixtures, with cleanup in isolated demo database.
 - Latest CI remains the release gate; screenshot uploads are diagnostic and GitHub storage quota is an external constraint.
 
-## GetBuildIt Cloudflare release candidate
+## BuildIt Cloudflare release candidate
 - Canonical getbuildit.pages.dev, private versioned backend, Hyperdrive request isolation, static Next assets, same-origin Pages forwarding, restricted preview and scheduled imports.
 - Local deployment automation using existing user credentials with strict resource checks and no paid fallback. Native free AI with anonymous shared budget migration 036. LinkedIn portability and LeetCode automatic import unavailable at launch; KV cache binding reserved until privacy-safe design is verified.
 - Cloudflare compatibility CI, live account verification, manual OAuth and security review remain release gates.

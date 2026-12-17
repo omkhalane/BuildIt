@@ -1,1 +1,4 @@
-import {sampleStatus} from "../../../../lib/service-status";import {timingSafeEqual} from "node:crypto";import {demoEnabled} from "../../../../lib/demo-mode";export const runtime="nodejs";export async function GET(request:Request){const secret=process.env.CRON_SECRET??"";const a=Buffer.from(request.headers.get("authorization")??"");const b=Buffer.from("Bearer "+secret);if(secret.length<32||a.length!==b.length||!timingSafeEqual(a,b))return new Response("Unauthorized",{status:401});if(demoEnabled()||process.env.BUILDIT_CLOUDFLARE!=="1")return Response.json({attempted:0,completed:0});return Response.json(await sampleStatus(),{headers:{"Cache-Control":"no-store"}})}
+import {sampleStatus} from "../../../../lib/service-status";
+import {scheduledRefresh} from "../../../../lib/scheduled-refresh";
+export const runtime="nodejs";export const dynamic="force-dynamic";
+export async function GET(request:Request){return scheduledRefresh(request,"status",()=>process.env.BUILDIT_CLOUDFLARE==="1"?sampleStatus():Promise.resolve({attempted:0,completed:0}))}

@@ -24,7 +24,7 @@ export async function GET(request:Request){
   const career=mode==="portability"?await fetchLinkedInCareer(c,code):null;
   const profile=mode==="basic"?await fetchLinkedInProfile(c,code):null;
   const saved=await db().begin(async tx=>{
-   const [row]=await tx`SELECT draft FROM portfolios WHERE github_id=${id} AND suspended_at IS NULL FOR UPDATE`;if(!row)return "oauthFailed";
+   const [row]=await tx`SELECT buildit_read_draft(portfolios) AS draft FROM portfolios WHERE github_id=${id} AND suspended_at IS NULL FOR UPDATE`;if(!row)return "oauthFailed";
    const [stateRow]=await tx`DELETE FROM linkedin_oauth_states WHERE github_id=${id} AND state_hash=${hash} AND mode=${mode} AND consumed_at IS NOT NULL AND expires_at>now() RETURNING github_id`;if(!stateRow)return "oauthFailed";
    const p=portfolioSchema.parse(row.draft);
    if(career&&wouldLoseUnavailableCareerData(p.linkedin,career.unavailable))return "portabilityPending";

@@ -10,6 +10,6 @@ export async function issueGeneration(owner:string){
 }
 export async function validGeneration(owner:string,generation:unknown){
  if(typeof generation!=="string"||!/^[0-9a-f-]{36}$/i.test(generation))return false;
- const [row]=await db()`SELECT 1 FROM account_sessions WHERE github_id=${owner} AND generation::text=${generation}`;
+ const [row]=await db()`WITH touch AS (UPDATE account_sessions SET last_seen_on=(now() AT TIME ZONE 'UTC')::date WHERE github_id=${owner} AND generation::text=${generation} AND last_seen_on<(now() AT TIME ZONE 'UTC')::date RETURNING github_id) SELECT 1 FROM account_sessions WHERE github_id=${owner} AND generation::text=${generation}`;
  return Boolean(row);
 }

@@ -21,7 +21,7 @@ export async function saveSelectedGithubProjects(owner:string,generation:string,
  return db().begin(async tx=>{
   const [session]=await tx`SELECT 1 FROM account_sessions WHERE github_id=${owner} AND generation::text=${generation} FOR UPDATE`;
   if(!session)return false;
-  const [row]=await tx`SELECT draft FROM portfolios WHERE github_id=${owner} AND suspended_at IS NULL FOR UPDATE`;
+  const [row]=await tx`SELECT buildit_read_draft(portfolios) AS draft FROM portfolios WHERE github_id=${owner} AND suspended_at IS NULL FOR UPDATE`;
   if(!row)return false;
   if(appStateHash){
    const [state]=await tx`DELETE FROM github_app_oauth_states WHERE github_id=${owner} AND state_hash=${appStateHash} AND session_generation::text=${generation} AND consumed_at IS NOT NULL AND expires_at>now() RETURNING github_id`;
