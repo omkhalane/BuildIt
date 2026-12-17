@@ -9,7 +9,7 @@ Use these supplied, ready-to-upload assets for an open-source launch. All illust
 - [Scalable logo](../public/brand.svg)
 - [App icon, 512×512](../public/app-icon-512.png)
 - [Social profile avatar, 1024×1024](brand/social-avatar-1024x1024.png)
-- [Open Graph / general landscape, 1200×630](../public/social-card.png)
+- [Open Graph / general landscape, 1200×630](../public/social-card.png) — high-contrast “Create your portfolio” call-to-action. Regenerate only this card with `scripts/render-brand-media.py --social-only` and the local Inter font options.
 - Accent: #4122ED and #7046F5; deep ink #19152B; lavender #F0EAFF. Inter typography.
 
 ## Product Hunt
@@ -42,3 +42,20 @@ Use the [static thumbnail](product-hunt/product-hunt-thumbnail-240x240.png) or [
 **Description:** BuildIt is an open-source, GitHub-first developer identity and career workspace. Curate projects, showcase coding activity and skills, personalize a portfolio, and publish a link you control. Self-host, contribute or try the hosted experience.
 
 The production share image and icon set live under `public/`. The rest of this folder is repository-only to keep the runtime asset budget small. Source/generator files and contact sheets remain in the original launch-kit archive; the repository contains the finished distributable exports. See [notices](../NOTICE.md).
+
+
+## Signal campaign
+
+New ink-and-lavender campaign exports (the original launch kit above is retained):
+
+- [X header](signal/x-header-1500x500.png)
+- [LinkedIn personal cover](signal/linkedin-personal-cover-1584x396.png)
+- [Product Hunt cover](signal/product-hunt-cover-1270x760.png)
+- [Instagram square](signal/instagram-square-1080x1080.png)
+- [Crawlable 12-second illustrated walkthrough](../public/media/buildit-walkthrough.mp4)
+- [Updated 1200×630 social share card](../public/social-card.png)
+- [Workspace illustration](../public/media/buildit-workspace.webp)
+- [Portfolio illustration](../public/media/buildit-portfolio.webp)
+- [Visual builder illustration](../public/media/buildit-visual-builder.webp)
+
+The original product mark and existing icon set are preserved. Generate the new assets offline with `scripts/render-brand-media.py` (Pillow, Inter TTF and FFmpeg; no paid service). All data shown is fictional, and should be described as an illustrative product preview.

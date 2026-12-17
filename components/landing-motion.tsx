@@ -2,7 +2,7 @@
 import {useEffect,useRef,useTransition,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 
-const localRoutes=new Set(["/login","/showcase/demo","/explore","/privacy","/terms","/cookies"]);
+const localRoutes=new Set(["/login","/showcase/demo","/explore","/privacy","/terms","/cookies","/features","/showcase"]);
 export function LandingMotion({children}:{children:ReactNode}){
  const root=useRef<HTMLDivElement>(null);
  const router=useRouter();
@@ -42,14 +42,24 @@ export function LandingMotion({children}:{children:ReactNode}){
   host.addEventListener("click",onClick);host.addEventListener("keydown",onKey);
   const media=window.matchMedia("(prefers-reduced-motion: reduce)");
   let observer:IntersectionObserver|undefined;
+  const fine=window.matchMedia("(hover: hover) and (pointer: fine)");
+  const spot=(event:PointerEvent)=>{
+   if(media.matches||!fine.matches||!(event.target instanceof Element))return;
+   const card=event.target.closest<HTMLElement>(".v4-feature");if(!card)return;
+   const rect=card.getBoundingClientRect();
+   card.style.setProperty("--spot-x",event.clientX-rect.left+"px");
+   card.style.setProperty("--spot-y",event.clientY-rect.top+"px");
+  };
+  host.addEventListener("pointermove",spot,{passive:true});
   if(!media.matches){
    host.querySelectorAll<SVGPathElement>('.v4-linechart path[stroke="#7046f5"]').forEach(path=>{path.setAttribute("pathLength","1");path.setAttribute("data-v4-draw","")});
    if("IntersectionObserver" in window){
     observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add("v4-revealed");observer?.unobserve(entry.target)}}},{threshold:.08});
-    host.querySelectorAll(".v4-sectionhead,.v4-feature,.v4-networkwrap,.v4-step,.v4-faq,.v4-closing").forEach(el=>observer?.observe(el));
+    host.querySelectorAll(".v4-sectionhead,.v4-feature,.v4-networkwrap,.v4-step,.v4-faq,.v4-closing,.v4-film,.v4-providerband").forEach(el=>observer?.observe(el));
    }
   }
-  return()=>{host.removeEventListener("click",onClick);host.removeEventListener("keydown",onKey);observer?.disconnect()};
+  return()=>{host.removeEventListener("click",onClick);host.removeEventListener("keydown",onKey);host.removeEventListener("pointermove",spot);observer?.disconnect()};
  },[router,startTransition]);
  return <div id="buildit-v4" ref={root}><a href="#v4-main" className="v4-skip">Skip to content</a>{pending&&<div role="status" className="v4-route-loading"><i aria-hidden="true"/><span className="v4-sr">Loading page…</span></div>}{children}</div>
 }
+

@@ -35,3 +35,23 @@ curl -fsS https://getbuildit.pages.dev/BingSiteAuth.xml | cmp - verification/Bin
 Check HTTP 200 with no redirect for each proof path, correct MIME type, canonical URLs, index permissions, large image preview, mobile layout and image dimensions. Preview actual link shares in [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/), messaging apps and social sites. Monitor crawl/indexing, coverage and Core Web Vitals; do not simulate fake traffic, reviews or ratings.
 
 Official guidance: [Google ownership verification](https://support.google.com/webmasters/answer/9008080), [Google sitemap best practices](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), [Bing verification](https://www.bing.com/webmasters/help/add-and-verify-site-12184f8b), [Next.js Metadata](https://nextjs.org/docs/app/getting-started/metadata-and-og-images).
+
+
+## Signal design release — content, images and video
+
+- The homepage title and copy communicate BuildIt’s actual purpose: open-source developer portfolio builder, GitHub projects, coding activity and personal developer websites.
+- Crawlable feature documentation at `/features` links to the interactive product example, sign-in and the dedicated `/showcase` watch page. The latter has a lightweight 12-second illustrated MP4, visible poster, captions, a transcript, and matching VideoObject metadata. It does not describe fictional metrics as real adoption.
+- Both the main sitemap and independent `/marketing-sitemap.xml` include descriptive image URLs and the video sitemap extension. The independent sitemap remains available during a portfolio-database outage; local demo mode still lists no URLs. Both are advertised in robots.txt.
+- Existing search opt-in, discovery separation, published-only data, proof files and noindex rules stay intact. Never submit private drafts or the fictional example portfolio for indexing.
+- After deployment, inspect both sitemaps in Search Console and Bing Webmaster Tools; submit the marketing sitemap as well as the main profile sitemap. Use URL Inspection for /features and /showcase, and verify the video poster and content URLs are fetchable. Monitor image and video indexing reports, not just web clicks.
+- Track search intent with real queries: BuildIt developer portfolio, open-source developer portfolio builder, developer portfolio website, GitHub portfolio builder, software engineer portfolio, coding activity portfolio. Write useful answers for people; do not stuff variations into titles or generate doorway pages.
+
+## Ethical off-page discovery (zero-cost)
+
+1. Link the canonical hosted website, feature documentation and walkthrough from the GitHub README, release notes and official project profiles.
+2. Use the Signal campaign media for an original launch on Product Hunt, Show HN, relevant open-source communities and developer portfolios/directories that accept submissions. Adapt the message to each audience; no unsolicited mass posting.
+3. Publish useful original contributions: a practical guide to writing developer project case studies, a portfolio accessibility checklist, and transparent integration documentation. Share them only where relevant.
+4. Invite maintainers and actual users to review or demonstrate BuildIt voluntarily. Earn mentions and links by improving the product; do not purchase links, exchange backlinks, use fake accounts, or create artificial reviews.
+5. Measure branded/non-branded search impressions, clicks, indexed pages, image/video impressions, referrals and conversions weekly. Indexing and rank are determined by search engines and are never guaranteed.
+
+References: [Google images](https://developers.google.com/search/docs/appearance/google-images), [Google video SEO](https://developers.google.com/search/docs/appearance/video), [Google spam policies](https://developers.google.com/search/docs/essentials/spam-policies).
