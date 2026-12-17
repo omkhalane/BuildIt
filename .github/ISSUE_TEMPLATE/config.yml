@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/omkhalane/BuildIt/security/policy
+    about: Read the confidential disclosure process before reporting.
+  - name: Hosted service status
+    url: https://getbuildit.pages.dev/status
+    about: Check the status of BuildIt and its dependencies.

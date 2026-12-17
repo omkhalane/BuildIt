@@ -9,6 +9,8 @@ const base="http://127.0.0.1:8789";const sql=postgres(process.env.DATABASE_URL,{
 try{
  let ready=false;for(let i=0;i<90;i++){if(wrangler.exitCode!==null)throw Error("Worker exited");try{const r=await fetch(base+"/api/health",{signal:AbortSignal.timeout(3000)});if(r.ok&&(await r.json()).status==="ok"){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,1000))}
  assert.ok(ready,"Worker health/database connection failed");
+ for(const name of ["google4c8d5f6513525d5c.html","BingSiteAuth.xml"]){const proof=await fetch(base+"/"+name,{redirect:"manual"});assert.equal(proof.status,200,name);assert.equal(await proof.text(),readFileSync("verification/"+name,"utf8"),name);assert.ok(proof.headers.get("x-robots-tag")?.includes("noindex"))}
+ const manifest=await fetch(base+"/manifest.webmanifest",{redirect:"manual"});assert.equal(manifest.status,200);assert.equal((await manifest.json()).name,"BuildIt");
  for(const [path,marker] of [["/",'id="buildit-v4"'],["/login","Continue with GitHub"],["/showcase/demo","Fictional example"]]){const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,path);assert.ok((await r.text()).includes(marker),path)}
  const providers=await fetch(base+"/api/auth/providers",{redirect:"manual"});assert.equal(providers.status,200);const github=(await providers.json()).github;assert.equal(github.signinUrl,"https://getbuildit.pages.dev/api/auth/signin/github");assert.equal(github.callbackUrl,"https://getbuildit.pages.dev/api/auth/callback/github");
  const csrf=await fetch(base+"/api/auth/csrf",{redirect:"manual"});assert.equal(csrf.status,200);const {csrfToken}=await csrf.json();assert.ok(csrfToken);
