@@ -9,7 +9,7 @@ Use these supplied, ready-to-upload assets for an open-source launch. All illust
 - [Scalable logo](../public/brand.svg)
 - [App icon, 512×512](../public/app-icon-512.png)
 - [Social profile avatar, 1024×1024](brand/social-avatar-1024x1024.png)
-- [Open Graph / general landscape, 1200×630](../public/social-card.png)
+- [Open Graph / general landscape, 1200×630](../public/social-card.png) — high-contrast “Create your portfolio” call-to-action. Regenerate only this card with `scripts/render-brand-media.py --social-only` and the local Inter font options.
 - Accent: #4122ED and #7046F5; deep ink #19152B; lavender #F0EAFF. Inter typography.
 
 ## Product Hunt

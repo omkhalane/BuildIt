@@ -11,6 +11,7 @@ OUT = ROOT / "public" / "media"
 parser = argparse.ArgumentParser()
 parser.add_argument("--regular", required=True)
 parser.add_argument("--bold", required=True)
+parser.add_argument("--social-only", action="store_true", help="Regenerate only the Open Graph image")
 args = parser.parse_args()
 OUT.mkdir(parents=True, exist_ok=True)
 W,H=960,540
@@ -103,8 +104,9 @@ def builder():
     return im
 frames=[overview(),portfolio(),builder()]
 names=["buildit-workspace","buildit-portfolio","buildit-visual-builder"]
-for name,im in zip(names,frames):im.save(OUT/(name+".webp"),"WEBP",quality=80,method=6)
-frames[0].save(OUT/"buildit-walkthrough-poster.webp","WEBP",quality=77,method=6)
+if not args.social_only:
+    for name,im in zip(names,frames):im.save(OUT/(name+".webp"),"WEBP",quality=80,method=6)
+    frames[0].save(OUT/"buildit-walkthrough-poster.webp","WEBP",quality=77,method=6)
 # A branded social preview, designed specifically for a 1200×630 crop.
 im=background(1200,630);d=ImageDraw.Draw(im)
 mark(im,(62,54),55);txt(d,(132,56),"BuildIt",38,"#fff",True)
@@ -112,13 +114,17 @@ txt(d,(64,141),"Open-source developer portfolio builder",23,"#d9cfff",True)
 txt(d,(60,205),"Build more.",71,"#fff",True)
 txt(d,(60,289),"Show what",71,"#d4c7ff",True)
 txt(d,(60,374),"matters.",71,"#d4c7ff",True)
-txt(d,(65,511),"Code. Projects. Career. One portfolio.",23,"#f0eaff")
-txt(d,(65,557),"getbuildit.pages.dev",18,"#d9cfff")
+rect(d,(64,491,405,551),"#d9cfff",12)
+txt(d,(86,505),"Create your portfolio",26,"#201934",True)
+d.line((357,521,380,521),fill="#201934",width=3)
+d.line((369,510,380,521,369,532),fill="#201934",width=3,joint="curve")
+txt(d,(65,568),"getbuildit.pages.dev",18,"#d9cfff")
 mini=frames[1].crop((30,175,930,510)).resize((535,199),Image.Resampling.LANCZOS)
 rect(d,(630,228,1182,443),"#c4b4f1",14)
 im.paste(mini,(638,236))
 txt(d,(639,460),"Illustrated portfolio preview",14,"#e7dfff")
 im.save(ROOT/"public/social-card.png","PNG",optimize=True)
+if args.social_only: raise SystemExit(0)
 # 3 silent four-second scenes. Every claim is explained in the page transcript.
 with tempfile.TemporaryDirectory() as temp:
     temp=Path(temp)
