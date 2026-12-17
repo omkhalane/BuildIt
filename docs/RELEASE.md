@@ -1,14 +1,16 @@
-# Production release checklist
+# BuildIt release checklist
 
-Do not release until CI and an independent security review pass. Use a dedicated Vercel project owned by the intended team and separate preview/production databases. Never put credentials in GitHub source or chat.
+The supported hosted release path is Cloudflare. Use [deployment](DEPLOYMENT.md) and [Cloudflare operations](CLOUDFLARE.md).
 
-1. Configure DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_ID, AUTH_GITHUB_SECRET, APP_URL in Vercel. Register the GitHub callback at APP_URL/api/auth/callback/github.
-2. For a new database run npm run db:migrate. Existing manually migrated databases require operator reconciliation of migration records before using the runner; do not blindly rerun historical migrations. Back up and test recovery first.
-3. Connect omkhalane/BuildIt and require passing CI before promoting a production build. Verify GitHub OAuth, owner authorization, publish/unpublish, data export/delete, public routes, and mobile UI in staging.
-4. Set CRON_SECRET only if scheduling GET /api/cron/github; choose a frequency compatible with API quotas and hosting plan. Monitor failures.
-5. Optional billing is test-only. Configure separate Stripe test credentials and price; test signature verification, retries, duplicate delivery, entitlement and failed checkout. Live refunds/disputes, taxes, customer notices and production billing are not enabled.
-6. Optional AI requires OpenAI API key/model and approved test pass. Configure provider budgets.
-7. Optional domains: attach exact verified domain to Vercel, verify TLS, configure canonical APP_URL and CUSTOM_DOMAINS_ENABLED=true, then use operator activation. Custom hosts only render the public portfolio at /; login/dashboard/API are blocked. Renew ownership verification every 7 days. Remove hosting domains when detached. Validate host isolation on staging before enabling.
-8. Establish support/abuse response, logs, alerts, rate limits, privacy notices, backups, retention, incident response and rollback. Run full OAuth and browser E2E tests with isolated accounts. No public launch until these gates pass.
+- [ ] Exact merged main commit passed CI, Cloudflare compatibility, and static security workflows.
+- [ ] Review provider credentials and confirm existing free-tier account, Workers, Pages, Hyperdrive, Neon and KV resources. No new paid services.
+- [ ] Back up production PostgreSQL and verify the dump catalog; rehearse restore in a separate environment. Do not use demo fixtures.
+- [ ] Run the guarded `bash scripts/deploy-latest.sh` wrapper (or documented operator release path).
+- [ ] Verify expected release header, health, public/demo/guest routes, verification bytes, metadata, share image, robots and sitemap.
+- [ ] Confirm Google/Bing ownership and submit sitemap in their authorized dashboards. See [SEO](SEO.md).
+- [ ] Test real OAuth consent/callback, publish/unpublish, provider permissions, privacy settings, export/delete and mobile/keyboard flows with approved test accounts.
+- [ ] Review policy/retention/support, abuse and quota monitoring, and independent security findings before inviting users.
+- [ ] Keep normalized media activation opt-in, payments disabled, and no paid AI fallback. Remove unused backend versions only after the rollback window.
+- [ ] Retain previous Pages release and protected database backup for recovery.
 
-Review data retention for moderation holds and audit rows, document user appeals, and verify account deletion/re-registration behavior before opening registration. GitHub API sync uses stable numeric identity and public-only owner checks; configure only a least-privileged metadata credential if needed.
+A green automated test run is not a live production acceptance test. Never blindly reverse migrations. Restore only using an approved recovery plan.

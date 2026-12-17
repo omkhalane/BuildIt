@@ -30,5 +30,15 @@
     "@types/react-dom": "^19.0.0",
     "vitest": "^3.2.0",
     "drizzle-kit": "^0.31.0"
+  },
+  "description": "Open-source developer portfolio and career workspace",
+  "license": "MIT",
+  "homepage": "https://getbuildit.pages.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omkhalane/BuildIt.git"
+  },
+  "bugs": {
+    "url": "https://github.com/omkhalane/BuildIt/issues"
   }
 }

@@ -87,7 +87,7 @@ if(!existsSync(assets))throw new Error("Expected OpenNext static asset output mi
 mkdirSync(join(dist,"_next"),{recursive:true});cpSync(assets,join(dist,"_next/static"),{recursive:true});
 // Copy only known public files; exact route exclusions do not hide user portfolio routes.
 const publicFiles=[];
-function copyPublic(dir,relative=""){for(const item of readdirSync(dir,{withFileTypes:true})){const path=relative?relative+"/"+item.name:item.name;if(item.isDirectory())copyPublic(join(dir,item.name),path);else if(item.isFile()&&/\.(svg|png|jpg|jpeg|webp|avif|woff2)$/i.test(item.name)){mkdirSync(resolve(dist,path,".."),{recursive:true});cpSync(join(dir,item.name),join(dist,path));publicFiles.push("/"+path)}}}
+function copyPublic(dir,relative=""){for(const item of readdirSync(dir,{withFileTypes:true})){const path=relative?relative+"/"+item.name:item.name;if(item.isDirectory())copyPublic(join(dir,item.name),path);else if(item.isFile()&&/\.(svg|png|jpg|jpeg|webp|avif|woff2|ico)$/i.test(item.name)){mkdirSync(resolve(dist,path,".."),{recursive:true});cpSync(join(dir,item.name),join(dist,path));publicFiles.push("/"+path)}}}
 copyPublic(join(root,"public"));
 if(publicFiles.length>98)throw Error("Pages static asset route budget exceeded");
 json(join(dist,"_routes.json"),{version:1,include:["/*"],exclude:["/_next/static/*",...publicFiles]});
