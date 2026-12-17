@@ -5,7 +5,8 @@ All actual secrets belong in the operator's protected production environment fil
 | Provider | Official documentation / credential registration | Configuration and coverage |
 | --- | --- | --- |
 | GitHub | [OAuth scopes](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps), [REST](https://docs.github.com/en/rest), [GraphQL](https://docs.github.com/en/graphql), [OAuth apps](https://github.com/settings/developers) | AUTH_GITHUB_ID, AUTH_GITHUB_SECRET; callback https://getbuildit.pages.dev/api/auth/callback/github. Reconnect to obtain a new session token. Optional GITHUB_PUBLIC_API_TOKEN for scheduled public metadata. Repository imports, public activity, contribution calendar and aggregate contribution breakdown. No automatic private imports. |
-| Codeforces | [API](https://codeforces.com/apiHelp), [API keys](https://codeforces.com/settings/api) | CODEFORCES_API_KEY and CODEFORCES_API_SECRET, optional pair. Signed requests, shared rate admission, public profile and existing coding stats and contests. |
+| Codeforces | [API](https://codeforces.com/apiHelp), [API keys](https://codeforces.com/settings/api) | CODEFORCES_API_KEY and CODEFORCES_API_SECRET, optional pair. Signed requests, shared rate admission, public profile and existing coding stats. |
+| Eventio | [Calendar](https://www.event-io.me/calendar), [API source](https://github.com/omkhalane/eventio) | Public upcoming-event feed; no credentials or new infrastructure. Platform filtering and calendar exports share the same feed. |
 | DEV / Forem | [API](https://developers.forem.com/api), [Settings](https://dev.to/settings/extensions) | Optional DEV_API_KEY. Public profile/articles, not private drafts. |
 | Codewars | [API](https://dev.codewars.com/) | No key required. Public profile, rank, honor and challenge statistics. |
 | GitLab | [API authentication](https://docs.gitlab.com/api/rest/authentication/), [OAuth](https://docs.gitlab.com/api/oauth2/), [Applications](https://gitlab.com/-/user_settings/applications) | GITLAB_CLIENT_ID and GITLAB_CLIENT_SECRET. Confidential app, read_api scope, redirect https://getbuildit.pages.dev/api/gitlab/callback. One-time verified public project import, PKCE, no retained OAuth token. |
@@ -40,3 +41,4 @@ The [community discussion](https://leetcode.com/discuss/post/1297705/is-there-pu
 ## Worker-compatible outbound request transport
 
 BuildIt uses `fetchWithoutRedirect` with `redirect: "manual"` and refuses redirect responses before forwarding any credentials. This supersedes the original pinned-date `fetch_redirect_error` proposal (PR #16). The status monitor exercises the real registry adapters, including their validation, rather than only raw HTTP responses; its results do not certify authenticated imports or scheduled refreshes.
+

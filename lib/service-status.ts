@@ -7,7 +7,7 @@ import {safeServiceLog} from "./service-log";
 const probes=[
  ["GitHub public repositories",()=>publicRepositoryPage("583231",1)],
  ["Codeforces profile",()=>codeforces("tourist")],
- ["Codeforces contests",()=>upcomingContests()],
+ ["Eventio calendar",()=>upcomingContests()],
  ["DEV Community",()=>devArticles("ben")],
  ["Codewars",()=>codewars("g964")],
  ["GitLab public API",()=>fetchJson(new URL("https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab"))],
@@ -32,3 +32,4 @@ export async function statusHistory(){
  const history=await db()`SELECT service,to_char(checked_at AT TIME ZONE 'UTC','YYYY-MM-DD') AS day,count(*)::int AS total,count(*) FILTER (WHERE healthy)::int AS passed FROM service_status_samples WHERE checked_at>=now()-interval '30 days' GROUP BY service,day ORDER BY day`;
  return probes.map(([service])=>{const row=latest.find(r=>r.service===service);const fresh=row&&Date.now()-new Date(String(row.checked_at)).getTime()<90*60000;return {service,state:fresh?(row.healthy?"operational":"degraded"):"unknown",checkedAt:row?.checked_at??null,latencyMs:row?.latency_ms??null,days:history.filter(r=>r.service===service).map(r=>({day:r.day,total:r.total,passed:r.passed}))}});
 }
+
