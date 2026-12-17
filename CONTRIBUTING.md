@@ -10,6 +10,20 @@ Thanks for helping make developer portfolios more useful, accessible and trustwo
 4. Start with `./run.sh --demo` for a credential-free fictional workspace or `./run.sh` for your own local OAuth app. Never use a production database.
 5. Make a focused change. Add tests for behavior and regressions, document configuration changes, and keep existing accessibility and data/consent guarantees.
 
+## Help ship a coming-soon feature
+
+The normal hosted workspace intentionally pauses the unfinished prototypes. Start with the isolated local demo (`./run.sh --demo`) to explore their existing implementations without real user data or provider credentials.
+
+| Feature area | Implementation |
+| --- | --- |
+| Resume variants, job tracker and AI writing | [Resumes](app/dashboard/resumes), [Jobs](app/dashboard/jobs), [AI](app/dashboard/ai) |
+| Credential evidence, recommendations and contact | [Credentials](app/dashboard/credentials), [Testimonials](app/dashboard/testimonials), [Inbox](app/dashboard/inbox) |
+| Coding leaderboards, comparison and goals | [Leaderboard](app/dashboard/leaderboard), [Comparison](app/dashboard/compare), [Goals](app/dashboard/goals) |
+| Campus, placements and talent | [Campus](app/dashboard/campus), [Placements](app/dashboard/campus/placements), [Talent](app/dashboard/talent) |
+| Custom domains and account plans | [Domains](app/dashboard/domains), [Billing](app/dashboard/billing) |
+
+Before proposing live availability, document the failure modes, validate permissions and consent, test the complete workflow with isolated fixtures, and include accessibility, error-state and regression coverage. Discuss release readiness in an [issue](https://github.com/omkhalane/BuildIt/issues/new/choose); do not remove the availability gate just to expose a prototype. The feature registry lives in [workspace-release.ts](lib/workspace-release.ts).
+
 ## Checks
 
 ```bash

@@ -1,7 +1,8 @@
 import {describe,it,expect} from "vitest";
 import {workspaceGroups} from "./workspace-navigation";
 describe("workspace navigation",()=>{
- const basic={admin:false,recruiter:false,campus:false};
+ const basic={admin:false,recruiter:false,campus:false,prototypeMode:true};
  it("provides six core areas without inaccessible recruiter and placement links",()=>{const groups=workspaceGroups(basic);expect(groups.map(g=>g.title)).toEqual(["Overview","Portfolio","Activity","Career","Connections","Settings"]);const paths=groups.flatMap(g=>g.items.map(i=>i.href));expect(paths).toContain("/dashboard/campus");expect(paths).not.toContain("/dashboard/talent");expect(paths).not.toContain("/dashboard/campus/placements");expect(new Set(paths).size).toBe(paths.length)});
  it("exposes pilots only when relevant",()=>{const groups=workspaceGroups({...basic,recruiter:true,campus:true});const paths=groups.flatMap(g=>g.items.map(i=>i.href));expect(paths).toContain("/dashboard/talent");expect(paths).toContain("/dashboard/campus/placements");expect(paths).toContain("/dashboard/campus/leaderboard");expect(new Set(paths).size).toBe(paths.length)});
+ it("labels paused features for normal accounts and never exposes operator console",()=>{const items=workspaceGroups({...basic,admin:true,prototypeMode:false}).flatMap(g=>g.items);expect(items.find(i=>i.href==="/dashboard/jobs")?.comingSoon).toBe(true);expect(items.find(i=>i.href==="/dashboard/leaderboard")?.comingSoon).toBe(true);expect(items.find(i=>i.href==="/dashboard")?.comingSoon).toBe(false);expect(items.find(i=>i.href==="/dashboard/talent")?.comingSoon).toBe(true);expect(items.some(i=>i.href==="/dashboard/admin")).toBe(false)});
 });

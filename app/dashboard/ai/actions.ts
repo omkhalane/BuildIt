@@ -4,6 +4,7 @@ import {fetchWithoutRedirect} from "../../../lib/provider-http";
 import {auth} from "../../../auth";import {db} from "../../../lib/db";import {portfolioSchema,publicSnapshot} from "../../../lib/portfolio";import {z} from "zod";import {boundedText} from "../../../lib/bounded-body";import {demoEnabled} from "../../../lib/demo-mode";import {cloudflareScope} from "../../../lib/cloudflare-context";import {freeAIModel,freeAIDailyLimit,freeAIUserLimit,writingInput,freeAIText} from "../../../lib/free-ai";
 export async function generateBio(_previous:{text:string;error:string},form:FormData):Promise<{text:string;error:string}>{
  const fail=(error:string)=>({text:"",error});const s=await auth();if(!s?.user.githubId)return fail("Sign in required.");
+ if(!demoEnabled())return fail("AI writing is coming soon. Visit the feature page to contribute.");
  const free=process.env.BUILDIT_CLOUDFLARE==="1",ai=free?cloudflareScope()?.ai:undefined;
  if(demoEnabled()||(free?!ai:!process.env.OPENAI_API_KEY||!process.env.OPENAI_MODEL))return fail("AI is not configured.");
  if(form.get("consent")!=="yes")return fail("Confirm data sharing first.");

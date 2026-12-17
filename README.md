@@ -36,7 +36,7 @@ BuildIt is built for students, software engineers, competitive programmers, open
 
 - **Show the work, not just the résumé.** Highlight real projects, case studies, skills, publications and technical activity.
 - **Build a personal website without starting from scratch.** Choose a portfolio template, customize the design, preview it on different devices and publish a shareable link.
-- **Keep career organization in one workspace.** Track applications, resumes, learning goals, coding progress and upcoming contests.
+- **Keep career organization in one workspace.** Review coding progress and upcoming contests. Application tracking, resume variants and learning goals are planned.
 - **Own the experience.** Keep drafts private, choose what becomes public, export your information, or run your own instance.
 
 ## Explore the product
@@ -52,7 +52,7 @@ BuildIt is built for students, software engineers, competitive programmers, open
     <td width="50%">
       <a href="https://getbuildit.pages.dev/features"><img src="public/media/buildit-workspace.webp" alt="Illustrated private developer workspace with activity charts and project stats" width="480" /></a>
       <h3>Developer workspace</h3>
-      <p>Review projects and coding activity, track applications, manage sources and prepare your next publication.</p>
+      <p>Review projects and coding activity, manage sources and prepare your next publication. Career tools are planned.</p>
       <a href="https://getbuildit.pages.dev/features">Explore the features →</a>
     </td>
   </tr>
@@ -82,10 +82,23 @@ Each template combines the same portfolio content with a different visual compos
 | **Coding insights** | Explore supported activity calendars, contribution counts, problem-solving progress, ratings, rankings and language or topic breakdowns. |
 | **Developer identity** | Bring public account and package metadata together with clear distinctions between verified account control, public imports and self-reported information. |
 | **Visual customization** | Five templates, colors, typography, density, backgrounds, section ordering, visibility and responsive previews. |
-| **Career workspace** | Manage employment, education, credentials, printable resumes, resume variants, job applications, goals and inquiries. |
+| **Career workspace** | Manage profile experience, education and certifications, and share a printable profile resume. Advanced career tools are coming soon. |
 | **Contests and events** | Discover upcoming programming events through the [Eventio calendar](https://www.event-io.me/calendar), filter by platform, and export calendar files. |
 | **Share and discover** | Publish your developer website, share a profile card, opt into discovery and search indexing, and manage your publication history. |
 | **Privacy and control** | Private drafts, deliberate publication, source removal, visibility settings, data export, account deletion and self-hosting. |
+
+### Coming soon — contribute to the roadmap
+
+The hosted workspace prioritizes the core portfolio, publishing, coding imports, contest calendar, and privacy controls. The following prototypes are **not available in the live workspace** yet:
+
+| Area | Planned features |
+| --- | --- |
+| Career | Resume builder, job tracker, AI writing, credential evidence, testimonials, and inbox |
+| Activity | Leaderboard, developer comparison, and coding goals |
+| Campus and talent | Campus community, campus leaderboard, placements, and recruiter talent pilot |
+| Account | Custom domains and paid account plans |
+
+Each planned page links to [CONTRIBUTING.md](CONTRIBUTING.md), its implementation and GitHub issues. Contributors can exercise existing prototypes using the isolated local demo. Live availability requires validation and an explicit release; the private moderation console is not part of the user workspace.
 
 ## Integrations
 
