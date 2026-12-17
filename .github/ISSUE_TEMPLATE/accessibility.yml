@@ -1,0 +1,49 @@
+{
+  "name": "Accessibility and UI issue",
+  "description": "Report usability, responsive layout or accessibility problems.",
+  "title": "[UI] ",
+  "labels": [
+    "accessibility"
+  ],
+  "body": [
+    {
+      "type": "markdown",
+      "attributes": {
+        "value": "Search existing issues first. Never share credentials, tokens, personal data or security vulnerabilities. See the [security policy](https://github.com/omkhalane/BuildIt/security/policy) for confidential reporting."
+      }
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "Affected page",
+        "description": "Route, component and theme."
+      },
+      "validations": {
+        "required": true
+      },
+      "id": "field_0"
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "Problem and expected behavior",
+        "description": "Include steps, keyboard or assistive technology details if relevant."
+      },
+      "validations": {
+        "required": true
+      },
+      "id": "field_1"
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "Environment and evidence",
+        "description": "Browser, device, viewport and redacted screenshots."
+      },
+      "validations": {
+        "required": false
+      },
+      "id": "field_2"
+    }
+  ]
+}
