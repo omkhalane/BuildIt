@@ -17,7 +17,9 @@ An open-source, GitHub-first developer portfolio and career workspace. Turn your
 
 </div>
 
-![BuildIt product illustration — example data, not live user metrics](public/social-card.png)
+![BuildIt open-source developer portfolio builder — illustrated product preview](public/social-card.png)
+
+[Explore portfolio builder features](https://getbuildit.pages.dev/features) · [Watch the illustrated product walkthrough](https://getbuildit.pages.dev/showcase) · [View an interactive example portfolio](https://getbuildit.pages.dev/showcase/demo)
 
 ## What you can build
 
@@ -113,3 +115,4 @@ BuildIt welcomes improvements to accessibility, documentation, tests, provider a
 The official product name is **BuildIt**. The domain identifier is `getbuildit.pages.dev`. Download the [launch gallery, social assets and brand guide](media/README.md). All example metrics in the marketing artwork are fictional.
 
 The application source is licensed under the [MIT License](LICENSE). Third-party fonts and marks retain their own licenses; see [NOTICE.md](NOTICE.md). Open-source licensing does not grant permission to impersonate the hosted service or imply official endorsement.
+

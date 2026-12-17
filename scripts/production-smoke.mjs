@@ -6,7 +6,7 @@ const verificationFiles=["google4c8d5f6513525d5c.html","BingSiteAuth.xml"];
 
 const publicChecks=[
  ["/",200,"text/html",'id="buildit-v4"'],["/login",200,"text/html","Continue with GitHub"],["/explore",200,"text/html","Explore developers"],
- ["/showcase/demo",200,"text/html","Fictional example"],["/privacy",200,"text/html"],["/cookies",200,"text/html"],["/terms",200,"text/html"],
+ ["/features",200,"text/html","A personal website for the work you do."],["/showcase",200,"text/html","Walkthrough transcript"],["/marketing-sitemap.xml",200,"application/xml","<video:video>"],["/media/buildit-walkthrough.mp4",200,"video/mp4"],["/media/buildit-walkthrough-poster.webp",200,"image/webp"],["/showcase/demo",200,"text/html","Fictional example"],["/privacy",200,"text/html"],["/cookies",200,"text/html"],["/terms",200,"text/html"],
  ["/robots.txt",200,"text/plain","Sitemap: "+canonicalOrigin+"/sitemap.xml"],["/sitemap.xml",200,"application/xml","<urlset"],["/rss.xml",200,"application/rss+xml","<rss"],["/llms.txt",200,"text/plain"],
  ["/brand.svg",200,"image/svg+xml"],["/brand.webp",200,"image/webp"],["/social-card.png",200,"image/png"],["/api/health",200,"application/json"]
 ];
@@ -33,3 +33,4 @@ export async function productionChecks({expectedRelease,fetcher=fetch,log=consol
  return results;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)try{await productionChecks({full:true})}catch(error){console.error(error.message);process.exitCode=1}
+
