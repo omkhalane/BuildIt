@@ -1,0 +1,15 @@
+title = "BuildIt credential detection"
+[extend]
+useDefault = true
+
+# Only verified migration filename literals, not arbitrary content on this path.
+[[allowlists]]
+description = "Verified SQL migration filenames"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^(\./)?lib/migration-manifest\.ts$''']
+regexTarget = "line"
+regexes = [
+  '''^export const expectedMigrations=\["[0-9]{3}_[a-z0-9_]+\.sql"(,"[0-9]{3}_[a-z0-9_]+\.sql")*\] as const;\s*$''',
+  '''^\s*"(019_wakatime_oauth|024_credential_reviews)\.sql",?\s*$'''
+]

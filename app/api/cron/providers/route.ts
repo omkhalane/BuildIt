@@ -1,3 +1,4 @@
-import {timingSafeEqual} from "node:crypto";import {refreshDueProviders} from "../../../../lib/provider-refresh";
+import {scheduledRefresh} from "../../../../lib/scheduled-refresh";
+import {refreshDueProviders} from "../../../../lib/provider-refresh";
 export const runtime="nodejs";export const maxDuration=60;export const dynamic="force-dynamic";
-export async function GET(request:Request){const secret=process.env.CRON_SECRET??"",value=request.headers.get("authorization")??"";const a=Buffer.from(value),b=Buffer.from("Bearer "+secret);if(secret.length<32||a.length!==b.length||!timingSafeEqual(a,b))return new Response("Unauthorized",{status:401});return Response.json(await refreshDueProviders(),{headers:{"Cache-Control":"no-store"}})}
+export async function GET(request:Request){return scheduledRefresh(request,"providers",()=>refreshDueProviders())}

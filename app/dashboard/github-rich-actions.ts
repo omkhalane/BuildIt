@@ -32,7 +32,7 @@ export async function refreshGithubInsights(_previous:State,f:FormData):Promise<
  try{const data=await fetchGithubInsights(owner,s.user.githubLogin);
   const changed=await db().begin(async tx=>{
    const [session]=await tx`SELECT 1 FROM account_sessions WHERE github_id=${owner} AND generation::text=${s.user.sessionGeneration} FOR UPDATE`;if(!session)return false;
-   const [r]=await tx`SELECT draft FROM portfolios WHERE github_id=${owner} AND github_insights_attempt_at=${allowed.github_insights_attempt_at} AND suspended_at IS NULL FOR UPDATE`;if(!r)return false;
+   const [r]=await tx`SELECT buildit_read_draft(portfolios) AS draft FROM portfolios WHERE github_id=${owner} AND github_insights_attempt_at=${allowed.github_insights_attempt_at} AND suspended_at IS NULL FOR UPDATE`;if(!r)return false;
    const p=portfolioSchema.parse(r.draft);
    await tx`UPDATE portfolios SET draft=${JSON.stringify(portfolioSchema.parse({...p,githubInsights:{...data,visible:p.githubInsights?.visible??false}}))}::text::jsonb,updated_at=now() WHERE github_id=${owner}`;return true
   });revalidatePath("/dashboard/activity");return {ok:changed,message:changed?"Public PR history imported. Choose visibility and publish.":"Import expired. Retry."}
@@ -54,7 +54,7 @@ export async function refreshGithubAchievements(_previous:State,f:FormData):Prom
  try{const data=await fetchPublicAchievements(s.user.githubLogin);
   const changed=await db().begin(async tx=>{
    const [session]=await tx`SELECT 1 FROM account_sessions WHERE github_id=${owner} AND generation::text=${s.user.sessionGeneration} FOR UPDATE`;if(!session)return false;
-   const [r]=await tx`SELECT draft FROM portfolios WHERE github_id=${owner} AND github_achievements_attempt_at=${allowed.github_achievements_attempt_at} AND suspended_at IS NULL FOR UPDATE`;if(!r)return false;
+   const [r]=await tx`SELECT buildit_read_draft(portfolios) AS draft FROM portfolios WHERE github_id=${owner} AND github_achievements_attempt_at=${allowed.github_achievements_attempt_at} AND suspended_at IS NULL FOR UPDATE`;if(!r)return false;
    const p=portfolioSchema.parse(r.draft);await tx`UPDATE portfolios SET draft=${JSON.stringify(portfolioSchema.parse({...p,githubAchievements:data,githubAchievementsVisible:p.githubAchievementsVisible??false}))}::text::jsonb,updated_at=now() WHERE github_id=${owner}`;return true
   });revalidatePath("/dashboard/activity");return {ok:changed,message:changed?"Recognized public achievements imported. Publish to share.":"Import expired. Retry."}
  }catch(error){return failure(error,"Public achievement markup is unavailable or unrecognized. Existing badges are unchanged; see the GitHub profile link.")}

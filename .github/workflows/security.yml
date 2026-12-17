@@ -1,0 +1,54 @@
+name: Independent static security checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install pinned Gitleaks release and verify published checksum
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          cd "$tmp"
+          version=8.30.1
+          archive="gitleaks_${version}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${version}"
+          curl --fail --silent --show-error --location --retry 3 "$base/$archive" -o "$archive"
+          curl --fail --silent --show-error --location --retry 3 "$base/gitleaks_${version}_checksums.txt" -o checksums.txt
+          grep -E "[[:space:]]+\\*?${archive}$" checksums.txt | sha256sum --check --strict
+          tar -xzf "$archive" gitleaks
+          install -m 0755 gitleaks "$RUNNER_TEMP/gitleaks"
+      - name: Gitleaks source and history scan (fully redacted)
+        run: |
+          set -euo pipefail
+          result=0
+          for mode in dir git; do
+            report="$RUNNER_TEMP/gitleaks-$mode.json"
+            "$RUNNER_TEMP/gitleaks" "$mode" . --config .gitleaks.toml --redact=100 --no-banner --report-format json --report-path "$report" || result=1
+            if test -f "$report"; then
+              python3 -c 'import json,sys; print(json.dumps([{k:f.get(k) for k in ("RuleID","File","StartLine","Commit","Fingerprint")} for f in json.load(open(sys.argv[1]))],indent=2))' "$report"
+              rm -f "$report"
+            fi
+          done
+          exit "$result"
+      - name: Semgrep Community Edition (high severity, local scan)
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/semgrep-venv"
+          "$RUNNER_TEMP/semgrep-venv/bin/pip" install --disable-pip-version-check "semgrep==1.162.0"
+          "$RUNNER_TEMP/semgrep-venv/bin/semgrep" scan --config p/owasp-top-ten --config p/typescript --severity ERROR --error --metrics=off --disable-version-check --exclude "*.test.*" --exclude "package-lock.json" app lib cloudflare auth.ts

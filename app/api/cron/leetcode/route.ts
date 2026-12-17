@@ -1,1 +1,4 @@
-import {timingSafeEqual} from "node:crypto";import {refreshDueLeetcode} from "../../../../lib/leetcode-connection";export const runtime="nodejs";export const maxDuration=60;export const dynamic="force-dynamic";export async function GET(r:Request){const s=process.env.CRON_SECRET??"",a=Buffer.from(r.headers.get("authorization")??""),b=Buffer.from("Bearer "+s);if(s.length<32||a.length!==b.length||!timingSafeEqual(a,b))return new Response("Unauthorized",{status:401});return Response.json(await refreshDueLeetcode(),{headers:{"Cache-Control":"no-store"}})}
+import {scheduledRefresh} from "../../../../lib/scheduled-refresh";
+import {refreshDueLeetcode} from "../../../../lib/leetcode-connection";
+export const runtime="nodejs";export const maxDuration=60;export const dynamic="force-dynamic";
+export async function GET(request:Request){return scheduledRefresh(request,"leetcode",()=>refreshDueLeetcode())}

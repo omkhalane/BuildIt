@@ -47,7 +47,8 @@ try{
  }
  await sql`UPDATE portfolios SET published=NULL WHERE github_id=${owner}`;assert.equal((await get("/"+username+"/card")).status,404);assert.equal((await get("/"+username+"/media/avatar")).status,404);assert.ok(!(await (await get("/sitemap.xml")).text()).includes("/"+username));await sql`DELETE FROM portfolios WHERE github_id IN (${owner},${privateOwner})`;
  await sql`DELETE FROM account_sessions WHERE github_id IN (${owner},${privateOwner})`;const revoked=await get("/dashboard",cookie);assert.ok([302,303,307,308].includes(revoked.status));assert.ok(revoked.headers.get("location")?.includes("/login"));const dash=await fetch(base+"/dashboard",{redirect:"manual"});assert.ok([302,303,307,308].includes(dash.status));assert.ok(dash.headers.get("location")?.includes("/login"));
- assert.equal((await fetch(base+"/api/cron/github",{redirect:"manual"})).status,401);
+ assert.equal((await fetch(base+"/api/cron/github",{redirect:"manual"})).status,401);assert.equal((await fetch(base+"/api/cron/plan",{redirect:"manual"})).status,401);const plan=await fetch(base+"/api/cron/plan",{headers:{Authorization:"Bearer ci-only-cron-secret-abcdef1234567890"}});assert.equal(plan.status,200);assert.ok(Array.isArray((await plan.json()).adapters));
+ assert.equal((await fetch(base+"/api/github/webhook",{method:"POST",body:"{}"})).status,404);
  // Real public GitHub data, actual Worker fetch, normalization and isolated PostgreSQL persistence.
  // No production secrets, accounts, private repositories or external mutations.
  const githubFixture=makeDemo().profile;githubFixture.githubLogin="octocat";githubFixture.name="GitHub pipeline fixture";githubFixture.projects=[];

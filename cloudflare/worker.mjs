@@ -1,7 +1,7 @@
 // OpenNext generates this module at build time. Do not import it into the Node application.
 import handler from "../.open-next/worker.js";
 import {runCloudflareScope} from "../lib/cloudflare-context.ts";
-import {cronPath,canonicalOrigin} from "./policy.mjs";
+import {canonicalOrigin} from "./policy.mjs";
 const unavailable=()=>new Response("Service temporarily unavailable",{status:503,headers:{"Cache-Control":"no-store"}});
 async function serve(request,env,ctx){
  const url=new URL(request.url);if(url.origin!==canonicalOrigin){if(env.BUILDIT_CF_LOCAL_TEST==="1"&&url.origin==="http://127.0.0.1:8789")request=new Request(canonicalOrigin+url.pathname+url.search,request);else return new Response("Not found",{status:404})}
@@ -20,13 +20,5 @@ async function serve(request,env,ctx){
   return new Response(stream,{status:response.status,statusText:response.statusText,headers:response.headers})
  })}catch(error){close();const type=error&&typeof error.name==="string"&&/^[A-Za-z][A-Za-z0-9_]{0,50}$/.test(error.name)?error.name:"Error";const code=error&&typeof error.code==="string"&&/^[A-Z0-9_]{1,35}$/.test(error.code)?error.code:"";console.error("[buildit-worker]",type,code);return unavailable()}
 }
-export default {
- fetch:serve,
- async scheduled(event,env,ctx){
-  if(env.BUILDIT_SCHEDULED_REFRESH!=="true"||typeof env.CRON_SECRET!=="string"||env.CRON_SECRET.length<32)return;
-  const path=cronPath(event.scheduledTime);const request=new Request(canonicalOrigin+path,{headers:{Authorization:"Bearer "+env.CRON_SECRET}});
-  const result=await serve(request,env,ctx);
-  await result.arrayBuffer();
-  if(!result.ok)console.error("Scheduled import failed",path,result.status)
- }
-};
+// Scheduling belongs exclusively to getbuildit-scheduler.
+export default {fetch:serve};

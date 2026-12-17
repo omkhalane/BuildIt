@@ -1,0 +1,9 @@
+# Verified historical migration filename array, no credential content.
+71dfed9de498942c77bcf92d9d1f63ee06bb0cfc:lib/migration-manifest.ts:generic-api-key:2
+# Verified old multiline migration filename literals (not credentials).
+d37c8a54b5704f7ec96f497babc6e207b86f5ae9:lib/migration-manifest.ts:generic-api-key:21
+d37c8a54b5704f7ec96f497babc6e207b86f5ae9:lib/migration-manifest.ts:generic-api-key:26
+
+# Exact source fingerprints for the two verified literal SQL filenames on individual lines.
+lib/migration-manifest.ts:generic-api-key:21
+lib/migration-manifest.ts:generic-api-key:26
