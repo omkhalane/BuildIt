@@ -1,0 +1,38 @@
+{
+  "name": "Documentation improvement",
+  "description": "Report missing, incorrect or unclear documentation.",
+  "title": "[Docs] ",
+  "labels": [
+    "documentation"
+  ],
+  "body": [
+    {
+      "type": "markdown",
+      "attributes": {
+        "value": "Search existing issues first. Never share credentials, tokens, personal data or security vulnerabilities. See the [security policy](https://github.com/omkhalane/BuildIt/security/policy) for confidential reporting."
+      }
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "Affected documentation",
+        "description": "Link or file path."
+      },
+      "validations": {
+        "required": true
+      },
+      "id": "field_0"
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "Suggested improvement",
+        "description": "Explain what is missing or incorrect."
+      },
+      "validations": {
+        "required": true
+      },
+      "id": "field_1"
+    }
+  ]
+}
