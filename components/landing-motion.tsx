@@ -21,7 +21,7 @@ export function LandingMotion({children}:{children:ReactNode}){
   const onClick=(event:MouseEvent)=>{
    if(!(event.target instanceof Element))return;
    const target=event.target;
-   const view=target.closest<HTMLElement>("[data-view]");if(view?.dataset.view)selectView(view.dataset.view);
+   const view=target.closest<HTMLElement>("[data-view]");if(view?.dataset.view){selectView(view.dataset.view);if(view.closest(".v4-view"))host.querySelector<HTMLElement>("#view-"+view.dataset.view)?.focus()}
    const theme=target.closest<HTMLButtonElement>("[data-v4-template]");
    if(theme?.dataset.v4Template&&preview){preview.dataset.v4PreviewTemplate=theme.dataset.v4Template;host.querySelectorAll("[data-v4-template]").forEach(b=>b.setAttribute("aria-pressed",String(b===theme)))}
    const color=target.closest<HTMLButtonElement>("[data-v4-color]");

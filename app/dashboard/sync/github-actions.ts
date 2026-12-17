@@ -1,7 +1,7 @@
 "use server";import {auth} from "../../../auth";import {db} from "../../../lib/db";import {redirect} from "next/navigation";import {revalidatePath} from "next/cache";
 export async function saveGithubRefresh(f:FormData){const s=await auth();if(!s?.user.githubId)redirect("/login");const owner=s.user.githubId;await db()`UPDATE portfolios SET activity_auto_sync=${f.get("activity")==="yes"},calendar_auto_sync=${f.get("calendar")==="yes"&&Boolean(process.env.GITHUB_PUBLIC_API_TOKEN)} WHERE github_id=${owner} AND suspended_at IS NULL`;revalidatePath("/dashboard/sync")}
 
-import {githubAppConfig,installedPublicProjects,mergeInstalledProjects} from "../../../lib/github-app";
+import {githubInstallationConfig,installedPublicProjects,mergeInstalledProjects} from "../../../lib/github-installation";
 import {portfolioSchema} from "../../../lib/portfolio";
 import {admitDailyBudget} from "../../../lib/resource-budget";
 export async function importGithubInstallation(){
@@ -9,7 +9,7 @@ export async function importGithubInstallation(){
  const owner=s.user.githubId,login=s.user.githubLogin;
  let outcome="failed";
  try{
-  if(!githubAppConfig())outcome="setup";
+  if(!githubInstallationConfig())outcome="setup";
   else{
    const [admitted]=await db()`UPDATE portfolios SET github_app_attempted_at=now() WHERE github_id=${owner} AND suspended_at IS NULL AND (github_app_attempted_at IS NULL OR github_app_attempted_at<now()-interval '2 minutes') RETURNING github_id`;
    if(!admitted||!await admitDailyBudget("github-app"))outcome="wait";

@@ -7,7 +7,7 @@ export async function mediaMode(sql,enabled){
   await tx`SET LOCAL statement_timeout='120s'`;
   await tx`LOCK TABLE portfolios,portfolio_versions IN SHARE ROW EXCLUSIVE MODE`;
   const [current]=await tx`SELECT normalized FROM portfolio_storage_config WHERE singleton FOR UPDATE`;
-  if(!current)throw Error("Media migration 049 is not installed");
+  if(!current)throw Error("Media migration 052 is not installed");
   if(enabled){
    if(current.normalized)return;
    // Separate SQL statements make newly inserted media visible to validation triggers.
@@ -35,6 +35,7 @@ async function main(){
  if(mode==="--enable-test"){
   if(process.env.TEST_DATABASE!=="1"||!local||!(url.pathname==="/buildit_test"||(url.pathname==="/buildit_demo"&&process.env.BUILDIT_DEMO_MODE==="1")))throw Error("Isolated CI database required");
  }else if(mode==="--enable-production"){
+  if(process.env.BUILDIT_CONFIRM_MEDIA_ACTIVATION!=="yes")throw Error("Explicit production media activation confirmation required");
   const release=process.env.BUILDIT_RELEASE??"";
   if(local||!["postgres:","postgresql:"].includes(url.protocol)||!/^[a-f0-9]{40}$/.test(release))throw Error("Production release and database required");
   const r=await fetch("https://getbuildit.pages.dev/api/health?media="+release,{cache:"no-store",signal:AbortSignal.timeout(15000)});

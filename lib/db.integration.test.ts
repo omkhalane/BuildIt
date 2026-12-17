@@ -63,6 +63,76 @@ run("immediate account deletion",()=>{
 import {issueGeneration,validGeneration} from "./session-generation";import {reserveGithubRefresh,runGithubRefresh} from "./github-refresh";
 run("release hardening",()=>{it("revokes every old session on deletion and prevents old generations from becoming valid after re-login",async()=>{const id="ci-session-revoke";try{const first=await issueGeneration(id);expect(await issueGeneration(id)).toBe(first);expect(await validGeneration(id,first)).toBe(true);await deleteAccountData(id);expect(await validGeneration(id,first)).toBe(false);const fresh=await issueGeneration(id);expect(fresh).not.toBe(first);expect(await validGeneration(id,first)).toBe(false);expect(await validGeneration(id,fresh)).toBe(true);await expect(deleteAccountData(id,first)).rejects.toThrow("Session no longer current");expect(await validGeneration(id,fresh)).toBe(true)}finally{await db()`DELETE FROM account_sessions WHERE github_id=${id}`}});it("records failed GitHub attempts separately from successful refreshes and backs off",async()=>{const id="1234567890",p=initialPortfolio("GitHub fixture","githubfixture");try{await db()`INSERT INTO portfolios(github_id,username,draft) VALUES(${id},'ci-github-refresh',${JSON.stringify(p)}::text::jsonb)`;const attempt=await reserveGithubRefresh(id);expect(attempt).toBeTruthy();vi.stubGlobal("fetch",vi.fn().mockResolvedValue(new Response(null,{status:503})));await expect(runGithubRefresh(id,attempt!)).rejects.toThrow();const [row]=await db()`SELECT last_synced_at,github_sync_status,github_next_retry_at FROM portfolios WHERE github_id=${id}`;expect(row.last_synced_at).toBeNull();expect(row.github_sync_status).toBe("failed");expect(row.github_next_retry_at).toBeTruthy();expect(await reserveGithubRefresh(id)).toBeNull();await db()`UPDATE portfolios SET github_attempted_at=now()-interval '3 minutes' WHERE github_id=${id}`;const retry=await reserveGithubRefresh(id);vi.stubGlobal("fetch",vi.fn().mockResolvedValueOnce(Response.json({id:Number(id),login:"githubfixture"})).mockResolvedValueOnce(Response.json([])));await runGithubRefresh(id,retry!);const [done]=await db()`SELECT last_synced_at,github_sync_status,github_next_retry_at FROM portfolios WHERE github_id=${id}`;expect(done.last_synced_at).toBeTruthy();expect(done.github_sync_status).toBe("success");expect(done.github_next_retry_at).toBeNull()}finally{vi.unstubAllGlobals();await db()`DELETE FROM portfolios WHERE github_id=${id}`}})});
 
+run("GitHub import pipeline persistence",()=>{it("fetches non-empty repositories, persists a normalized private draft, records failures and retains existing data",async()=>{const id="1234567891",p=initialPortfolio("Import fixture","githubfixture");try{await db()`INSERT INTO portfolios(github_id,username,draft) VALUES(${id},'ci-github-nonempty',${JSON.stringify(p)}::text::jsonb)`;const repo={id:110,name:"Real-shaped repo",description:null,html_url:"https://github.com/githubfixture/repo",language:null,stargazers_count:3,private:false,fork:false,owner:{id:Number(id)}};vi.stubGlobal("fetch",vi.fn().mockResolvedValueOnce(Response.json({id:Number(id),login:"githubfixture",name:"Import fixture",bio:"Developer"})).mockResolvedValueOnce(Response.json([repo,{id:111,private:true,fork:false,owner:{id:Number(id)}}])));const attempt=await reserveGithubRefresh(id);expect(attempt).toBeTruthy();await runGithubRefresh(id,attempt!,false,true);let [row]=await db()`SELECT draft,published,github_sync_error_code,github_sync_status FROM portfolios WHERE github_id=${id}`;expect(row.draft.projects).toHaveLength(1);expect(row.draft.projects[0]).toMatchObject({id:"110",visible:false,stars:3});expect(row.published).toBeNull();expect(row.github_sync_status).toBe("success");expect(row.github_sync_error_code).toBeNull();await db()`UPDATE portfolios SET github_attempted_at=now()-interval '3 minutes' WHERE github_id=${id}`;vi.stubGlobal("fetch",vi.fn().mockResolvedValueOnce(Response.json({id:Number(id),login:"githubfixture"})).mockResolvedValueOnce(Response.json([{id:112}])));const retry=await reserveGithubRefresh(id);await expect(runGithubRefresh(id,retry!)).rejects.toMatchObject({code:"GITHUB_REPO_SCHEMA"});[row]=await db()`SELECT draft,published,github_sync_error_code,github_sync_status FROM portfolios WHERE github_id=${id}`;expect(row.draft.projects[0].id).toBe("110");expect(row.github_sync_status).toBe("failed");expect(row.github_sync_error_code).toBe("GITHUB_REPO_SCHEMA")}finally{vi.unstubAllGlobals();await db()`DELETE FROM portfolios WHERE github_id=${id}`}})});
+
+import {saveSelectedGithubProjects} from "./github-selected";
+import {githubAppImport} from "./github-app";
+run("GitHub App selected repository persistence",()=>{
+ it("imports selected public repositories, keeps unrelated projects, refuses state replay and leaves publication unchanged",async()=>{
+  const owner="1234567892",p=initialPortfolio("Selected import","githubfixture");
+  const manual=projectSchema.parse({id:"manual-example",name:"Manual",description:"",language:"",url:"https://example.test",stars:0,source:"manual"});
+  p.projects=[manual];
+  const config={appId:"456",clientId:"fixture",secret:"fixture",slug:"buildit-connect",origin:"https://getbuildit.pages.dev",callback:"https://getbuildit.pages.dev/api/github-app/callback"};
+  try{
+   const generation=await issueGeneration(owner);
+   await db()`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${owner},'ci-github-app-save',${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb)`;
+   await db()`INSERT INTO github_app_oauth_states(github_id,state_hash,verifier,session_generation,return_view,expires_at,consumed_at) VALUES(${owner},'fixture-hash','fixture-verifier',${generation},'projects',now()+interval '5 minutes',now())`;
+   const repo={id:110,name:"Public repo",description:null,html_url:"https://github.com/githubfixture/repo",language:null,stargazers_count:3,private:false,fork:false,owner:{id:Number(owner)}};
+   vi.stubGlobal("fetch",vi.fn().mockResolvedValueOnce(Response.json({access_token:"fixture"})).mockResolvedValueOnce(Response.json({id:Number(owner),login:"githubfixture"})).mockResolvedValueOnce(Response.json({total_count:1,installations:[{id:9,app_id:456,account:{id:Number(owner),type:"User"},suspended_at:null}]})).mockResolvedValueOnce(Response.json({total_count:2,repositories:[repo,{id:111,private:true,fork:false,owner:{id:Number(owner)}}]})));
+   const result=await githubAppImport(config,owner,"fixture-code","fixture-verifier");
+   expect(result.projects).toHaveLength(1);
+   expect(await saveSelectedGithubProjects(owner,generation,result.login,result.projects,"fixture-hash")).toBe(true);
+   const [row]=await db()`SELECT draft,published,github_app_import_status,github_app_imported_count FROM portfolios WHERE github_id=${owner}`;
+   expect(row.draft.projects.map((x:{id:string})=>x.id)).toEqual(["manual-example","110"]);
+   expect(row.draft.projects[1].visible).toBe(false);
+   expect(row.published.projects).toHaveLength(1);
+   expect(row.github_app_import_status).toBe("success");
+   expect(row.github_app_imported_count).toBe(1);
+   expect(await saveSelectedGithubProjects(owner,generation,result.login,result.projects,"fixture-hash")).toBe(false);
+   expect(await saveSelectedGithubProjects(owner,"00000000-0000-4000-8000-000000000000",result.login,result.projects)).toBe(false);
+  }finally{vi.unstubAllGlobals();await db()`DELETE FROM portfolios WHERE github_id=${owner}`;await db()`DELETE FROM account_sessions WHERE github_id=${owner}`}
+ });
+});
+
+import {refreshGithubDetails} from "./github-rich-refresh";
+run("GitHub rich metadata persistence",()=>{it("enriches a saved draft without modifying published data, manual cover choices or project visibility",async()=>{
+ const id="1234567893",p=initialPortfolio("Rich fixture","githubfixture");
+ const project=projectSchema.parse({id:"110",name:"Curated repo",description:"My description",url:"https://github.com/githubfixture/repo",language:"TS",stars:1,visible:true,source:"github",custom:true,showcase:{cover:"generated"}});
+ p.projects=[project];vi.stubEnv("GITHUB_PUBLIC_API_TOKEN","fixture");
+ try{
+  const generation=await issueGeneration(id);
+  await db()`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${id},'ci-github-rich',${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb)`;
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json({data:{r0:{databaseId:110,name:"repo",isPrivate:false,isFork:false,isArchived:false,owner:{login:"githubfixture",databaseId:Number(id)},forkCount:2,stargazerCount:8,watchers:{totalCount:4},homepageUrl:null,openGraphImageUrl:"https://opengraph.githubassets.com/hash/githubfixture/repo",usesCustomOpenGraphImage:true,defaultBranchRef:{name:"main"},licenseInfo:{name:"MIT",spdxId:"MIT"},repositoryTopics:{nodes:[]},languages:{totalSize:10,edges:[{size:10,node:{name:"TypeScript"}}]},createdAt:"2026-01-01T00:00:00Z",pushedAt:null,refs:null,latestRelease:null}}})));
+  expect((await refreshGithubDetails(id,generation)).updated).toBe(1);
+  const [r]=await db()`SELECT draft,published FROM portfolios WHERE github_id=${id}`;
+  expect(r.draft.projects[0]).toMatchObject({name:"Curated repo",description:"My description",stars:8,visible:true,showcase:{cover:"generated"},github:{watchers:4,forks:2,languageTotalBytes:10}});
+  expect(r.published.projects[0].stars).toBe(1);expect(r.published.projects[0].github).toBeUndefined();
+ }finally{vi.unstubAllGlobals();vi.unstubAllEnvs();await db()`DELETE FROM portfolios WHERE github_id=${id}`;await db()`DELETE FROM account_sessions WHERE github_id=${id}`}
+})});
+
+run("Permitted LeetCode live persistence",()=>{it("persists real-shaped GraphQL data into the verified draft and preserves it after denial",async()=>{
+ const owner="ci-lc-graphql",p=initialPortfolio("GraphQL test","graphqltest");
+ vi.stubEnv("LEETCODE_PROFILE_ENDPOINT","");vi.stubEnv("LEETCODE_GRAPHQL_PERMISSION","true");
+ const rows=[{difficulty:"All",count:6,submissions:10},{difficulty:"Easy",count:1,submissions:2},{difficulty:"Medium",count:2,submissions:3},{difficulty:"Hard",count:3,submissions:5}];
+ const catalog=rows.map(r=>({difficulty:r.difficulty,count:r.difficulty==="All"?30:10}));
+ const core={allQuestionsCount:catalog,matchedUser:{username:"graphqltest",submitStatsGlobal:{acSubmissionNum:rows,totalSubmissionNum:rows},badges:[],userCalendar:{activeYears:[],submissionCalendar:"{}"}},userContestRanking:{rating:1600}};
+ try{
+  await db()`DELETE FROM coding_provider_budget WHERE platform='leetcode-graphql'`;
+  await db()`INSERT INTO portfolios(github_id,username,draft,published) VALUES(${owner},${owner},${JSON.stringify(p)}::text::jsonb,${JSON.stringify(p)}::text::jsonb)`;
+  await db()`INSERT INTO leetcode_connections(github_id,handle,verified_at,expires_at,enabled,status) VALUES(${owner},'graphqltest',date_trunc('milliseconds',now()),now()+interval '1 day',true,'verified')`;
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValueOnce(Response.json({data:core})).mockResolvedValueOnce(Response.json({data:{matchedUser:{username:"graphqltest",profile:{realName:"GraphQL fixture"},languageProblemCount:[{languageName:"C++",problemsSolved:6}]}}})));
+  expect(await refreshLeetcode(owner,false)).toBe("success");
+  let [profile]=await db()`SELECT draft,published FROM portfolios WHERE github_id=${owner}`;
+  expect(profile.draft.leetcode.source).toBe("authorized-graphql");expect(profile.draft.leetcode.metrics.solved.solved).toBe(6);expect(profile.draft.leetcode.metrics.details.languages).toEqual([{name:"C++",count:6}]);expect(profile.published.leetcode).toBeNull();
+  await db()`UPDATE leetcode_connections SET attempted_at=now()-interval '1 hour' WHERE github_id=${owner}`;
+  await db()`UPDATE coding_provider_budget SET last_attempt=now()-interval '1 minute' WHERE platform='leetcode-graphql'`;
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValue(new Response(null,{status:403})));
+  expect(await refreshLeetcode(owner,false)).toBe("failed");
+  [profile]=await db()`SELECT draft FROM portfolios WHERE github_id=${owner}`;expect(profile.draft.leetcode.metrics.solved.solved).toBe(6);
+  const [budget]=await db()`SELECT last_attempt>now()+interval '23 hours' AS paused FROM coding_provider_budget WHERE platform='leetcode-graphql'`;expect(budget.paused).toBe(true);
+ }finally{vi.unstubAllGlobals();vi.unstubAllEnvs();await db()`DELETE FROM portfolios WHERE github_id=${owner}`;await db()`DELETE FROM coding_provider_budget WHERE platform='leetcode-graphql'`}
+},20000)});
+
 import {publishPortfolio} from "./publication";
 run("publication storage",()=>{it("deduplicates repeated publications without losing changes or preventing republication",async()=>{const id="ci-publication",p=initialPortfolio("Version test","versiontest");try{await db()`INSERT INTO portfolios(github_id,username,draft,onboarding_step) VALUES(${id},${id},${JSON.stringify(p)}::text::jsonb,4)`;expect(await publishPortfolio(id)).toBe(id);await Promise.all([publishPortfolio(id),publishPortfolio(id)]);let versions=await db()`SELECT id FROM portfolio_versions WHERE github_id=${id}`;expect(versions).toHaveLength(1);await db()`UPDATE portfolios SET published=NULL WHERE github_id=${id}`;expect(await publishPortfolio(id)).toBe(id);versions=await db()`SELECT id FROM portfolio_versions WHERE github_id=${id}`;expect(versions).toHaveLength(1);await db()`UPDATE portfolios SET draft=jsonb_set(draft,'{name}','"Changed"'::jsonb) WHERE github_id=${id}`;expect(await publishPortfolio(id)).toBe(id);versions=await db()`SELECT id FROM portfolio_versions WHERE github_id=${id}`;expect(versions).toHaveLength(2);const [current]=await db()`SELECT published->>'name' AS name FROM portfolios WHERE github_id=${id}`;expect(current.name).toBe("Changed")}finally{await db()`DELETE FROM portfolios WHERE github_id=${id}`}})});
 

@@ -3,8 +3,8 @@ import {demoEnabled} from "../../../../lib/demo-mode";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 const reply=(status:number)=>new Response(null,{status,headers:{"Cache-Control":"no-store"}});
 export async function POST(request:Request){
- const secret=process.env.GITHUB_WEBHOOK_SECRET??"";
- if(demoEnabled()||secret.length<32||!process.env.GITHUB_PUBLIC_API_TOKEN)return reply(404);
+ const secret=process.env.GITHUB_APP_WEBHOOK_SECRET??"";
+ if(process.env.GITHUB_APP_WEBHOOKS_ENABLED!=="true"||demoEnabled()||secret.length<32||!process.env.GITHUB_PUBLIC_API_TOKEN)return reply(404);
  const signature=request.headers.get("x-hub-signature-256"),delivery=request.headers.get("x-github-delivery"),event=request.headers.get("x-github-event")??"";
  if(!delivery||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(delivery)||!signature)return reply(400);
  if(!["push","repository","ping"].includes(event))return reply(204);

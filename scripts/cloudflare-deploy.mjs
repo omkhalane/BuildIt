@@ -19,7 +19,7 @@ const raw=parseEnv(readFileSync(envFile,"utf8"));
 // Keep production data out of npm, Next build, adapter and CI child environments.
 const safeEnv={...process.env,NEXT_TELEMETRY_DISABLED:"1",WRANGLER_SEND_METRICS:"false",CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV:"false"};
 for(const key of Object.keys(raw))delete safeEnv[key];
-for(const key of Object.keys(safeEnv))if(/^(AUTH_|NEXTAUTH_|DATABASE_URL$|CRON_SECRET$|STRIPE_|OPENAI_|WAKATIME_|LINKEDIN_|LEETCODE_|CODING_|GITHUB_PUBLIC_API_TOKEN$|GITHUB_WEBHOOK_SECRET$|GITHUB_APP_|CODEFORCES_API_|DEV_API_KEY$|GITLAB_CLIENT_|STACKEXCHANGE_API_KEY$|BUILDIT_DEMO_)/.test(key))delete safeEnv[key];
+for(const key of Object.keys(safeEnv))if(/^(AUTH_|NEXTAUTH_|DATABASE_URL$|CRON_SECRET$|STRIPE_|OPENAI_|WAKATIME_|LINKEDIN_|LEETCODE_|CODING_|GITHUB_PUBLIC_API_TOKEN$|GITHUB_APP_|CODEFORCES_API_|DEV_API_KEY$|GITLAB_CLIENT_|STACKEXCHANGE_API_KEY$|BUILDIT_DEMO_)/.test(key))delete safeEnv[key];
 delete safeEnv.NODE_ENV;
 if(raw.CLOUDFLARE_ACCOUNT_ID)safeEnv.CLOUDFLARE_ACCOUNT_ID=raw.CLOUDFLARE_ACCOUNT_ID;
 if(raw.CLOUDFLARE_API_TOKEN)safeEnv.CLOUDFLARE_API_TOKEN=raw.CLOUDFLARE_API_TOKEN;
@@ -42,7 +42,7 @@ if(mode==="--resume"){
  if(version!=="4.173.1")throw new Error("Expected the pinned Wrangler 4.173.1");
  const deployedConfig=deploymentConfig(raw,deployed);
  const secretDir=mkdtempSync(join(tmpdir(),"getbuildit-secrets-"));
- try{await finishProduction(deployed,deployedConfig,secretDir);await productionChecks({expectedRelease:deployed,full:true});run(process.execPath,["scripts/media-mode.mjs","--enable-production"],{env:{...safeEnv,DATABASE_URL:deployedConfig.env.DATABASE_URL,BUILDIT_RELEASE:deployed}});}finally{rmSync(secretDir,{recursive:true,force:true})}
+ try{await finishProduction(deployed,deployedConfig,secretDir);await productionChecks({expectedRelease:deployed,full:true});}finally{rmSync(secretDir,{recursive:true,force:true})}
  process.exit(0);
 }
 async function finishProduction(sha,cfg,secretDir){
@@ -122,7 +122,4 @@ try{
  run(wrangler,[...pagesArgs,"--branch",productionBranch],{cwd:pagesDir});
  await verify(canonicalOrigin,false);
  await finishProduction(sha,cfg,secretDir);
- // Only the verified new reader may activate compact storage.
- run(process.execPath,["scripts/media-mode.mjs","--enable-production"],{env:{...safeEnv,DATABASE_URL:cfg.env.DATABASE_URL,BUILDIT_RELEASE:sha}});
- await productionChecks({expectedRelease:sha,full:true});
 }finally{rmSync(secretDir,{recursive:true,force:true})}

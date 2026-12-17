@@ -11,7 +11,7 @@ import {vi} from "vitest";
 it("rejects disabled, unsigned, forged and oversized webhook requests before touching the database",async()=>{
  const secret="s".repeat(40),body=Buffer.from("{}"),headers={"x-github-delivery":"c0ffee00-0000-4000-8000-000000000001","x-github-event":"ping","x-hub-signature-256":"sha256="+createHmac("sha256",secret).update(body).digest("hex")};
  const request=(data:BodyInit,h:HeadersInit=headers)=>new Request("https://getbuildit.pages.dev/api/github/webhook",{method:"POST",headers:h,body:data});
- vi.stubEnv("BUILDIT_DEMO_MODE","0");vi.stubEnv("GITHUB_PUBLIC_API_TOKEN","fixture");
- try{vi.stubEnv("GITHUB_WEBHOOK_SECRET","");expect((await POST(request("{}"))).status).toBe(404);vi.stubEnv("GITHUB_WEBHOOK_SECRET",secret);
+ vi.stubEnv("BUILDIT_DEMO_MODE","0");vi.stubEnv("GITHUB_APP_WEBHOOKS_ENABLED","true");vi.stubEnv("GITHUB_PUBLIC_API_TOKEN","fixture");
+ try{vi.stubEnv("GITHUB_APP_WEBHOOK_SECRET","");expect((await POST(request("{}"))).status).toBe(404);vi.stubEnv("GITHUB_APP_WEBHOOK_SECRET",secret);
  expect((await POST(request("{}",{}))).status).toBe(400);expect((await POST(request("{ }"))).status).toBe(401);expect((await POST(request("{}"))).status).toBe(204);expect((await POST(request("x".repeat(262145)))).status).toBe(413)}finally{vi.unstubAllEnvs()}
 });
