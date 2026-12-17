@@ -1,0 +1,49 @@
+{
+  "name": "Setup and usage question",
+  "description": "Ask for help running or using BuildIt.",
+  "title": "[Question] ",
+  "labels": [
+    "question"
+  ],
+  "body": [
+    {
+      "type": "markdown",
+      "attributes": {
+        "value": "Search existing issues first. Never share credentials, tokens, personal data or security vulnerabilities. See the [security policy](https://github.com/omkhalane/BuildIt/security/policy) for confidential reporting."
+      }
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "What are you trying to do?",
+        "description": "Describe your goal and where you are stuck."
+      },
+      "validations": {
+        "required": true
+      },
+      "id": "field_0"
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "What have you tried?",
+        "description": "Include relevant documentation and redacted errors."
+      },
+      "validations": {
+        "required": true
+      },
+      "id": "field_1"
+    },
+    {
+      "type": "textarea",
+      "attributes": {
+        "label": "Environment",
+        "description": "Hosted or local, OS and version."
+      },
+      "validations": {
+        "required": false
+      },
+      "id": "field_2"
+    }
+  ]
+}
