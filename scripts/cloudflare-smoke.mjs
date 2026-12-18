@@ -1,8 +1,12 @@
-import assert from "node:assert/strict";import {readFileSync,writeFileSync,rmSync} from "node:fs";import {spawn} from "node:child_process";import {encode} from "next-auth/jwt";import postgres from "postgres";import {makeDemo,demoMedia} from "./demo-fixture.mjs";import {workspaceRoutes,verifyRouteInventory} from "./route-matrix.mjs";
+import assert from "node:assert/strict";import {readFileSync,writeFileSync,rmSync} from "node:fs";import {spawn} from "node:child_process";import {encode} from "next-auth/jwt";import postgres from "postgres";import {makeDemo,demoMedia} from "./demo-fixture.mjs";import {workspaceRoutes,verifyRouteInventory} from "./route-matrix.mjs";import {githubFixtureAccounts} from "./cloudflare-github-fixture.mjs";
 if(process.env.DATABASE_URL!=="postgresql://buildit:buildit_test@127.0.0.1:5432/buildit_test")throw Error("Isolated CI database required");
 const config=JSON.parse(readFileSync("wrangler.jsonc","utf8"));delete config.ai;delete config.kv_namespaces;delete config.account_id;delete config.services;
 config.vars={...config.vars,BUILDIT_CF_LOCAL_TEST:"1",AUTH_SECRET:"ci-only-auth-secret-abcdef1234567890",AUTH_GITHUB_ID:"fixture",AUTH_GITHUB_SECRET:"fixture",CRON_SECRET:"ci-only-cron-secret-abcdef1234567890"};
 config.hyperdrive[0].localConnectionString=process.env.DATABASE_URL;
+// Use the real Worker and database with a deterministic GitHub HTTP fixture.
+// An opt-in live probe remains available for operators; it is not a release gate.
+const liveGithub=process.env.BUILDIT_CF_LIVE_GITHUB==="1";
+if(!liveGithub)config.main="scripts/cloudflare-smoke-worker.mjs";
 writeFileSync("wrangler.ci.jsonc",JSON.stringify(config),{mode:0o600});
 const wrangler=spawn("./node_modules/.bin/wrangler",["dev","--config","wrangler.ci.jsonc","--local","--ip","127.0.0.1","--port","8789"],{stdio:"inherit",env:{...process.env,CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV:"false",CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE:process.env.DATABASE_URL,WRANGLER_SEND_METRICS:"false"}});
 const base="http://127.0.0.1:8789";const sql=postgres(process.env.DATABASE_URL,{max:1});
@@ -55,20 +59,41 @@ try{
  await sql`DELETE FROM account_sessions WHERE github_id IN (${owner},${privateOwner})`;const revoked=await get("/dashboard",cookie);assert.ok([302,303,307,308].includes(revoked.status));assert.ok(revoked.headers.get("location")?.includes("/login"));const dash=await fetch(base+"/dashboard",{redirect:"manual"});assert.ok([302,303,307,308].includes(dash.status));assert.ok(dash.headers.get("location")?.includes("/login"));
  assert.equal((await fetch(base+"/api/cron/github",{redirect:"manual"})).status,401);assert.equal((await fetch(base+"/api/cron/plan",{redirect:"manual"})).status,401);const plan=await fetch(base+"/api/cron/plan",{headers:{Authorization:"Bearer ci-only-cron-secret-abcdef1234567890"}});assert.equal(plan.status,200);assert.ok(Array.isArray((await plan.json()).adapters));
  assert.equal((await fetch(base+"/api/github/webhook",{method:"POST",body:"{}"})).status,404);
- // Real public GitHub data, actual Worker fetch, normalization and isolated PostgreSQL persistence.
- // No production secrets, accounts, private repositories or external mutations.
- const githubFixture=makeDemo().profile;githubFixture.githubLogin="octocat";githubFixture.name="GitHub pipeline fixture";githubFixture.projects=[];
+ // HTTP transport, real Worker import, normalization and isolated PostgreSQL persistence.
+ const githubAccount=liveGithub?{id:583231,login:"octocat"}:githubFixtureAccounts.success;
+ const githubOwner=String(githubAccount.id);
+ const githubFixture=makeDemo().profile;githubFixture.githubLogin=githubAccount.login;githubFixture.name="GitHub pipeline fixture";githubFixture.projects=[];
  try{
-  await sql`INSERT INTO portfolios(github_id,username,draft,auto_sync) VALUES('583231','ci-live-github',${JSON.stringify(githubFixture)}::text::jsonb,true)`;
+  await sql`INSERT INTO portfolios(github_id,username,draft,auto_sync) VALUES(${githubOwner},'ci-worker-github',${JSON.stringify(githubFixture)}::text::jsonb,true)`;
   const imported=await get("/api/cron/github",{Authorization:"Bearer "+config.vars.CRON_SECRET});
-  assert.equal(imported.status,200,"Live GitHub import HTTP status");const outcome=await imported.json();
-  const [saved]=await sql`SELECT draft,published,github_sync_status,github_sync_error_code FROM portfolios WHERE github_id='583231'`;
-  assert.equal(outcome.completed,1,"Worker GitHub import failed: "+String(saved.github_sync_error_code??saved.github_sync_status));
+  assert.equal(imported.status,200,"GitHub import HTTP status");const outcome=await imported.json();
+  const [saved]=await sql`SELECT draft,published,github_sync_status,github_sync_error_code FROM portfolios WHERE github_id=${githubOwner}`;
+  assert.equal(outcome.attempted,1);assert.equal(outcome.completed,1,"Worker GitHub import failed: "+String(saved.github_sync_error_code??saved.github_sync_status));
   assert.equal(saved.github_sync_status,"success");assert.ok(saved.draft.projects.length>0,"GitHub import returned an empty draft");
   assert.ok(saved.draft.projects.every(p=>p.visible===false&&p.source==="github"));assert.equal(saved.published,null);
-  console.log("Live GitHub public API → Worker → private PostgreSQL draft passed");
- }finally{await sql`DELETE FROM portfolios WHERE github_id='583231'`}
+  if(!liveGithub)assert.deepEqual(saved.draft.projects.map(p=>p.id),["987654330"],"Only the owned public non-fork repository may be imported");
+  console.log((liveGithub?"Live GitHub public API":"Deterministic GitHub HTTP fixture")+" → Worker → private PostgreSQL draft passed");
+ }finally{await sql`DELETE FROM portfolios WHERE github_id=${githubOwner}`}
 
+ if(!liveGithub){
+  // Rate limit after a valid profile lookup: preserve an existing draft and published data,
+  // record the failure and defer retry. Never turn an empty/failed import into success.
+  const limited=githubFixtureAccounts.limited,limitedOwner=String(limited.id);
+  const previous=makeDemo().profile;previous.githubLogin=limited.login;previous.name="Rate-limit fixture";
+  try{
+   await sql`INSERT INTO portfolios(github_id,username,draft,published,auto_sync) VALUES(${limitedOwner},'ci-worker-rate-limit',${JSON.stringify(previous)}::text::jsonb,${JSON.stringify(previous)}::text::jsonb,true)`;
+   const [before]=await sql`SELECT draft,published FROM portfolios WHERE github_id=${limitedOwner}`;
+   const failed=await get("/api/cron/github",{Authorization:"Bearer "+config.vars.CRON_SECRET});
+   assert.equal(failed.status,200);assert.deepEqual(await failed.json(),{attempted:1,completed:0});
+   const [after]=await sql`SELECT draft,published,github_sync_status,github_sync_error_code,github_sync_failures,github_next_retry_at>now() AS deferred FROM portfolios WHERE github_id=${limitedOwner}`;
+   assert.equal(after.github_sync_status,"failed");assert.equal(after.github_sync_error_code,"GITHUB_RATE_LIMIT");
+   assert.equal(after.github_sync_failures,1);assert.equal(after.deferred,true);
+   assert.deepEqual(after.draft,before.draft);assert.deepEqual(after.published,before.published);
+   const cooldown=await get("/api/cron/github",{Authorization:"Bearer "+config.vars.CRON_SECRET});
+   assert.equal(cooldown.status,200);assert.deepEqual(await cooldown.json(),{attempted:0,completed:0});
+   console.log("GitHub rate-limit handling preserves draft, publication and retry cooldown");
+  }finally{await sql`DELETE FROM portfolios WHERE github_id=${limitedOwner}`}
+ }
  const started=Date.now();const health=await Promise.all(Array.from({length:8},()=>fetch(base+"/api/health",{signal:AbortSignal.timeout(30000)})));assert.ok(health.every(r=>r.ok),"Concurrent request-scoped database connections");console.log("8-request isolated health concurrency batch (ms)",Date.now()-started);
  console.log("Cloudflare local runtime health, public pages, auth gate, cron authorization and concurrent database checks passed");
 }finally{await sql.end({timeout:1});wrangler.kill("SIGTERM");rmSync("wrangler.ci.jsonc",{force:true})}
