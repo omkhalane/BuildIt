@@ -1,0 +1,71 @@
+/* Profile is a focused workspace; avoid affecting other dashboard forms. */
+.profile-nav{min-width:0}
+.profile-nav .profile-nav-back{min-height:44px;padding:10px 9px;margin:0 0 14px;border-bottom:1px solid var(--line);border-radius:8px;color:var(--text);font-size:15px}
+.profile-back-arrow{transform:rotate(180deg)}
+.profile-back-label{margin-left:auto;color:var(--muted);font-size:11px;font-weight:500}
+.profile-nav-group{margin:0 0 17px}
+.profile-nav-group h2{margin:0 9px 6px;color:var(--muted);font-size:11px;font-weight:650}
+.profile-nav-group a{min-height:35px;margin:2px 0;padding:7px 10px;gap:9px}
+.profile-nav-group a span{min-width:0;overflow-wrap:anywhere}
+.profile-nav-group a.active{position:relative}
+.profile-nav-group a.active::before{position:absolute;left:0;top:8px;bottom:8px;width:3px;background:currentColor;border-radius:4px;content:""}
+.profile-nav-utilities{padding-top:12px;border-top:1px solid var(--line)}
+.workspace-body>main.profile-workspace{max-width:1000px}
+.workspace-body>main.profile-projects{max-width:1200px}
+.profile-workspace .page-heading{align-items:flex-start;margin-bottom:24px}
+.profile-workspace .page-heading h1{margin:0 0 9px;line-height:1.2}
+.profile-workspace .page-heading p{max-width:60ch;margin:0;color:var(--muted);font-size:14px}
+.profile-workspace .page-actions{align-items:center}
+.profile-workspace .panel.profile-panel{padding:clamp(16px,3vw,28px);margin-top:0;border-radius:14px;animation:profile-in .18s ease-out}
+@keyframes profile-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.profile-form{margin:0;min-width:0}
+.profile-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;align-items:start}
+.profile-form-grid>div,.profile-form-grid>label{min-width:0}
+.profile-form .profile-form-grid input:not([type=checkbox]):not([type=hidden]),.profile-form .profile-form-grid textarea,.profile-form .profile-form-grid select{margin:7px 0 0;min-height:42px}
+.profile-form .profile-form-grid textarea{resize:vertical}
+.profile-form .profile-form-grid .field-error{margin:6px 0 0}
+.required-mark{color:var(--muted)}
+.profile-form .profile-import-select{margin:6px 0 0!important;min-height:34px!important;padding:7px 9px!important;font-size:12px!important}
+.profile-counter{display:block;text-align:right;margin-top:5px;font-variant-numeric:tabular-nums}
+.profile-form .avatar-editor{align-items:center;margin:0 0 24px;padding:0 0 24px}
+.profile-form .avatar-editor .profile-avatar{width:80px;height:80px;border-radius:50%;flex-shrink:0}
+.profile-form .avatar-editor .profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-avatar-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.profile-avatar-actions select{width:auto!important;max-width:100%;margin:0!important;min-height:36px;padding:7px 10px!important;font-size:12px!important}
+.profile-avatar-actions .upload-label{margin:0}
+.profile-skills .skill-entry{display:flex;align-items:center;gap:8px}
+.profile-skills .skill-entry input{margin:7px 0!important}
+.profile-skill-heading{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px}
+.profile-skill-heading h3,.profile-skills h3{font-size:14px;margin:16px 0 10px}
+.profile-skill-heading h3{margin:0}
+.profile-skill-suggestions{gap:7px}
+.profile-skill-suggestions button{font-weight:500}
+.profile-form .preference-list{margin:0}
+.profile-form .toggle-row:first-child{padding-top:0}
+.profile-form .toggle-row:last-child{border:0}
+.profile-list-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px;gap:12px}
+.profile-empty{display:grid;justify-items:center;text-align:center;gap:10px;padding:42px 12px;border:1px dashed var(--line);border-radius:12px}
+.profile-empty h2{font-size:18px;margin:0}
+.profile-empty p{font-size:13px;margin:0 0 5px;color:var(--muted)}
+.profile-entry-list{display:grid;gap:10px}
+.profile-entry{border:1px solid var(--line);border-radius:12px;min-width:0}
+.profile-entry.editing{border-color:var(--accent)}
+.profile-entry-header{display:flex;align-items:center;gap:8px;padding:4px 10px}
+.profile-entry-toggle{display:flex!important;align-items:center;gap:12px!important;text-align:left;flex:1;min-width:0;padding:10px 2px!important;background:transparent!important;color:var(--text)!important;box-shadow:none!important}
+.profile-entry-toggle>span:nth-child(2){flex:1;min-width:0}
+.profile-entry-toggle strong,.profile-entry-toggle small{display:block;overflow-wrap:anywhere}
+.profile-entry-toggle strong{font-size:14px}
+.profile-entry-toggle small{font-size:12px;color:var(--muted);margin-top:4px;font-weight:400}
+.profile-entry-icon{display:grid;place-items:center;width:38px;height:38px;flex-shrink:0;border-radius:9px;background:var(--surface-raised);color:var(--muted)}
+.profile-entry-toggle>svg{flex-shrink:0;transition:transform .18s}
+.profile-entry-toggle .entry-open{transform:rotate(90deg)}
+.profile-entry-remove{flex-shrink:0}
+.profile-entry-fields{border-top:1px solid var(--line);padding:18px;animation:profile-in .16s ease-out}
+.profile-entry-footer{display:flex;justify-content:flex-end;padding-top:16px}
+.profile-save-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin:25px 0 0;padding:16px 0 0}
+.profile-save-bar>div{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.profile-save-bar .field-hint{margin:0}
+.profile-save-bar button{white-space:nowrap}
+.profile-form select[aria-invalid=true],.profile-form textarea[aria-invalid=true]{border-color:#ef9299}
+@media(max-width:760px){.profile-workspace .page-heading{gap:12px;flex-wrap:wrap}.profile-form-grid{grid-template-columns:minmax(0,1fr);gap:15px}.profile-form .avatar-editor .profile-avatar{width:64px;height:64px}.profile-form .avatar-editor{align-items:flex-start;gap:12px}.profile-entry-fields{padding:12px}.profile-nav-group a{min-height:40px}.profile-save-bar{flex-wrap:wrap}.profile-save-bar>div{margin-left:auto}.profile-avatar-actions select{width:100%!important}}
+@media(prefers-reduced-motion:reduce){.profile-workspace .profile-panel,.profile-entry-fields{animation:none}.profile-entry-toggle>svg{transition:none}}

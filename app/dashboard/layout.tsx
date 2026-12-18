@@ -1,4 +1,5 @@
 import "./coming-soon.css";
+import "./profile.css";
 import {prototypesEnabled} from "../../lib/workspace-release-server";
 import {db} from "../../lib/db";import Link from "next/link";
 import {ThemeToggle} from "../../components/theme-toggle";
