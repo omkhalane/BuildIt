@@ -1,0 +1,9 @@
+import {describe,it,expect} from "vitest";
+import {initialPortfolio,projectSchema,portfolioSchema,mergeProjects,publicSnapshot} from "./portfolio";
+import {mergeGitlabProjects,publicGitlabRepositories} from "./gitlab-projects";
+const raw={id:1,name:"GitLab project",web_url:"https://gitlab.com/dev/project",description:"Public demo",star_count:3,visibility:"public"};
+const data={handle:"dev",accountKey:"id:123",syncedAt:"2026-12-18",projectsComplete:true,projects:publicGitlabRepositories([raw,{...raw,id:2,visibility:"private"}])};
+describe("GitLab projects",()=>{
+ it("imports only public results as unselected projects and preserves curated metadata",()=>{const initial=mergeGitlabProjects([],data);expect(initial).toHaveLength(1);expect(initial[0]).toMatchObject({id:"gitlab-1",source:"gitlab",visible:false});const edited={...initial[0],name:"Edited",longDescription:"My details",visible:true,custom:true};const next=mergeGitlabProjects([edited],{...data,projects:publicGitlabRepositories([{...raw,star_count:5}])});expect(next[0]).toMatchObject({name:"Edited",longDescription:"My details",visible:true,stars:5});const github=projectSchema.parse({id:"1",name:"GitHub",description:"",url:"https://github.com/dev/project",language:"",stars:1});expect(mergeProjects(next,[github]).map(p=>p.id)).toEqual(["gitlab-1","1"])});
+ it("never exposes hidden native GitLab projects via the legacy external summary",()=>{const p=portfolioSchema.parse({...initialPortfolio("Dev","dev"),external:{gitlab:data},projects:mergeGitlabProjects([],data)});const published=publicSnapshot(p);expect(published.projects).toEqual([]);expect(published.external.gitlab?.projects).toEqual([]);expect(mergeGitlabProjects(p.projects,{...data,projects:[]})).toEqual([]);expect(mergeGitlabProjects(p.projects,{...data,projectsComplete:false,projects:[]})).toHaveLength(1)});
+});

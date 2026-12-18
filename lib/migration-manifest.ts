@@ -51,6 +51,7 @@ export const expectedMigrations = [
   "049_launch_budgets.sql",
   "050_adaptive_refresh.sql",
   "051_refresh_candidates.sql",
-  "052_live_media.sql",
+  "052_live_media.sql","053_profile_media.sql",
 ] as const;
 export function migrationsReady(applied:readonly string[]){const actual=new Set(applied);return expectedMigrations.every(name=>actual.has(name))}
+
