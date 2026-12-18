@@ -1,14 +1,13 @@
 /* Profile is a focused workspace; avoid affecting other dashboard forms. */
 .profile-nav{min-width:0}
+/* Hide unrelated account/status controls while editing the profile. */
+.sidebar:has(.profile-nav)>.small-muted,.sidebar:has(.profile-nav)>.sidebar-account{display:none!important}
 .profile-nav .profile-nav-back{min-height:44px;padding:10px 9px;margin:0 0 14px;border-bottom:1px solid var(--line);border-radius:8px;color:var(--text);font-size:15px}
 .profile-back-arrow{transform:rotate(180deg)}
-.profile-back-label{margin-left:auto;color:var(--muted);font-size:11px;font-weight:500}
 .profile-nav-group{margin:0 0 17px}
 .profile-nav-group h2{margin:0 9px 6px;color:var(--muted);font-size:11px;font-weight:650}
 .profile-nav-group a{min-height:35px;margin:2px 0;padding:7px 10px;gap:9px}
 .profile-nav-group a span{min-width:0;overflow-wrap:anywhere}
-.profile-nav-group a.active{position:relative}
-.profile-nav-group a.active::before{position:absolute;left:0;top:8px;bottom:8px;width:3px;background:currentColor;border-radius:4px;content:""}
 .profile-nav-utilities{padding-top:12px;border-top:1px solid var(--line)}
 .workspace-body>main.profile-workspace{max-width:1000px}
 .workspace-body>main.profile-projects{max-width:1200px}
@@ -69,3 +68,7 @@
 .profile-form select[aria-invalid=true],.profile-form textarea[aria-invalid=true]{border-color:#ef9299}
 @media(max-width:760px){.profile-workspace .page-heading{gap:12px;flex-wrap:wrap}.profile-form-grid{grid-template-columns:minmax(0,1fr);gap:15px}.profile-form .avatar-editor .profile-avatar{width:64px;height:64px}.profile-form .avatar-editor{align-items:flex-start;gap:12px}.profile-entry-fields{padding:12px}.profile-nav-group a{min-height:40px}.profile-save-bar{flex-wrap:wrap}.profile-save-bar>div{margin-left:auto}.profile-avatar-actions select{width:100%!important}}
 @media(prefers-reduced-motion:reduce){.profile-workspace .profile-panel,.profile-entry-fields{animation:none}.profile-entry-toggle>svg{transition:none}}
+
+/* Keep the save action visible while editing long forms. */
+.profile-save-bar{position:sticky;bottom:0;z-index:2;background:var(--surface);padding:12px 0;margin-top:20px}
+.profile-form .profile-form-grid textarea{min-height:116px}

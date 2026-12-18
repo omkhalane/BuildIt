@@ -56,7 +56,7 @@ export async function inspectProfileWorkspace(page,go){
   await nav.getByRole("link",{name:"Projects",exact:true}).click();
   await page.getByRole("heading",{name:"Projects",exact:true}).waitFor();
   assert.equal(await nav.getByRole("link",{name:"Projects",exact:true}).getAttribute("aria-current"),"page");
-  await nav.getByRole("link",{name:"Profile Back",exact:true}).click();
+  await nav.getByRole("link",{name:"Back to workspace",exact:true}).click();
   await page.getByRole("navigation",{name:"Workspace",exact:true}).waitFor();
   await page.setViewportSize({width:390,height:844});
   await go("/dashboard?view=profile&section=education");
