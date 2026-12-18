@@ -6,6 +6,8 @@ import {GithubImportError,importErrorCode} from "../../lib/github-import-data";
 import {githubSessionToken} from "../../lib/github-session";
 import {mergeGitlabProjects} from "../../lib/gitlab-projects";
 import {additionalKeys,type AdditionalSection} from "../../lib/profile-details";
+import {profileRevision} from "../../lib/profile-revision";
+import type {ProfileSaveResult} from "../../lib/profile-save-result";
 import {profileHref} from "../../lib/profile-navigation";
 import {validateProfileEntries} from "../../lib/profile-validation";
 import {validAvatarJpeg} from "../../lib/avatar";
@@ -25,13 +27,34 @@ import {randomUUID} from "node:crypto";
 async function identity(){const s=await auth();if(!s?.user.githubId||!s.user.githubLogin)redirect("/login");return s.user;}
 function str(f:FormData,k:string){const value=f.get(k);return typeof value==="string"?value:""}
 function refresh(){revalidatePath("/dashboard");revalidatePath("/dashboard/preview")}
-async function edit(fn:(p:Portfolio)=>unknown,errorPath="/dashboard?error=invalid",onboardingStep?:number,enforceMedia=false){const u=await identity();const result=await db().begin(async tx=>{const [row]=await tx`SELECT buildit_read_draft(portfolios) AS draft,onboarding_step FROM portfolios WHERE github_id=${u.githubId} FOR UPDATE`;if(!row||(onboardingStep===4&&row.onboarding_step!==null&&Number(row.onboarding_step)<3))return false;const current=portfolioSchema.safeParse(row.draft);if(!current.success){safeServiceLog("draft-validation",current.error);return false}const parsed=portfolioSchema.safeParse(fn(current.data));if(!parsed.success)return false;if(enforceMedia&&!mediaChangeAllowed(current.data,parsed.data))return "media";await tx`UPDATE portfolios SET draft=${JSON.stringify(parsed.data)}::text::jsonb,updated_at=now(),onboarding_step=CASE WHEN published IS NULL AND ${onboardingStep??null}::smallint IS NOT NULL THEN GREATEST(onboarding_step,${onboardingStep??null}::smallint) ELSE onboarding_step END WHERE github_id=${u.githubId}`;await tx`DELETE FROM account_verifications v USING portfolios p WHERE p.github_id=${u.githubId} AND v.github_id=p.github_id AND (p.draft->'external'->v.provider->>'accountKey' IS DISTINCT FROM v.account_key OR lower(p.draft->'external'->v.provider->>'handle') IS DISTINCT FROM lower(v.handle))`;await tx`UPDATE provider_refresh r SET enabled=false,attempted_at=NULL,status='changed' FROM portfolios p WHERE p.github_id=${u.githubId} AND r.github_id=p.github_id AND (p.draft->'external'->r.provider->>'accountKey' IS DISTINCT FROM r.account_key OR lower(p.draft->'external'->r.provider->>'handle') IS DISTINCT FROM lower(r.handle))`;await tx`DELETE FROM account_challenges v USING portfolios p WHERE p.github_id=${u.githubId} AND v.github_id=p.github_id AND (p.draft->'external'->v.provider->>'accountKey' IS DISTINCT FROM v.account_key OR lower(p.draft->'external'->v.provider->>'handle') IS DISTINCT FROM lower(v.handle))`;return true});if(result==="media")redirect(errorPath.replace("error=invalid","error=media"));if(!result)redirect(errorPath);refresh()}
+type RevisionGuard={section:string;revision:string};
+async function mutateDraft(u:Awaited<ReturnType<typeof identity>>,fn:(p:Portfolio)=>unknown,onboardingStep?:number,enforceMedia=false,guard?:RevisionGuard){
+ return await db().begin(async tx=>{const [row]=await tx`SELECT buildit_read_draft(portfolios) AS draft,onboarding_step FROM portfolios WHERE github_id=${u.githubId} FOR UPDATE`;if(!row||(onboardingStep===4&&row.onboarding_step!==null&&Number(row.onboarding_step)<3))return false;const current=portfolioSchema.safeParse(row.draft);if(!current.success){safeServiceLog("draft-validation",current.error);return false}if(guard&&profileRevision(current.data,guard.section)!==guard.revision)return "conflict";const parsed=portfolioSchema.safeParse(fn(current.data));if(!parsed.success)return false;if(enforceMedia&&!mediaChangeAllowed(current.data,parsed.data))return "media";await tx`UPDATE portfolios SET draft=${JSON.stringify(parsed.data)}::text::jsonb,updated_at=now(),onboarding_step=CASE WHEN published IS NULL AND ${onboardingStep??null}::smallint IS NOT NULL THEN GREATEST(onboarding_step,${onboardingStep??null}::smallint) ELSE onboarding_step END WHERE github_id=${u.githubId}`;await tx`DELETE FROM account_verifications v USING portfolios p WHERE p.github_id=${u.githubId} AND v.github_id=p.github_id AND (p.draft->'external'->v.provider->>'accountKey' IS DISTINCT FROM v.account_key OR lower(p.draft->'external'->v.provider->>'handle') IS DISTINCT FROM lower(v.handle))`;await tx`UPDATE provider_refresh r SET enabled=false,attempted_at=NULL,status='changed' FROM portfolios p WHERE p.github_id=${u.githubId} AND r.github_id=p.github_id AND (p.draft->'external'->r.provider->>'accountKey' IS DISTINCT FROM r.account_key OR lower(p.draft->'external'->r.provider->>'handle') IS DISTINCT FROM lower(r.handle))`;await tx`DELETE FROM account_challenges v USING portfolios p WHERE p.github_id=${u.githubId} AND v.github_id=p.github_id AND (p.draft->'external'->v.provider->>'accountKey' IS DISTINCT FROM v.account_key OR lower(p.draft->'external'->v.provider->>'handle') IS DISTINCT FROM lower(v.handle))`;return guard?profileRevision(parsed.data,guard.section):true});
+}
+async function edit(fn:(p:Portfolio)=>unknown,errorPath="/dashboard?error=invalid",onboardingStep?:number,enforceMedia=false){
+ const u=await identity(); const result=await mutateDraft(u,fn,onboardingStep,enforceMedia);
+ if(result==="media")redirect(errorPath.replace("error=invalid","error=media"));if(!result)redirect(errorPath);refresh();
+}
+async function guardedProfileWrite(f:FormData,section:string,fn:(p:Portfolio,githubId:string)=>unknown):Promise<ProfileSaveResult>{
+ const revision=str(f,"revision");
+ if(!/^[a-f0-9]{64}$/.test(revision))return {ok:false,message:"This editor is out of date. Copy your changes and reload before saving.",conflict:true};
+ try{
+  const session=await auth();
+  if(!session?.user.githubId||!session.user.githubLogin)return {ok:false,message:"Your session expired. Sign in again in another tab, then retry."};
+  const result=await mutateDraft(session.user,p=>fn(p,session.user.githubId),undefined,true,{section,revision});
+  if(result==="conflict")return {ok:false,conflict:true,message:"This section changed elsewhere. Your edits are still here. Copy them before reloading the latest draft."};
+  if(result==="media")return {ok:false,message:"Portfolio media limit exceeded. Remove or compress images and retry."};
+  if(typeof result!=="string"||!/^[a-f0-9]{64}$/.test(result))return {ok:false,message:"Check your fields and try again. Your edits have been kept."};
+  try{refresh()}catch(error){safeServiceLog("profile-cache-refresh",error)}
+  return {ok:true,revision:result};
+ }catch(error){safeServiceLog("profile-save",error);return {ok:false,message:"Could not confirm the save. Your edits are still here. Retry when connected; if a conflict appears, reload and compare."}}
+}
 export async function claim(form:FormData){const u=await identity();const name=normalizeUsername(str(form,"username"));if(!name)redirect("/dashboard?error=invalid");const draft=initialPortfolio(u.name??"",u.githubLogin);if(/^\d{1,20}$/.test(u.githubId))draft.avatar="https://avatars.githubusercontent.com/u/"+u.githubId+"?s=256";let rows;try{rows=await db().begin(async tx=>{const [session]=await tx`SELECT 1 FROM account_sessions WHERE github_id=${u.githubId} AND generation::text=${u.sessionGeneration} FOR UPDATE`;if(!session)return [];return tx`INSERT INTO portfolios(github_id,username,draft,suspended_at) VALUES(${u.githubId},${name},${JSON.stringify(draft)}::text::jsonb,(SELECT suspended_at FROM publication_suspensions WHERE github_id=${u.githubId})) ON CONFLICT DO NOTHING RETURNING username`})}catch(error){safeServiceLog("username-claim",error);redirect("/dashboard?error=database")}if(!rows.length){const [own]=await db()`SELECT username FROM portfolios WHERE github_id=${u.githubId}`;if(own)redirect("/dashboard?view=onboarding");redirect("/dashboard?error=unavailable")}refresh();redirect("/dashboard?view=onboarding");}
 import {mediaChangeAllowed} from "../../lib/media-budget";
 import {publishPortfolio} from "../../lib/publication";
 export async function save(f:FormData){
  const u=await identity(),onboarding=f.get("onboarding")==="yes",section=str(f,"profileSection");
- if(!onboarding&&!["basic","skills","visibility"].includes(section))redirect("/dashboard?view=profile&error=invalid");
+ if(!onboarding)redirect("/dashboard?view=profile&error=invalid");
  const base=profileHref(section),errorPath=onboarding?"/dashboard?view=onboarding&step=3&error=invalid":base+"&error=invalid";
  const basic=onboarding||section==="basic",skills=onboarding||section==="skills",visibility=onboarding||section==="visibility";
  const mode=str(f,"avatarMode");let avatar:string|undefined;
@@ -45,16 +68,33 @@ export async function save(f:FormData){
  }),errorPath,onboarding?4:undefined,true);
  redirect(onboarding?"/dashboard?view=onboarding&step=4":base+"&saved=profile")
 }
+export async function saveProfileDraft(f:FormData):Promise<ProfileSaveResult>{
+ const section=str(f,"profileSection");
+ if(!["basic","skills","visibility"].includes(section))return {ok:false,message:"Invalid profile section."};
+ const mode=str(f,"avatarMode"),candidate=str(f,"avatarData");
+ if(section==="basic"&&(!str(f,"name").trim()||mode==="upload"&&!validAvatarJpeg(candidate)))return {ok:false,message:"Enter a display name and choose a valid profile picture."};
+ const skills=str(f,"skills").split(",").map(x=>x.trim()).filter(Boolean);
+ if(section==="skills"&&(skills.length>30||skills.some(x=>x.length>60)||new Set(skills.map(x=>x.toLowerCase())).size!==skills.length))return {ok:false,message:"Use up to 30 unique skills (60 characters each)."};
+ return guardedProfileWrite(f,section,(p,githubId)=>{
+  if(section==="skills")return {...p,skills};
+  if(section==="visibility")return {...p,available:f.has("available"),contactEnabled:prototypesEnabled()?f.has("contactEnabled"):p.contactEnabled,discoverable:f.has("discoverable"),analyticsEnabled:f.has("analyticsEnabled"),searchIndexEnabled:f.has("searchIndexEnabled")};
+  return {...p,name:str(f,"name"),headline:str(f,"headline"),bio:str(f,"bio"),location:str(f,"location"),avatar:mode==="github"&&/^\d{1,20}$/.test(githubId)?"https://avatars.githubusercontent.com/u/"+githubId+"?s=256":mode==="initials"?"":mode==="upload"?candidate:mode==="leetcode"?p.leetcode?.metrics.details?.profile?.avatar??p.leetcodeExport?.profile?.avatar??p.avatar:mode==="atcoder"?p.manualCoding.find(x=>x.platform==="atcoder")?.atcoder?.profile?.photo??p.avatar:mode==="codeforces-avatar"?p.external.codeforces?.profile?.avatar??p.avatar:mode==="codeforces-title"?p.external.codeforces?.profile?.titlePhoto??p.avatar:p.avatar};
+ });
+}
 export async function visibility(f:FormData){const seen=new Set(f.getAll("listed").map(String));const selected=new Set(f.getAll("project").map(String));await edit(p=>({...p,projects:p.projects.map(x=>seen.has(x.id)?{...x,visible:selected.has(x.id)}:x)}),f.get("onboarding")==="yes"?"/dashboard?view=onboarding&step=2&error=invalid":"/dashboard?view=projects&error=invalid",f.get("onboarding")==="yes"?3:undefined);if(f.get("onboarding")==="yes")redirect("/dashboard?view=onboarding&step=3");redirect("/dashboard?view=projects&saved=selection")}
 export async function saveProject(f:FormData){const id=str(f,"id"),savedId=id||randomUUID(),errorPath="/dashboard?view=projects&error=invalid"+"&project="+encodeURIComponent(id||"new");let images:unknown;try{images=JSON.parse(str(f,"screenshots")||"[]")}catch{redirect(errorPath)}if(!Array.isArray(images)||images.length>3||!images.every(x=>typeof x==="string"&&validAvatarJpeg(x,640,360,120000)))redirect(errorPath);let imageAlt:unknown;try{imageAlt=JSON.parse(str(f,"screenshotAlt")||"[]")}catch{redirect(errorPath)}if(!Array.isArray(imageAlt)||imageAlt.length>images.length||!imageAlt.every(x=>typeof x==="string"&&x.length<=240))redirect(errorPath);const showcase={cover:str(f,"cover")||"auto",screenshotAlt:imageAlt,role:str(f,"showcaseRole"),problem:str(f,"showcaseProblem"),solution:str(f,"showcaseSolution"),outcome:str(f,"showcaseOutcome"),demo:str(f,"showcaseDemo"),screenshots:images};await edit(p=>{const existing=p.projects.find(x=>x.id===id);if(id&&!existing)return null;const project=projectSchema.safeParse({...existing,id:savedId,name:str(f,"name"),description:str(f,"description"),tagline:str(f,"tagline"),longDescription:str(f,"longDescription"),tags:str(f,"tags").split(",").map(x=>x.trim()).filter(Boolean),license:str(f,"license"),socialPreview:str(f,"socialPreview"),url:str(f,"url"),language:str(f,"language"),stars:existing?.stars??0,source:existing?.source??"manual",visible:f.has("visible"),featured:f.has("featured"),custom:true,showcase});if(!project.success)return null;return {...p,projects:existing?p.projects.map(x=>x.id===id?project.data:x):[...p.projects,project.data]}},errorPath,undefined,true);redirect("/dashboard?view=projects&saved=project&project="+encodeURIComponent(savedId)+"#project-"+encodeURIComponent(savedId))}
 export async function useProjectSource(f:FormData){const id=str(f,"id"),key=str(f,"field") as ProjectSourceKey;if(!projectSourceKeys.includes(key))redirect("/dashboard?view=projects&error=invalid");await edit(p=>{const project=p.projects.find(x=>x.id===id);if(!project)return null;const next=restoreProjectSource(project,key,str(f,"source"),str(f,"draft"));if(!next)return null;return {...p,projects:p.projects.map(x=>x.id===id?next:x)}});redirect("/dashboard?view=projects")}
 export async function deleteProject(f:FormData){if(f.get("confirm")!=="yes")redirect("/dashboard?view=projects&error=invalid");await edit(p=>({...p,projects:p.projects.filter(x=>x.id!==str(f,"id")||x.source!=="manual")}),"/dashboard?view=projects&error=invalid");redirect("/dashboard?view=projects&saved=deleted")}
-export async function saveSections(f:FormData){const section=str(f,"section"),base=profileHref(section),errorPath=base+"&error=invalid";let data:unknown;try{data=JSON.parse(str(f,"sections"))}catch{redirect(errorPath)}
- if(!Array.isArray(data)||data.length>30||!data.every(entry=>entry&&typeof entry==="object"&&(!("media" in entry)||Array.isArray(entry.media)&&entry.media.length<=3&&entry.media.every((x:unknown)=>typeof x==="string"&&validAvatarJpeg(x,640,360,120000)))))redirect(errorPath);
- const core=["experience","education","certifications","links"];if(!core.includes(section)&&!additionalKeys.includes(section as AdditionalSection))redirect("/dashboard?view=profile&error=invalid");
- if(validateProfileEntries(section,data).length)redirect(errorPath);
- await edit(p=>core.includes(section)?{...p,[section]:data}:{...p,additionalProfile:{...p.additionalProfile,[section]:data}},errorPath,undefined,true);
- redirect(base+"&saved=profile")}
+export async function saveSectionDraft(f:FormData):Promise<ProfileSaveResult>{
+ const section=str(f,"section"),core=["experience","education","certifications","links"];
+ if(!core.includes(section)&&!additionalKeys.includes(section as AdditionalSection))return {ok:false,message:"Invalid profile section."};
+ let data:unknown;
+ try{data=JSON.parse(str(f,"sections"))}catch{return {ok:false,message:"Invalid entries. Your edits are still here."}}
+ if(!Array.isArray(data)||data.length>30||!data.every(entry=>entry&&typeof entry==="object"&&(!("media" in entry)||Array.isArray(entry.media)&&entry.media.length<=3&&entry.media.every((x:unknown)=>typeof x==="string"&&validAvatarJpeg(x,640,360,120000)))))return {ok:false,message:"Invalid entries or attachments."};
+ const issues=validateProfileEntries(section,data);
+ if(issues.length)return {ok:false,message:issues[0].message};
+ return guardedProfileWrite(f,section,p=>core.includes(section)?{...p,[section]:data}:{...p,additionalProfile:{...p.additionalProfile,[section]:data}});
+}
 export async function addConnectedGitlabProjects(){await edit(p=>p.external.gitlab?{...p,projects:mergeGitlabProjects(p.projects,p.external.gitlab)}:null,"/dashboard?view=projects&error=invalid");redirect("/dashboard?view=projects&saved=project")}
 export async function sync(){const u=await identity();const attempt=await reserveGithubRefresh(u.githubId);if(!attempt)redirect("/dashboard?error=cooldown");try{await runGithubRefresh(u.githubId,attempt,false,false,await githubSessionToken(u),u.githubLogin)}catch(error){safeServiceLog("github-manual-refresh",error);redirect("/dashboard?error=github")};refresh()}
 export async function publish(f?:FormData){const u=await identity();const username=await publishPortfolio(u.githubId);if(username==="ONBOARDING")redirect("/dashboard?view=onboarding&error=setup");if(username==="SUSPENDED")redirect(f?.get("from")==="preview"?"/dashboard/preview?error=suspended":f?.get("onboarding")==="yes"?"/dashboard?view=onboarding&step=4&error=suspended":"/dashboard?error=suspended");if(username)revalidatePath("/"+username);refresh();if(f?.get("onboarding")==="yes")redirect("/dashboard");if(f?.get("from")==="preview")redirect("/dashboard/preview?published=yes")}

@@ -28,7 +28,7 @@ for(const [engine,type] of [["firefox",firefox],["webkit",webkit]]){
    assert.equal(await alt.locator("main").count(),1,engine+" "+path);
   }
   await alt.goto(origin+"/login");await alt.getByRole("button",{name:"Enter Om Khalane demo"}).click();await alt.waitForURL("**/dashboard/activity",{timeout:90000});await alt.getByRole("heading",{name:"Coding dashboard"}).waitFor();
-  await alt.goto(origin+"/dashboard?view=profile");await alt.getByRole("button",{name:"Basic details",exact:true}).click();await alt.getByRole("navigation",{name:"Profile sections"}).getByRole("link",{name:"Account settings",exact:true}).click();await alt.getByRole("heading",{name:"Delete your account"}).waitFor();
+  await alt.goto(origin+"/dashboard?view=profile");await alt.getByRole("button",{name:"Basic details",exact:true}).click();await alt.getByRole("navigation",{name:"Profile sections"}).getByRole("link",{name:"Back to workspace",exact:true}).click();await alt.goto(origin+"/dashboard?view=settings");await alt.getByRole("heading",{name:"Delete your account"}).waitFor();
   assert.deepEqual(errors,[],engine+" browser errors");
  }finally{await alternate.close()}
 }
