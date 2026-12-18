@@ -72,3 +72,33 @@
 /* Keep the save action visible while editing long forms. */
 .profile-save-bar{position:sticky;bottom:0;z-index:2;background:var(--surface);padding:12px 0;margin-top:20px}
 .profile-form .profile-form-grid textarea{min-height:116px}
+.profile-fields{border:0;margin:0;padding:0;min-width:0}
+.profile-fields:disabled{opacity:.75}
+.profile-form .avatar-editor h2{font-size:15px;margin:0 0 4px}
+.profile-move-up svg{transform:rotate(-90deg)}
+.profile-move-down svg{transform:rotate(90deg)}
+.rotate-left{transform:scaleX(-1)}
+.profile-form [aria-invalid="true"]{scroll-margin-top:100px;scroll-margin-bottom:100px}
+.profile-empty{padding:28px 12px}
+.profile-entry-header{flex-wrap:wrap}
+.profile-entry-header .profile-entry-toggle{min-width:120px}
+@media(max-width:400px){.profile-entry-icon{display:none}.profile-entry-header{gap:4px}.profile-entry-header .icon-button{width:32px;min-width:32px}}
+.profile-combobox{position:relative;min-width:0;flex:1}
+.profile-combobox-input{position:relative}
+.profile-combobox-input input{padding-right:34px!important;width:100%}
+.profile-combobox-input>svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.profile-combobox-options{position:absolute;z-index:5;top:100%;left:0;right:0;list-style:none;margin:4px 0 0;padding:4px;max-height:240px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 20px #0002}
+.profile-combobox-options[hidden]{display:none}
+.profile-combobox-options li{padding:10px 12px;cursor:pointer;border-radius:5px;overflow-wrap:anywhere}
+.profile-combobox-options li:hover,.profile-combobox-options li[aria-selected=true]{background:var(--surface-raised);outline:1px solid var(--accent)}
+.profile-combobox-options small{display:block;color:var(--muted);font-size:11px}
+.skill-earlier{transform:rotate(180deg)}
+.profile-nav .nav-group-toggle{font-size:12px;margin:0 0 4px;min-height:32px}
+.profile-nav .nav-group-toggle:disabled{opacity:1;cursor:default}
+.profile-project-import>summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;list-style:none}
+.profile-project-import>summary>svg:last-child{margin-left:auto}
+.profile-project-import[open]>summary>svg:last-child{transform:rotate(90deg)}
+.profile-project-import[open]>summary{margin-bottom:18px}
+.profile-duplicate{padding:0 14px;margin:0 0 8px}
+
+.profile-related-skills{display:flex;gap:8px;align-items:center;margin-bottom:8px}
