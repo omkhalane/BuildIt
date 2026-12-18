@@ -9,7 +9,7 @@ All actual secrets belong in the operator's protected production environment fil
 | Eventio | [Calendar](https://www.event-io.me/calendar), [API source](https://github.com/omkhalane/eventio) | Public upcoming-event feed; no credentials or new infrastructure. Platform filtering and calendar exports share the same feed. |
 | DEV / Forem | [API](https://developers.forem.com/api), [Settings](https://dev.to/settings/extensions) | Optional DEV_API_KEY. Public profile/articles, not private drafts. |
 | Codewars | [API](https://dev.codewars.com/) | No key required. Public profile, rank, honor and challenge statistics. |
-| GitLab | [API authentication](https://docs.gitlab.com/api/rest/authentication/), [OAuth](https://docs.gitlab.com/api/oauth2/), [Applications](https://gitlab.com/-/user_settings/applications) | GITLAB_CLIENT_ID and GITLAB_CLIENT_SECRET. Confidential app, read_api scope, redirect https://getbuildit.pages.dev/api/gitlab/callback. One-time verified public project import, PKCE, no retained OAuth token. |
+| GitLab | [API authentication](https://docs.gitlab.com/api/rest/authentication/), [OAuth](https://docs.gitlab.com/api/oauth2/), [Applications](https://gitlab.com/-/user_settings/applications) | GITLAB_CLIENT_ID (public/non-confidential app with PKCE) and optional GITLAB_CLIENT_SECRET for an existing confidential app. read_api scope, redirect https://getbuildit.pages.dev/api/gitlab/callback. One-time verified public project import, PKCE, no retained OAuth token. |
 | WakaTime | [API](https://wakatime.com/developers), [Applications](https://wakatime.com/apps) | WAKATIME_CLIENT_ID, WAKATIME_CLIENT_SECRET; callback https://getbuildit.pages.dev/api/wakatime/callback. WAKATIME_TOKEN_KEY (32-byte hex secret) only for opted-in recurring sync. |
 | LinkedIn | [Developer portal](https://www.linkedin.com/developers/apps), [OIDC](https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2) | LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET; enable Sign In with LinkedIn using OpenID Connect, callback https://getbuildit.pages.dev/api/linkedin/callback. Basic identity only. Portability requires separate approval and is disabled in cardless Cloudflare release. |
 | Stack Exchange | [API](https://api.stackexchange.com/docs), [App registration](https://stackapps.com/apps/oauth/register) | Optional STACKEXCHANGE_API_KEY. Public data. |
@@ -45,3 +45,8 @@ BuildIt uses `fetchWithoutRedirect` with `redirect: "manual"` and refuses redire
 ### Optional public repository event and installation access
 Set GITHUB_APP_WEBHOOKS_ENABLED=true only after configuring a distinct GITHUB_APP_WEBHOOK_SECRET and the public API token; signed event metadata is used only to mark opted-in accounts due. Set GITHUB_APP_INSTALLATION_IMPORT_ENABLED=true only after configuring the existing BuildIt Connect GitHub App and GITHUB_APP_PRIVATE_KEY_BASE64 for separate, ephemeral metadata-only installation tokens. No private repository content is imported; neither facility is on by default. Live consent, installation and callback verification remain required.
 
+
+
+### Portfolio project imports
+
+Use Portfolio → Profile → Projects to add manual work or import GitHub and GitLab repositories. The same public-fetch controls are available under Connections → Connected accounts. Only public repository metadata is collected. GitLab uses PKCE and requests read_api; access tokens are not persisted. BuildIt Connect installation imports are paused.

@@ -10,7 +10,7 @@ import {NextResponse} from "next/server";
 import {revalidatePath} from "next/cache";
 export const dynamic="force-dynamic";export const runtime="nodejs";
 export async function GET(request:Request){
- const cfg=githubAppConfig();if(!cfg)return new Response("Integration disabled",{status:503,headers:{"Cache-Control":"no-store"}});
+ const cfg=process.env.BUILDIT_CONNECT_ENABLED==="true"?githubAppConfig():null;if(!cfg)return new Response("Integration disabled",{status:503,headers:{"Cache-Control":"no-store"}});
  const s=await auth();if(!s?.user.githubId)return NextResponse.redirect(cfg.origin+"/login",303);
  let view="integrations";
  const finish=(status:string)=>{const url=new URL("/dashboard",cfg.origin);url.searchParams.set("view",view);if(view==="onboarding")url.searchParams.set("step","2");url.searchParams.set("githubApp",status);const r=NextResponse.redirect(url,303);r.headers.set("Cache-Control","no-store");r.headers.set("Referrer-Policy","no-referrer");return r};
@@ -32,3 +32,4 @@ export async function GET(request:Request){
  }catch(error){safeServiceLog("github-app-import",error);const code=importErrorCode(error,stage);await db()`UPDATE portfolios SET github_app_import_status='failed',github_app_error_code=${code} WHERE github_id=${owner}`.catch(()=>{});return finish(code==="APP_INSTALL_REQUIRED"?"install":code==="APP_IDENTITY"?"identity":code)}
  finally{await db()`DELETE FROM github_app_oauth_states WHERE github_id=${owner} AND state_hash=${hash}`.catch(()=>{})}
 }
+

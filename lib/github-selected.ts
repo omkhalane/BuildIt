@@ -10,7 +10,7 @@ export function selectedGithubDraft(draft:Portfolio,login:string,incoming:Projec
   if(p.source!=="github")throw new GithubImportError("GITHUB_PROJECT_SCHEMA","Expected a GitHub repository.");
   unique.set(p.id,{...p,visible:false});
  }
- const manualIds=new Set(draft.projects.filter(p=>p.source==="manual").map(p=>p.id));
+ const manualIds=new Set(draft.projects.filter(p=>p.source!=="github").map(p=>p.id));
  if([...unique.keys()].some(id=>manualIds.has(id)))throw new GithubImportError("GITHUB_PROJECT_CONFLICT","A repository conflicts with an existing manual project.");
  if(draft.projects.length+[...unique.keys()].filter(id=>!ids.has(id)).length>500)throw new GithubImportError("GITHUB_CAPACITY","Your draft has reached its 500-project capacity.");
  const updated=new Map(mergeProjects(draft.projects,[...unique.values()]).filter(p=>p.source==="github"&&unique.has(p.id)).map(p=>[p.id,p]));
@@ -33,3 +33,4 @@ export async function saveSelectedGithubProjects(owner:string,generation:string,
   return true;
  });
 }
+

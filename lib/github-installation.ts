@@ -50,10 +50,11 @@ export async function installedPublicProjects(owner:string,login:string,config=g
 // Installation scope may be incomplete: never remove unselected repos or overwrite manual ones.
 export function mergeInstalledProjects(old:Project[],incoming:Project[]){
  const existing=new Map(old.map(p=>[p.id,p]));
- const allowed=incoming.filter(p=>existing.get(p.id)?.source!=="manual");
+ const allowed=incoming.filter(p=>!existing.has(p.id)||existing.get(p.id)?.source==="github");
  const fresh=allowed.filter(p=>!existing.has(p.id));
  if(old.length+fresh.length>500)throw Error("Project capacity exceeded");
  const merged=new Map(mergeProjects(old,allowed).filter(p=>p.source==="github").map(p=>[p.id,p]));
  const incomingIds=new Set(allowed.map(p=>p.id));
  return [...old.map(p=>incomingIds.has(p.id)?merged.get(p.id)??p:p),...fresh.map(p=>merged.get(p.id)??p)];
 }
+
