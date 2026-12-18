@@ -28,7 +28,24 @@ for(const [engine,type] of [["firefox",firefox],["webkit",webkit]]){
    assert.equal(await alt.locator("main").count(),1,engine+" "+path);
   }
   await alt.goto(origin+"/login");await alt.getByRole("button",{name:"Enter Om Khalane demo"}).click();await alt.waitForURL("**/dashboard/activity",{timeout:90000});await alt.getByRole("heading",{name:"Coding dashboard"}).waitFor();
-  await alt.goto(origin+"/dashboard?view=profile");await alt.getByRole("button",{name:"Basic details",exact:true}).click();await alt.getByRole("navigation",{name:"Profile sections"}).getByRole("link",{name:"Back to workspace",exact:true}).click();await alt.goto(origin+"/dashboard?view=settings");await alt.getByRole("heading",{name:"Delete your account"}).waitFor();
+  await alt.goto(origin+"/dashboard?view=profile");
+  await alt.getByRole("button",{name:"Basic details",exact:true}).click();
+  await Promise.all([
+   alt.waitForURL(origin+"/dashboard"),
+   alt.getByRole("navigation",{name:"Profile sections"}).getByRole("link",{name:"Back to workspace",exact:true}).click()
+  ]);
+  // Wait for the new workspace menu, not just the history change. Firefox may
+  // still be committing the previous navigation when the link click resolves.
+  await alt.getByRole("button",{name:"Menu",exact:true}).click();
+  const workspace=alt.getByRole("navigation",{name:"Workspace",exact:true});
+  await workspace.waitFor();
+  const settingsGroup=workspace.getByRole("button",{name:"Settings",exact:true});
+  if(await settingsGroup.getAttribute("aria-expanded")==="false")await settingsGroup.click();
+  await Promise.all([
+   alt.waitForURL(origin+"/dashboard?view=settings"),
+   workspace.getByRole("link",{name:"Settings",exact:true}).click()
+  ]);
+  await alt.getByRole("heading",{name:"Delete your account"}).waitFor();
   assert.deepEqual(errors,[],engine+" browser errors");
  }finally{await alternate.close()}
 }
