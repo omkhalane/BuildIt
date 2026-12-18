@@ -62,3 +62,9 @@ Enable the existing community connector with `ATCODER_PROBLEMS_ENABLED=true`. No
 
 ### Staged architecture changes
 The scheduler checks due work at UTC :02 and :32, including authorized LeetCode only where configured. Migrations 046–052 are additive, renumbered after the existing 043–045 production migrations. Normalized live media remains inline by default; do not enable compact storage automatically during deployment. Verify all readers, synthetic publish and unpublish, backup and restore, and the rollback procedure before running the separate activation command. See docs/PRODUCTION-ROADMAP.md.
+
+### Worker CI and live GitHub diagnostics
+
+The isolated Cloudflare smoke test uses a test-only Worker entry with deterministic GitHub HTTP responses. It exercises the same production Worker, import validation, private draft persistence, public/fork filtering, rate-limit failure recording, and retry backoff without depending on an anonymous upstream API quota. The deployment configuration never references the test entry.
+
+To diagnose real upstream GitHub connectivity after preparing the non-secret fixture build and migrating an isolated CI database, run `BUILDIT_CF_LIVE_GITHUB=1 node scripts/cloudflare-smoke.mjs` with the isolated test DATABASE_URL specified by the script. This optional live probe may fail when GitHub's anonymous quota or network availability is exhausted; it is not a required release check.
